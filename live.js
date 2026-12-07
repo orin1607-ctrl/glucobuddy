@@ -8536,7 +8536,8 @@ var Ia = {
 	bad_contact: "דוא״ל או טלפון לא תקינים",
 	bad_name: "שם לא תקין",
 	forbidden: "אין הרשאה לרשומה זו",
-	already_has_data: "לרשומה כבר יש נתונים"
+	already_has_data: "לרשומה כבר יש נתונים",
+	email_required_for_link: "לשליחת קישור הזמנה נדרשת כתובת דוא״ל (כניסה בטלפון תתאפשר אחרי חיבור ספק SMS)"
 }, za = (e) => `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}-${String(e.getDate()).padStart(2, "0")}`;
 function Ba({ D: e, sb: t, reboot: n }) {
 	let r = null, i = /* @__PURE__ */ new Set(), a = !1, o = async (e) => {
@@ -8634,7 +8635,7 @@ function Ba({ D: e, sb: t, reboot: n }) {
 			i.disabled = !0;
 			let a = [...document.querySelectorAll("[data-oi]:checked")].map((e) => e.dataset.oi);
 			try {
-				await o({
+				let r = await o({
 					action: "owner_invite",
 					child_id: e.state.parentChild,
 					name: t("oi-name").value.trim(),
@@ -8642,7 +8643,21 @@ function Ba({ D: e, sb: t, reboot: n }) {
 					label: t("oi-label").value,
 					grants: a,
 					days: Number(t("oi-days").value || 30)
-				}), e.toast("ההזמנה הוכנה ונשמרה (לא נשלחה). הכניסה חסומה עד ההפרדה."), n();
+				});
+				if (r.token_hash) {
+					let n = `${location.origin}${location.pathname}?join=${encodeURIComponent(r.token_hash)}`;
+					t("gb-invite-card").innerHTML = `<h3>קישור הזמנה אישי — ${e.esc(t("oi-name")?.value || "")}</h3><div class="row"><input type="text" id="oi-link" readonly value="${e.esc(n)}" style="flex:1;min-width:0" dir="ltr"><button class="btn" id="oi-copy">העתקה</button></div>
+            <div class="small muted" style="margin-top:6px">חד-פעמי, בתוקף לשעה. שלחו אותו בערוץ פרטי (וואטסאפ / דוא״ל). המוזמן בוחר סיסמה ונכנס ישירות ל-GlucoBuddy.</div>`, t("oi-copy").onclick = async () => {
+						t("oi-link").select();
+						try {
+							await navigator.clipboard.writeText(n), e.toast("הקישור הועתק");
+						} catch {
+							e.toast("סמנו והעתיקו ידנית");
+						}
+					};
+					return;
+				}
+				e.toast("ההזמנה הוכנה ונשמרה (לא נשלחה). הכניסה חסומה עד ההפרדה."), n();
 			} catch (e) {
 				s(e), i.disabled = !1;
 			}
