@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GlucoBuddy AI — דוגמת ממשק (נתוני דמו בלבד)</title>
+<style>
+:root{
+  --navy:#1d3a6d; --navy-d:#10203c; --blue:#3061b5; --sky:#9dbdf3; --sky-l:#e7f0fd;
+  --bg:#f4f7fc; --card:#ffffff; --ink:#14233f; --muted:#5b6b86; --line:#dbe3f0;
+  --ok:#1f8a5b; --ok-l:#e3f5ec; --warn:#b26a00; --warn-l:#fff3dc; --bad:#b3261e; --bad-l:#fde8e7;
+  --stale:#7a8294; --stale-l:#eef0f4;
+  --r:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;height:100dvh}
+#app{flex:1;min-height:0;overflow:auto}
+body{font-family:system-ui,"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- top bar ---------- */
+.demo-banner{background:var(--warn-l);color:#6b4200;border-bottom:1px solid #f0d9a8;padding:6px 14px;font-size:13px;text-align:center}
+.topbar{background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:8px 14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;background:var(--sky);color:var(--navy);display:grid;place-items:center;font-size:17px}
+.switcher{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+.switcher button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px}
+.switcher button[aria-pressed="true"]{background:#fff;color:var(--navy);font-weight:700;border-color:#fff}
+.cov-btn{background:var(--sky)!important;color:var(--navy)!important;border:none!important;font-weight:700}
+
+/* ---------- child ---------- */
+.child-wrap{max-width:480px;margin:0 auto;height:100%;min-height:0;display:flex;flex-direction:column;padding:12px 12px 14px;background:linear-gradient(180deg,#eaf2ff 0%,#f7fbff 100%)}
+.child-hello{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 10px}
+.child-hello h1{font-size:22px;margin:0;color:var(--navy)}
+.child-hello .sub{font-size:13px;color:var(--muted)}
+.tiles{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:12px;min-height:0}
+.tile{border:none;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:18px;font-weight:700;color:var(--navy);box-shadow:0 2px 0 rgba(16,32,60,.08);padding:8px;min-height:96px}
+.tile .ic{font-size:44px;line-height:1}
+.tile .st{font-size:12px;font-weight:600;color:var(--muted)}
+.t1{background:#dbe9ff}.t2{background:#ffe9d6}.t3{background:#dcf5e6}.t4{background:#ffe0e0}.t5{background:#e8e2ff}.t6{background:#e6eef7}
+.tile.active{outline:4px solid var(--navy)}
+.child-screen{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
+.home-btn{align-self:flex-start;background:var(--navy);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-size:17px;font-weight:700}
+.big-q{font-size:22px;font-weight:800;color:var(--navy);text-align:center;margin:6px 0}
+.big-btn{border:none;border-radius:22px;padding:18px;font-size:20px;font-weight:800;background:var(--navy);color:#fff;width:100%}
+.big-btn.light{background:#fff;color:var(--navy);border:2px solid var(--sky)}
+.pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;overflow:auto;padding-bottom:4px}
+.pick{border:2px solid transparent;background:#fff;border-radius:18px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;color:var(--navy);font-size:14px}
+.pick .ic{font-size:40px}
+.pick[aria-pressed="true"]{border-color:var(--navy);background:var(--sky-l)}
+.safety{background:#fff4f4;border:3px solid var(--bad);border-radius:22px;padding:16px;text-align:center}
+.safety .h{font-size:22px;font-weight:800;color:var(--bad)}
+.safety p{margin:6px 0 0;font-size:16px}
+.sugar-card{background:var(--stale-l);border:3px dashed var(--stale);border-radius:24px;padding:18px;text-align:center}
+.sugar-card .num{font-size:56px;font-weight:800;color:var(--stale);line-height:1}
+.sugar-card .age{font-size:18px;font-weight:800;color:#4b5263;margin-top:6px}
+.sugar-card .note{font-size:15px;color:#4b5263;margin-top:8px}
+.done{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;flex:1;text-align:center}
+.done .ic{font-size:72px}
+.done .t{font-size:24px;font-weight:800;color:var(--navy)}
+
+/* ---------- adult layout ---------- */
+.adult{display:grid;grid-template-columns:230px 1fr;min-height:100%}
+.side{background:#fff;border-inline-end:1px solid var(--line);padding:14px 10px}
+.side .who{padding:6px 10px 12px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.side .who b{display:block;color:var(--navy)}
+.side .who span{font-size:12px;color:var(--muted)}
+.nav button{display:flex;width:100%;align-items:center;gap:8px;background:none;border:none;text-align:start;padding:9px 10px;border-radius:10px;color:var(--ink)}
+.nav button[aria-current="page"]{background:var(--sky-l);color:var(--navy);font-weight:700}
+.nav button .lock{margin-inline-start:auto;font-size:12px}
+.main{padding:18px 20px 40px;max-width:1100px;width:100%}
+.main h2{margin:4px 0 12px;color:var(--navy);font-size:21px}
+.main h3{margin:0 0 8px;font-size:16px;color:var(--navy)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.kpi .v{font-size:26px;font-weight:800;color:var(--navy)}
+.kpi .l{font-size:13px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.p-ok{background:var(--ok-l);color:var(--ok)}.p-warn{background:var(--warn-l);color:var(--warn)}.p-bad{background:var(--bad-l);color:var(--bad)}.p-gray{background:var(--stale-l);color:#4b5263}.p-blue{background:var(--sky-l);color:var(--navy)}
+.stale-box{background:var(--stale-l);border:2px dashed var(--stale);border-radius:12px;padding:10px 12px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.btn{border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:10px;padding:7px 12px;font-size:14px}
+.btn.ghost{background:#fff;color:var(--navy)}
+.btn.danger{background:#fff;color:var(--bad);border-color:var(--bad)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th{font-size:12px;color:var(--muted);font-weight:700}
+.locked{background:repeating-linear-gradient(135deg,#f6f7fa 0 10px,#eef0f4 10px 20px);border:1px dashed #b9c0cc;border-radius:var(--r);padding:16px;color:#4b5263}
+.locked b{color:#2b3245}
+.chart-wrap{overflow-x:auto}
+.chart-wrap svg{display:block;width:100%;min-width:560px;height:auto}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.space{justify-content:space-between}
+input[type=number],input[type=date],input[type=text],select,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff}
+textarea{width:100%;min-height:70px}
+.perm-grid td,.perm-grid th{text-align:center}
+.perm-grid td:first-child,.perm-grid th:first-child{text-align:start}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy-d);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:50;box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;max-width:92vw}
+.toast button{background:#fff;color:var(--navy);border:none;border-radius:8px;padding:4px 10px;font-weight:700}
+.modal-bg{position:fixed;inset:0;background:rgba(16,32,60,.45);z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:24px 10px;overflow:auto}
+.modal{background:#fff;border-radius:18px;max-width:1000px;width:100%;padding:18px}
+.who-tag{font-size:12px;color:var(--muted)}
+.ev-icon{font-size:20px}
+.note-ai{border-inline-start:4px solid var(--sky);padding-inline-start:10px}
+.tabs-m{display:none}
+.proxy-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--warn-l);border:2px solid #f0c770;border-radius:16px;padding:8px 10px;margin-bottom:8px}
+.proxy-bar .t{font-weight:800;color:#6b4200;font-size:15px}
+.proxy-bar button{background:var(--navy);color:#fff;border:none;border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+.report-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:#ffb547;color:#3a2600;border:none;border-radius:12px;padding:11px 12px;font-weight:800;font-size:15px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.mylist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.mylist .it{background:#fff;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:16px}
+.mylist .it .ic{font-size:30px}.mylist .it .w{font-size:13px;color:var(--muted)}
+.mini-btn{background:#fff;border:2px solid var(--sky);color:var(--navy);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px}
+.kid-pick{display:flex;flex-direction:column;gap:12px;flex:1;justify-content:center}
+.kid-card{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid var(--sky);border-radius:22px;padding:16px;font-size:20px;font-weight:800;color:var(--navy);text-align:start}
+.kid-card .ic{font-size:44px}
+.kid-chips{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.kid-chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px}
+.kid-chips button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+@media (max-width:900px){
+  .adult{grid-template-columns:1fr}
+  .side{display:none}
+  .tabs-m{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .tabs-m button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px}
+  .tabs-m button[aria-current="page"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .tabs-m .report-btn{width:auto;padding:6px 12px;font-size:13px;border-radius:999px}
+  .main{padding:12px 12px 40px}
+  .g2,.g3,.g4{grid-template-columns:1fr 1fr}
+  .topbar{padding:6px 10px}
+  .switcher button[data-user]{display:none}
+  .switcher select{display:block!important}
+  .switcher .cov-btn{padding:5px 9px;font-size:12px}
+  .banner-long{display:none}.banner-short{display:inline!important}
+  .demo-banner{padding:4px 10px;font-size:12px}
+}
+@media (max-height:700px){ .tile{min-height:0;font-size:16px} .tile .ic{font-size:36px} .tiles{gap:9px} .child-hello h1{font-size:19px} .child-hello{margin-bottom:6px} }
+@media (max-width:520px){ .g2,.g3{grid-template-columns:1fr} .g4{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+<div class="demo-banner" role="note"><span class="banner-short" style="display:none">STAGING · נתוני ניסיון סינתטיים בלבד</span><span class="banner-long">STAGING · נתוני ניסיון סינתטיים בלבד · מחובר למסד הנתונים של GlucoBuddy · כל משתמש נכנס בזהות שלו · אין מידע רפואי אמיתי</span></div>
+<header class="topbar">
+  <div class="brand"><span class="logo" aria-hidden="true">💙</span>GlucoBuddy AI</div>
+  <nav class="switcher" aria-label="החלפת משתמש דמו" id="switcher"></nav>
+</header>
+<main id="app"></main>
+<div id="modal-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+
+<script>window.__gbLiveMode=true;window.GB_CONFIG={"url":"https://usfeoerkpcafxxlyuldl.supabase.co","anonKey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVzZmVvZXJrcGNhZnh4bHl1bGRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxMTQ4NTYsImV4cCI6MjA5NDY5MDg1Nn0.Z1AsULSK9fNsVwjw7iRP_DkSodeTUdtb-eB5s66qtJU","daliaUrl":"https://orin1607-ctrl.github.io/future-craft-core/dashboard"};</script>
+<script>
+"use strict";
+/* =====================================================================
+   GlucoBuddy AI — HTML demo. Synthetic data only. No network calls.
+   Permission checks here run in the browser to illustrate chapter 48;
+   in the real system the same checks run on the server and in RLS.
+   ===================================================================== */
+
+// ---------- demo clock ----------
+let DEMO_NOW_MIN = 18*60;            // 18:00 today (demo clock)
+let LAST_SYNC_MIN = 15*60;           // last CGM value arrived for 15:00
+const STALE_AFTER_MIN = 15;            // older than this = not current
+const RANGE = {low:70, high:180};      // demo target range (set by the care team in reality)
+
+// ---------- seeded random ----------
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd = mulberry32(20261206);
+const gauss=(x,mu,s)=>Math.exp(-((x-mu)**2)/(2*s*s));
+const bump=(x,peak,amp)=>x<=0?0:amp*(x/peak)*Math.exp(1-x/peak);
+
+// ---------- synthetic CGM: 14 days × 5 min ----------
+const DAYS=14;
+function genDay(d,base=118,rnd=mulberry32(1)){
+  const sport = d%2===1;          // today (d=13) has sport
+  const afterSport = d%2===0 && d>0;
+  const pizza = d%3===1 || d===13;
+  const pts=[]; let walk=0;
+  for(let t=0;t<1440;t+=5){
+    walk = walk*0.92 + (rnd()-0.5)*6;
+    let v=base + walk;
+    v += 28*gauss(t,390,70);                       // dawn rise
+    v += bump(t-450,55,62);                        // breakfast 07:30
+    v += bump(t-630,40,18);                        // snack 10:30
+    v += pizza? bump(t-780,95,58)+bump(t-780-200,90,30) : bump(t-780,60,52); // lunch, delayed rise after pizza
+    v -= sport? 42*gauss(t,1005,45):0;             // sport 16:00–17:00
+    v += bump(t-1140,60,50);                       // dinner 19:00
+    v -= afterSport? 46*gauss(t,190,55):0;         // night dip after a sport day
+    if(d===10 && t>=120 && t<240) { pts.push(null); continue; } // sensor gap (demo)
+    pts.push(Math.round(Math.max(48,Math.min(320,v))));
+  }
+  return pts;
+}
+function genChild(seed,base){ const r=mulberry32(seed); const cgm=[...Array(DAYS)].map((_,d)=>genDay(d,base,r)); return {cgm, today:cgm[DAYS-1].map((v,i)=> i*5<=LAST_SYNC_MIN ? v : undefined)}; }
+const DATA={c1:genChild(20261206,118), c2:genChild(777,134)};
+let CGM=DATA.c1.cgm;
+// today: data exists only until last sync
+let TODAY=DATA.c1.today;
+
+// ---------- metrics (deterministic) ----------
+function metrics(days){
+  const vals=[]; let expected=0;
+  days.forEach(arr=>arr.forEach(v=>{ if(v===undefined) return; expected++; if(v!==null) vals.push(v); }));
+  const n=vals.length; if(!n) return null;
+  const mean=vals.reduce((a,b)=>a+b,0)/n;
+  const sd=Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0)/n);
+  const pct=f=>Math.round(100*vals.filter(f).length/n);
+  return {n, mean:Math.round(mean), cv:Math.round(100*sd/mean), tir:pct(v=>v>=RANGE.low&&v<=RANGE.high), tbr:pct(v=>v<RANGE.low), tar:pct(v=>v>RANGE.high), complete:Math.round(100*n/expected)};
+}
+function quant(sorted,q){const p=(sorted.length-1)*q,b=Math.floor(p);return sorted[b]+(sorted[Math.min(b+1,sorted.length-1)]-sorted[b])*(p-b)}
+function agp(){ // per 30 min across the 13 complete days
+  const out=[];
+  for(let s=0;s<48;s++){
+    const v=[];
+    for(let d=0;d<DAYS-1;d++) for(let k=0;k<6;k++){const x=CGM[d][s*6+k]; if(x!=null) v.push(x);}
+    v.sort((a,b)=>a-b);
+    out.push({t:s*30+15,p5:quant(v,.05),p25:quant(v,.25),p50:quant(v,.5),p75:quant(v,.75),p95:quant(v,.95)});
+  }
+  return out;
+}
+
+// ---------- food catalog (demo values — not for treatment) ----------
+const CATALOG=[
+  {id:"pizza",name:"פיצה — משולש",ic:"🍕",mode:"unit",per:33},
+  {id:"apple",name:"תפוח בינוני",ic:"🍎",mode:"unit",per:15},
+  {id:"bread",name:"לחם — פרוסה",ic:"🍞",mode:"unit",per:14},
+  {id:"pasta",name:"פסטה מבושלת",ic:"🍝",mode:"g",per:30},
+  {id:"rice",name:"אורז מבושל",ic:"🍚",mode:"g",per:28},
+  {id:"cereal",name:"קורנפלקס",ic:"🥣",mode:"g",per:84},
+  {id:"icecream",name:"גלידה — כדור",ic:"🍦",mode:"unit",per:16},
+  {id:"banana",name:"בננה בינונית",ic:"🍌",mode:"unit",per:24},
+  {id:"schnitzel",name:"שניצל",ic:"🍗",mode:"g",per:12},
+];
+const cat=id=>CATALOG.find(c=>c.id===id);
+function calcCarbs(food,qty){ // deterministic, chapter 43
+  if(!food || !(qty>0)) return {ok:false, msg:"חסרה כמות או מאכל — לא מחושב"};
+  const carbs = food.mode==="unit" ? food.per*qty : food.per*qty/100;
+  const formula = food.mode==="unit" ? `${food.per} גרם ליחידה × ${qty} יחידות` : `${food.per} גרם ל-100 גרם × ${qty} גרם ÷ 100`;
+  return {ok:true, carbs:Math.round(carbs*10)/10, formula};
+}
+
+// ---------- users & permissions (chapter 48) ----------
+const CHILDREN={c1:{id:"c1",name:"נועה",age:9,f:true,ic:"👧"}, c2:{id:"c2",name:"איתי",age:12,f:false,ic:"👦"}};
+let CHILD=CHILDREN.c1;
+/** Sets the child whose card is being viewed or reported for. Every read and save uses this one context. */
+function setChild(id){ CHILD=CHILDREN[id]; CGM=DATA[id].cgm; TODAY=DATA[id].today; }
+const gx=(f,m)=>CHILD.f?f:m;   // Hebrew gender helper for the current child
+const USERS={
+  child:{id:"u-child",name:"נועה",title:"ילדה, בת 9",role:"child",icon:"🧒",childId:"c1"},
+  parent:{id:"u-parent",name:"דנה",title:"אמא (הורה)",role:"parent",icon:"👩",children:["c1","c2"]},
+  doctor:{id:"u-doc",name:"ד״ר אבי לוי",title:"רופא סוכרת ילדים",role:"doctor",icon:"🩺"},
+  diet:{id:"u-diet",name:"מיכל",title:"דיאטנית",role:"dietitian",icon:"🥗"},
+};
+const DOMAINS=[
+  {id:"glucose",name:"סוכר וגרפים"},
+  {id:"insulin",name:"אינסולין"},
+  {id:"meals",name:"יומן ארוחות ופחמימות"},
+  {id:"gallery",name:"גלריית מאכלים"},
+  {id:"activity",name:"פעילות, שינה ומחלה"},
+  {id:"insights",name:"דפוסים ותובנות"},
+  {id:"reports",name:"דוחות"},
+  {id:"notes",name:"הערות מקצועיות"},
+];
+const ACTIONS=[{id:"view",name:"צפייה"},{id:"add",name:"הוספה"},{id:"edit",name:"עריכה"},{id:"approve",name:"אישור"},{id:"export",name:"ייצוא"}];
+const PARENT_ONLY=[{id:"share",name:"שיתוף מידע"},{id:"users",name:"ניהול משתמשים"},{id:"connections",name:"ניהול חיבורים"}];
+
+const state={
+  current:"child",
+  childScreen:"home",
+  adultTab:{parent:"overview",doctor:"patients",diet:"journal"},
+  childSettings:{showSugar:true, childCanEdit:false, showReports:true},
+  sport:{c1:{active:false,since:null},c2:{active:false,since:null}}, sleep:{c1:{active:false,since:null},c2:{active:false,since:null}},
+  proxy:null, parentChild:"c1", draftId:null, usedDrafts:{}, lastTap:-1e9,
+  // professional grants: key `${domain}.${action}` → true. Anything missing = blocked.
+  grants:{
+    "u-doc":{childId:"c1",label:"ד״ר אבי לוי — רופא סוכרת", expires:"2027-03-06", revoked:false, perms:{"glucose.view":1,"insulin.view":1,"meals.view":1,"insights.view":1,"reports.view":1,"reports.export":1,"notes.add":1}},
+    "u-diet":{childId:"c1",label:"מיכל — דיאטנית", expires:"2027-01-31", revoked:false, perms:{"meals.view":1,"gallery.view":1,"glucose.view":1,"notes.add":1}},
+    "u-nurse":{childId:"c1",label:"רונית — אחות בית ספר (אין משתמש דמו)", expires:"2027-06-30", revoked:false, perms:{"meals.add":1,"activity.add":1}},
+  },
+  events:[
+    {id:"e1",t:"06:45",kind:"wake",ic:"☀️",text:"התעוררה",status:"מדווח"},
+    {id:"e2",t:"07:30",kind:"meal",ic:"🥣",text:"קורנפלקס 40 גרם",food:"cereal",qty:40,carbs:33.6,by:"u-parent",onBehalf:true,status:"מאושר"},
+    {id:"e3",t:"10:30",kind:"meal",ic:"🍎",text:"תפוח בינוני (מהגלריה)",food:"apple",qty:1,carbs:15,status:"מנה שמורה"},
+    {id:"e4",t:"13:00",kind:"meal",ic:"📷",text:"צילום ארוחה — ממתין לאישור הורה",status:"ממתין",pending:true},
+    {id:"e5",t:"16:00",kind:"sport",ic:"⚽",text:"כדורגל, 50 דקות (16:00–16:50)",status:"מדווח"},
+  ],
+  insulin:[ // imported (demo) — display only
+    {t:"07:35",type:"בולוס",u:"3.0"},{t:"10:35",type:"בולוס",u:"1.0"},{t:"13:10",type:"בולוס",u:"3.5"},{t:"00:00–15:00",type:"בזאלי שניתן בפועל",u:"5.6"},
+  ],
+  notes:[{childId:"c1",by:"ד״ר אבי לוי",t:"01/12",text:"לדון בביקור: ירידות לילה אחרי ימי ספורט."}],
+  audit:[],
+  modal:null, viewedLogged:{},
+};
+
+state.events.forEach(e=>{ e.childId=e.childId||"c1"; e.by=e.by||"u-child"; });
+state.events.push(
+  {id:"i1",childId:"c2",t:"06:30",kind:"wake",ic:"☀️",text:"התעורר",by:"u-parent",onBehalf:true,status:"מדווח"},
+  {id:"i2",childId:"c2",t:"07:15",kind:"meal",ic:"🍞",text:"לחם — פרוסה ×2",food:"bread",qty:2,carbs:28,by:"u-parent",onBehalf:true,status:"מאושר"},
+  {id:"i3",childId:"c2",t:"14:00",kind:"sport",ic:"🏀",text:"כדורסל, 60 דקות",by:"u-parent",onBehalf:true,status:"מדווח"});
+state.insulinBy={c1:state.insulin, c2:[{t:"07:10",type:"בולוס",u:"4.0"},{t:"12:40",type:"בולוס",u:"4.5"},{t:"00:00–15:00",type:"בזאלי שניתן בפועל",u:"8.1"}]};
+const childEvents=()=>state.events.filter(e=>e.childId===CHILD.id);
+const isProxy=()=>me().role==="parent"&&!!state.proxy&&!!state.proxy.childId;
+function grantOf(uid){return state.grants[uid]}
+function isExpired(g){return new Date(g.expires+"T23:59:59") < new Date()}
+/** Single permission function — mirrors the planned server function gb_can(child, domain, action). Default: deny. */
+function can(user, domain, action){
+  const r=user.role;
+  if(action==="treatment") return false;                      // nobody changes doses/treatment
+  if(r==="parent") return (user.children||[]).includes(CHILD.id);   // only the parent's own children
+  if(PARENT_ONLY.some(p=>p.id===action)) return false;       // share / users / connections: parent only
+  if(r==="child"){
+    if(user.childId!==CHILD.id) return false;
+    const allowed={ "meals.add":1,"gallery.view":1,"activity.add":1 };
+    if(domain==="glucose"&&action==="viewSimple") return state.childSettings.showSugar;
+    if(action==="edit"&&(domain==="meals"||domain==="activity")) return state.childSettings.childCanEdit;
+    return !!allowed[`${domain}.${action}`];
+  }
+  const g=grantOf(user.id); if(!g||g.childId!==CHILD.id||g.revoked||isExpired(g)) return false;
+  return !!g.perms[`${domain}.${action}`];
+}
+const me=()=>USERS[state.current];
+
+function nowStr(){return hhmm(DEMO_NOW_MIN+state.audit.length)} // demo clock: one minute per logged action
+function audit(entry){ state.audit.unshift({at:nowStr(), actor:me().name, role:me().title, child:CHILD.name, ...entry}); }
+/** Server-style guard: every action passes here; a blocked attempt is refused and logged. */
+function guarded(domain, action, label, fn){
+  if(!can(me(),domain,action)){ audit({action:label, result:"נחסם — אין הרשאה"}); toast("נחסם: אין הרשאה לפעולה זו"); render(); return false; }
+  fn(); return true;
+}
+function logView(key,label){ const k=state.current+":"+key; if(state.viewedLogged[k]) return; state.viewedLogged[k]=1; audit({action:"צפייה: "+label, result:"הותר"}); }
+
+// ---------- helpers ----------
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hhmm=m=>`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
+function ageText(min){ if(min<60) return `לפני ${min} דקות`; const h=Math.floor(min/60), r=min%60; return `לפני ${h===1?"שעה":h===2?"שעתיים":h+" שעות"}${r?` ו-${r} דקות`:""}`; }
+function lastReading(){ for(let i=TODAY.length-1;i>=0;i--){ if(TODAY[i]!=null) return {v:TODAY[i], min:i*5}; } return null; }
+function trendArrow(){ const i=Math.floor(LAST_SYNC_MIN/5); const d=TODAY[i]-TODAY[i-3]; return d>15?"↑":d>5?"↗":d<-15?"↓":d<-5?"↘":"→"; }
+let toastTimer;
+function toast(msg, undoFn){
+  const root=$("#toast-root"); root.innerHTML=`<div class="toast">${esc(msg)}${undoFn?'<button id="undo">בטל</button>':''}</div>`;
+  if(undoFn) $("#undo").onclick=()=>{undoFn(); root.innerHTML="";};
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>root.innerHTML="",3800);
+}
+function userName(id){ return Object.values(USERS).find(u=>u.id===id)?.name || "—"; }
+function byLabel(ev){ const c=CHILDREN[ev.childId]||CHILD; if(ev.onBehalf) return `הוזן ע״י ${userName(ev.by)} (הורה) בשם ${c.name}`; if(ev.by==="u-child") return `הוזן ע״י ${c.name} ${c.f?"בעצמה":"בעצמו"}`; return "הוזן ע״י "+userName(ev.by); }
+
+// ---------- charts (SVG) ----------
+function yScale(v,h,top=20,bottom=30,min=40,max=300){ return top+(h-top-bottom)*(1-(v-min)/(max-min)); }
+function dailyChart(opts={}){
+  const W=760,H=260,L=40,R=26,xs=m=>L+(W-L-R)*m/1440, ys=v=>yScale(v,H);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="גרף סוכר יומי, נתוני דמו" direction="ltr">`;
+  s+=`<rect x="${L}" y="${ys(RANGE.high)}" width="${W-L-R}" height="${ys(RANGE.low)-ys(RANGE.high)}" fill="#e3f5ec"/>`;
+  [70,180,250].forEach(v=>s+=`<line x1="${L}" x2="${W-R}" y1="${ys(v)}" y2="${ys(v)}" stroke="#dbe3f0"/><text x="${L-6}" y="${ys(v)+4}" font-size="11" text-anchor="end" fill="#5b6b86">${v}</text>`);
+  for(let h=0;h<=24;h+=3) s+=`<text x="${xs(h*60)}" y="${H-10}" font-size="11" text-anchor="middle" fill="#5b6b86">${String(h).padStart(2,"0")}:00</text>`;
+  // stale gap: from last value to demo now
+  s+=`<rect x="${xs(LAST_SYNC_MIN)}" y="20" width="${xs(DEMO_NOW_MIN)-xs(LAST_SYNC_MIN)}" height="${H-50}" fill="url(#hatch)"/>`;
+  s+=`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#eef0f4"/><line x1="0" y1="0" x2="0" y2="8" stroke="#c9ced8" stroke-width="3"/></pattern></defs>`;
+  s+=`<text x="${(xs(LAST_SYNC_MIN)+xs(DEMO_NOW_MIN))/2}" y="${ys(270)}" font-size="11" text-anchor="middle" fill="#4b5263" font-weight="700">אין נתונים מ-${hhmm(LAST_SYNC_MIN)}</text>`;
+  s+=`<line x1="${xs(DEMO_NOW_MIN)}" x2="${xs(DEMO_NOW_MIN)}" y1="20" y2="${H-30}" stroke="#1d3a6d" stroke-dasharray="4 3"/><text x="${xs(DEMO_NOW_MIN)}" y="16" font-size="11" text-anchor="middle" fill="#1d3a6d">עכשיו ${hhmm(DEMO_NOW_MIN)}</text>`;
+  let path="",pen=false;
+  TODAY.forEach((v,i)=>{ if(v==null){pen=false;return;} path+=(pen?"L":"M")+xs(i*5).toFixed(1)+" "+ys(v).toFixed(1); pen=true; });
+  s+=`<path d="${path}" fill="none" stroke="#3061b5" stroke-width="2.2"/>`;
+  if(opts.events!==false){
+    childEvents().forEach(e=>{ const [hh,mm]=e.t.split(":").map(Number); const m=hh*60+mm; s+=`<line x1="${xs(m)}" x2="${xs(m)}" y1="${ys(300)}" y2="${H-30}" stroke="#9dbdf3" stroke-dasharray="2 3"/><text x="${xs(m)}" y="${ys(292)}" font-size="15" text-anchor="middle">${e.ic}</text>`; });
+  }
+  return s+`</svg>`;
+}
+function agpChart(){
+  const A=agp(), W=760,H=260,L=40,R=26,xs=m=>L+(W-L-R)*m/1440, ys=v=>yScale(v,H);
+  const band=(lo,hi)=>"M"+A.map(p=>xs(p.t)+" "+ys(p[hi])).join("L")+"L"+A.slice().reverse().map(p=>xs(p.t)+" "+ys(p[lo])).join("L")+"Z";
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="פרופיל סוכר מצטבר 13 ימים, נתוני דמו" direction="ltr">`;
+  s+=`<rect x="${L}" y="${ys(RANGE.high)}" width="${W-L-R}" height="${ys(RANGE.low)-ys(RANGE.high)}" fill="#e3f5ec"/>`;
+  [70,180,250].forEach(v=>s+=`<line x1="${L}" x2="${W-R}" y1="${ys(v)}" y2="${ys(v)}" stroke="#dbe3f0"/><text x="${L-6}" y="${ys(v)+4}" font-size="11" text-anchor="end" fill="#5b6b86">${v}</text>`);
+  for(let h=0;h<=24;h+=3) s+=`<text x="${xs(h*60)}" y="${H-10}" font-size="11" text-anchor="middle" fill="#5b6b86">${String(h).padStart(2,"0")}:00</text>`;
+  s+=`<path d="${band("p5","p95")}" fill="#9dbdf3" opacity=".35"/><path d="${band("p25","p75")}" fill="#3061b5" opacity=".35"/>`;
+  s+=`<path d="M${A.map(p=>xs(p.t)+" "+ys(p.p50)).join("L")}" fill="none" stroke="#1d3a6d" stroke-width="2.4"/>`;
+  return s+`</svg><div class="small muted">קו כהה: חציון · פס כהה: 25%–75% · פס בהיר: 5%–95% · 13 ימי דמו מלאים</div>`;
+}
+
+// ---------- switcher ----------
+function renderSwitcher(){
+  const sw=$("#switcher");
+  sw.innerHTML = Object.entries(USERS).map(([k,u])=>`<button aria-pressed="${state.current===k}" data-user="${k}">${u.icon} ${esc(u.name)} · ${esc(u.title)}</button>`).join("")+`<select id="usel" aria-label="החלפת משתמש דמו" style="display:none;border-radius:999px;padding:5px 8px">${Object.entries(USERS).map(([k,u])=>`<option value="${k}" ${state.current===k?"selected":""}>${u.icon} ${esc(u.name)} · ${esc(u.title)}</option>`).join("")}</select><button class="cov-btn" id="cov">מה מומש מתוך 48</button>`;
+  sw.querySelectorAll("[data-user]").forEach(b=>b.onclick=()=>{ state.current=b.dataset.user; state.proxy=null; state.childScreen="home"; $("#toast-root").innerHTML=""; render(); window.scrollTo(0,0); });
+  $("#usel").onchange=e=>{ state.current=e.target.value; state.proxy=null; state.childScreen="home"; $("#toast-root").innerHTML=""; render(); };
+  $("#cov").onclick=()=>{state.modal="coverage"; renderModal();};
+}
+
+// =====================================================================
+// CHILD
+// =====================================================================
+function childTiles(){
+  const showSugar = can(me(),"glucose","viewSimple") && lastReading();
+  const t=[
+    {k:"photo",cls:"t1",ic:"📷",l:"צלם אוכל"},
+    {k:"gallery",cls:"t2",ic:"🍽️",l:"המאכלים שלי"},
+    {k:"sport",cls:"t3",ic:"⚽",l:state.sport[CHILD.id].active?"סיימתי ספורט":"מתחיל ספורט",st:state.sport[CHILD.id].active?`מ-${state.sport[CHILD.id].since}`:"",active:state.sport[CHILD.id].active},
+    {k:"sick",cls:"t4",ic:"🤒",l:"אני לא מרגיש טוב"},
+    {k:"sleep",cls:"t5",ic:state.sleep[CHILD.id].active?"☀️":"🌙",l:state.sleep[CHILD.id].active?"התעוררתי":"הולך לישון",active:state.sleep[CHILD.id].active},
+  ];
+  if(isProxy()) t.push({k:"more",cls:"t6",ic:"➕",l:"דיווחים נוספים",st:"קטונים, תרופה, אירוע"});
+  else if(showSugar) t.push({k:"sugar",cls:"t6",ic:"📊",l:"הסוכר שלי",st:"לא עדכני"});
+  return t;
+}
+function renderChild(){
+  const app=$("#app"); const s=state.childScreen;
+  let body="";
+  if(s==="home"){
+    const tiles=childTiles();
+    const mine=childEvents().length;
+    body=isProxy()
+      ? `<div class="child-hello"><div><h1>${CHILD.ic} דיווח עבור ${esc(CHILD.name)}</h1><div class="sub">אותם כפתורים כמו אצל ${esc(CHILD.name)}</div></div></div>`
+      : `<div class="child-hello"><div><h1>היי ${esc(CHILD.name)}! 👋</h1><div class="sub">מה קורה עכשיו?</div></div>${state.childSettings.showReports?`<button class="mini-btn" id="mylist">📋 הדיווחים שלי (${mine})</button>`:""}</div>`;
+    body+=`
+<div class="tiles" style="grid-template-rows:repeat(${Math.ceil(tiles.length/2)},1fr)">${tiles.map(t=>`<button class="tile ${t.cls} ${t.active?"active":""}" data-k="${t.k}"><span class="ic" aria-hidden="true">${t.ic}</span>${esc(t.l)}${t.st?`<span class="st">${esc(t.st)}</span>`:""}</button>`).join("")}</div>`;
+  } else {
+    body=`<div class="child-screen"><button class="home-btn" id="home">🏠 בית</button>${childSub(s)}</div>`;
+  }
+  const bar=isProxy()?`<div class="proxy-bar" role="status"><span class="t">👩 אתה מדווח עבור: ${esc(CHILD.name)}</span><button id="backParent">↩ לדשבורד ההורה</button></div>`:"";
+  app.innerHTML=`<div class="child-wrap">${bar}${body}</div>`;
+  app.querySelectorAll(".tile").forEach(b=>b.onclick=()=>childTap(b.dataset.k));
+  const bp=$("#backParent"); if(bp) bp.onclick=exitProxy;
+  const ml=$("#mylist"); if(ml) ml.onclick=()=>{state.childScreen="mylist"; render();};
+  const h=$("#home"); if(h) h.onclick=()=>{state.childScreen="home"; render();};
+  bindChildSub(s);
+}
+function childTap(k){
+  const t=performance.now(); if(state.lastTapKey===k && t-state.lastTap<600) return; state.lastTap=t; state.lastTapKey=k;   // ignore an accidental double tap on the same button
+  newDraft();
+  if(k==="sport"){
+    if(!state.sport[CHILD.id].active){ guarded("activity","add","דיווח התחלת ספורט",()=>{ state.sport[CHILD.id]={active:true,since:hhmm(DEMO_NOW_MIN%1440)}; addEvent({kind:"sport",ic:"⚽",text:"התחיל ספורט",status:"מדווח"}); state.childScreen="sportType"; render(); }); }
+    else guarded("activity","add","דיווח סיום ספורט",()=>{ state.sport[CHILD.id]={active:false,since:null}; addEvent({kind:"sport",ic:"🏁",text:"סיים ספורט",status:"מדווח"}); childDone("כל הכבוד! 🏁","שמרתי שסיימת ספורט"); });
+    return;
+  }
+  if(k==="sleep"){
+    const going=!state.sleep[CHILD.id].active;
+    guarded("activity","add",going?"דיווח שינה":"דיווח התעוררות",()=>{ state.sleep[CHILD.id]={active:going,since:going?hhmm(DEMO_NOW_MIN%1440):null}; addEvent({kind:going?"sleep":"wake",ic:going?"🌙":"☀️",text:going?"הולך לישון":"התעורר",status:"מדווח"}); childDone(going?"לילה טוב 🌙":"בוקר טוב ☀️", going?"שמרתי שהלכת לישון":"שמרתי שהתעוררת"); });
+    return;
+  }
+  state.childScreen=k; render();
+}
+let evSeq=100;
+function newDraft(){ state.draftId="d"+(++evSeq); }
+/** The ONE save function for every report, whether the child reports or a parent reports on the child's behalf.
+    Saves once into the child's card; a repeated save of the same draft (double tap, retry) is ignored. */
+function addEvent(e){
+  const draft=state.draftId;
+  if(draft && state.usedDrafts[draft]){ audit({action:"ניסיון שמירה כפולה: "+e.text, result:"נמנע — כבר נשמר"}); toast("הדיווח כבר נשמר — לא נוצרה כפילות"); return null; }
+  if(draft) state.usedDrafts[draft]=1;
+  const u=me(), onBehalf=u.role==="parent";
+  const ev={id:"e"+(++evSeq),t:hhmm(DEMO_NOW_MIN%1440),childId:CHILD.id,...e,by:u.id,onBehalf,draft};
+  state.events.push(ev);
+  audit({action:"דיווח: "+e.text, onBehalf:onBehalf?"בשם "+CHILD.name:"", after:e.carbs!=null?e.carbs+" גרם פחמימות":"", result:"הותר"});
+  return ev;
+}
+/* ---- parent reports on behalf of a child: same reporter, parent stays signed in as parent ---- */
+function startProxy(){
+  const kids=me().children||[];
+  state.proxy={childId: kids.length===1?kids[0]:null}; state.childScreen="home";
+  if(state.proxy.childId){ setChild(state.proxy.childId); audit({action:"פתיחת דיווח בשם "+CHILD.name,result:"הותר"}); }
+  render(); window.scrollTo(0,0);
+}
+function pickProxyChild(id){ setChild(id); if(!can(me(),"activity","add")){ toast("אין הרשאה לדווח עבור ילד זה"); return; } state.proxy={childId:id}; state.childScreen="home"; audit({action:"פתיחת דיווח בשם "+CHILD.name,result:"הותר"}); render(); }
+function exitProxy(){ const id=state.proxy&&state.proxy.childId; state.proxy=null; state.childScreen="home"; if(id) state.parentChild=id; state.adultTab.parent="overview"; $("#toast-root").innerHTML=""; render(); window.scrollTo(0,0); }
+function renderPicker(){
+  const kids=(me().children||[]).map(id=>CHILDREN[id]);
+  $("#app").innerHTML=`<div class="child-wrap"><div class="proxy-bar"><span class="t">👩 דיווח עבור ילד</span><button id="backParent">↩ לדשבורד ההורה</button></div>
+   <div class="big-q">עבור מי מדווחים?</div><div class="kid-pick">${kids.map(k=>`<button class="kid-card" data-kid="${k.id}"><span class="ic">${k.ic}</span><span>${esc(k.name)}${k.age?`<div class="small muted" style="font-weight:600">בן/בת ${k.age}</div>`:""}</span></button>`).join("")}</div></div>`;
+  $("#backParent").onclick=exitProxy;
+  document.querySelectorAll("[data-kid]").forEach(b=>b.onclick=()=>pickProxyChild(b.dataset.kid));
+}
+function childDone(title,sub){
+  const last=state.events[state.events.length-1];
+  state.childScreen="done"; state._done={title,sub,last}; render();
+  if(!isProxy()&&state.childSettings.childCanEdit) toast(sub,()=>{ state.events=state.events.filter(e=>e!==last); audit({action:"ביטול דיווח: "+last.text,result:"הותר"}); toast("הדיווח בוטל"); });
+}
+function childSub(s){
+  if(s==="photo") return `<div class="big-q">מצלמים את האוכל 📷</div>
+    <label class="big-btn" style="text-align:center;display:block">📷 פתח מצלמה<input id="cam" type="file" accept="image/*" capture="environment" class="sr"></label>
+    <button class="big-btn light" id="fakephoto">🖼️ צילום לדוגמה (דמו)</button>
+    <div class="small muted" style="text-align:center">${isProxy()?"הכמות מאושרת אחר כך בדשבורד ההורה.":"התמונה נשלחת להורה. ההורה מאשר כמה אכלת."}</div>`;
+  if(s==="gallery") return `<div class="big-q">מה אכלת? 🍽️</div><div class="pick-grid">${CATALOG.slice(0,9).map(f=>`<button class="pick" data-f="${f.id}"><span class="ic" aria-hidden="true">${f.ic}</span>${esc(f.name.split(" — ")[0].split(" ")[0])}</button>`).join("")}</div>`;
+  if(s==="galleryConfirm"){ const f=cat(state._pick); return `<div class="done" style="flex:0;margin-top:10px"><div class="ic">${f.ic}</div><div class="t">אכלת ${esc(f.name.split(" — ")[0])}?</div></div><button class="big-btn" id="yesate">✅ כן, אכלתי</button><button class="big-btn light" id="noate">↩️ לא</button>`; }
+  if(s==="sportType") return `<div class="big-q">איזה ספורט? (לא חובה)</div><div class="pick-grid">${[["⚽","כדורגל"],["🏀","כדורסל"],["🏃","ריצה"],["🚲","אופניים"],["🏊","שחייה"],["💃","ריקוד"]].map(([i,n])=>`<button class="pick" data-sport="${n}"><span class="ic">${i}</span>${n}</button>`).join("")}</div><button class="big-btn light" id="skip">דלג</button>`;
+  if(s==="sick") return `<div class="safety" role="alert">${isProxy()?`<div class="h">🤒 ${esc(CHILD.name)} ${gx("לא מרגישה","לא מרגיש")} טוב</div><p>פעלו לפי תוכנית ימי המחלה האישית. במקרה חריג — פנו לצוות הסוכרת או לחירום.</p>`:`<div class="h">🧑‍🤝‍🧑 ספר עכשיו למבוגר שלידך</div><p>המבוגר יפעל לפי תוכנית ימי המחלה שלך.</p>`}</div>
+    <div class="big-q" style="font-size:18px">מה מרגיש? (אפשר כמה)</div>
+    <div class="pick-grid">${[["🤒","חום"],["🤢","בחילה"],["🤮","הקאה"],["😵","סחרחורת"],["🤕","כאב ראש"],["😣","כאב בטן"]].map(([i,n])=>`<button class="pick" aria-pressed="false" data-sym="${n}"><span class="ic">${i}</span>${n}</button>`).join("")}</div>
+    <button class="big-btn" id="sendsick">📨 ${isProxy()?"שמור דיווח":"שלח להורה"}</button>`;
+  if(s==="sugar"){ const r=lastReading(); const age=DEMO_NOW_MIN-r.min; const stale=age>STALE_AFTER_MIN;
+    return `<div class="big-q">הסוכר שלי 📊</div><div class="sugar-card"><div class="num">${r.v}</div><div class="age">${stale?"⏳ ":""}${ageText(age)}</div><div class="note">${stale?"<b>זה לא הסוכר של עכשיו.</b><br>":""}את הסוכר של עכשיו רואים באפליקציית החיישן.</div></div>`; }
+  if(s==="done") return `<div class="done"><div class="ic">✅</div><div class="t">${esc(state._done.title)}</div><div class="muted">${esc(state._done.sub)}</div>${isProxy()?`<div class="small muted">נשמר פעם אחת בכרטיס של ${esc(CHILD.name)} · חוזרים לדשבורד ההורה…</div><button class="big-btn" id="doneBack" style="max-width:320px">↩ לדשבורד ההורה עכשיו</button><button class="mini-btn" id="doneUndo">בטל את הדיווח</button>`:""}</div>`;
+  if(s==="more") return `<div class="big-q">דיווח נוסף עבור ${esc(CHILD.name)}</div><div class="pick-grid">${[["🧪","קטונים","בדיקת קטונים — לפי תוכנית הטיפול"],["💊","תרופה","נטילת תרופה (לא אינסולין)"],["⭐","אירוע מיוחד","אירוע מיוחד / שינוי בשגרה"],["🛏️","שינה בדיעבד","שינה 21:30–06:45 (דיווח בדיעבד)"],["😰","סטרס","התרגשות או סטרס"],["🏫","יום מיוחד","טיול או יום חריג בבית הספר"]].map(([i,n,t])=>`<button class="pick" data-more="${t}" data-ic="${i}"><span class="ic">${i}</span>${n}</button>`).join("")}</div>`;
+  if(s==="mylist"){ const ev=childEvents().slice().sort((a,b)=>a.t<b.t?1:-1);
+    return `<div class="big-q">הדיווחים שלי היום 📋</div><div class="mylist">${ev.map(e=>`<div class="it"><span class="ic">${e.ic}</span><div><div><b>${e.t}</b> · ${esc(e.text.split(" — ")[0])}</div><div class="w">${e.onBehalf?`👩 ${esc(userName(e.by))} דיווחה בשבילך`:"🙋 אני דיווחתי"}</div></div></div>`).join("")}</div>`; }
+  return "";
+}
+function bindChildSub(s){
+  if(s==="photo"){
+    const send=()=>guarded("meals","add","צילום ארוחה",()=>{ addEvent({kind:"meal",ic:"📷",text:"צילום ארוחה — ממתין לאישור הורה",status:"ממתין",pending:true}); childDone(isProxy()?"התמונה נשמרה ✅":"נשלח להורה ✅", isProxy()?"אשרו את הכמות בדשבורד":"ההורה יאשר כמה אכלת"); });
+    $("#cam").onchange=e=>{ if(e.target.files&&e.target.files[0]) send(); };
+    $("#fakephoto").onclick=send;
+  }
+  if(s==="gallery") document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{state._pick=b.dataset.f; state.childScreen="galleryConfirm"; render();});
+  if(s==="galleryConfirm"){
+    $("#yesate").onclick=()=>guarded("meals","add","בחירת מאכל מהגלריה",()=>{ const f=cat(state._pick); const qty=1; const c=f.mode==="unit"?calcCarbs(f,1):calcCarbs(f,100);
+      addEvent({kind:"meal",ic:f.ic,text:`${f.name} (מנה שמורה מהגלריה)`,food:f.id,qty:f.mode==="unit"?qty:100,carbs:c.carbs,status:"מנה שמורה — לבדיקת הורה"}); childDone("שמרתי! 😋",`אכלת ${f.name.split(" — ")[0]}`); });
+    $("#noate").onclick=()=>{state.childScreen="gallery"; render();};
+  }
+  if(s==="sportType"){
+    document.querySelectorAll("[data-sport]").forEach(b=>b.onclick=()=>{ const ev=state.events[state.events.length-1]; ev.text="התחיל ספורט — "+b.dataset.sport; childDone("בהצלחה! ⚽","כשתסיים, לחץ שוב על הכפתור"); });
+    $("#skip").onclick=()=>childDone("בהצלחה! ⚽","כשתסיים, לחץ שוב על הכפתור");
+  }
+  if(s==="sick"){
+    document.querySelectorAll("[data-sym]").forEach(b=>b.onclick=()=>b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")==="true"?"false":"true"));
+    $("#sendsick").onclick=()=>guarded("activity","add","דיווח הרגשה לא טובה",()=>{ const sy=[...document.querySelectorAll('[data-sym][aria-pressed="true"]')].map(b=>b.dataset.sym); addEvent({kind:"sick",ic:"🤒",text:gx("לא מרגישה טוב","לא מרגיש טוב")+(sy.length?": "+sy.join(", "):""),status:"נשלח להורה"}); childDone(isProxy()?"נשמר ✅":"ההורה קיבל הודעה 📨", isProxy()?"דיווח מחלה נשמר בכרטיס":"עכשיו — ספר למבוגר שלידך"); });
+  }
+  if(s==="more") document.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>guarded("activity","add","דיווח נוסף",()=>{ addEvent({kind:"other",ic:b.dataset.ic,text:b.dataset.more,status:"מדווח"}); childDone("נשמר ✅",b.dataset.more); }));
+  if(s==="done"){
+    const who=state.current, proxyChild=isProxy()?CHILD.id:null;
+    const db=$("#doneBack"); if(db) db.onclick=exitProxy;
+    const du=$("#doneUndo"); if(du) du.onclick=()=>{ const last=state._done.last; state.events=state.events.filter(e=>e!==last); audit({action:"ביטול דיווח: "+last.text,result:"הותר"}); exitProxy(); toast("הדיווח בוטל"); };
+    setTimeout(()=>{ if(state.current!==who||state.childScreen!=="done") return; if(proxyChild){ if(isProxy()&&state.proxy.childId===proxyChild) exitProxy(); } else { state.childScreen="home"; render(); } },2600);
+  }
+}
+
+// =====================================================================
+// ADULT SHELL
+// =====================================================================
+const PARENT_TABS=[
+  {k:"overview",n:"סקירה",ic:"🏠"},{k:"journal",n:"יומן היום",ic:"📝"},{k:"gallery",n:"המאכלים שלי",ic:"🍽️"},
+  {k:"insights",n:"דפוסים ותובנות",ic:"🔍"},{k:"reports",n:"דוחות",ic:"📄"},{k:"connections",n:"מרכז החיבורים",ic:"🔌"},
+  {k:"perms",n:"הרשאות ושיתוף",ic:"🔐"},{k:"audit",n:"יומן גישה ופעולות",ic:"🧾"},
+];
+const DOC_TABS=[{k:"patients",n:"המטופלים שלי",ic:"👥"},{k:"glucose",n:"סוכר וגרפים",ic:"📈",d:"glucose"},{k:"insulin",n:"אינסולין",ic:"💉",d:"insulin"},{k:"meals",n:"היסטוריית ארוחות",ic:"🍽️",d:"meals"},{k:"insights",n:"דפוסים ותובנות",ic:"🔍",d:"insights"},{k:"reports",n:"דוחות",ic:"📄",d:"reports"},{k:"notes",n:"הערות מקצועיות",ic:"🗒️",d:"notes"}];
+const DIET_TABS=[{k:"journal",n:"יומן תזונה",ic:"🍽️",d:"meals"},{k:"gallery",n:"גלריית מאכלים",ic:"🖼️",d:"gallery"},{k:"carbs",n:"בדיקת פחמימות",ic:"🧮",d:"meals"},{k:"glucose",n:"גרפים רלוונטיים",ic:"📈",d:"glucose"},{k:"notes",n:"הערות תזונתיות",ic:"🗒️",d:"notes"}];
+function tabsFor(){ return state.current==="parent"?PARENT_TABS:state.current==="doctor"?DOC_TABS:DIET_TABS; }
+function renderAdult(){
+  const u=me(), tabs=tabsFor(), cur=state.adultTab[state.current];
+  const lockOf=t=> t.d && !ACTIONS.some(a=>can(u,t.d,a.id)) ? '<span class="lock" title="אין הרשאה">🔒</span>' : "";
+  const nav=tabs.map(t=>`<button data-tab="${t.k}" ${t.k===cur?'aria-current="page"':""}><span aria-hidden="true">${t.ic}</span>${esc(t.n)}${lockOf(t)}</button>`).join("");
+  const g = u.role==="parent"?null:grantOf(u.id);
+  const status = u.role==="parent" ? `<span class="pill p-blue">הורה — הרשאה מלאה לילדיה</span>` : g.revoked ? `<span class="pill p-bad">ההרשאה בוטלה</span>` : isExpired(g) ? `<span class="pill p-bad">ההרשאה פגה</span>` : `<span class="pill p-ok">הרשאה עד ${g.expires.split("-").reverse().join("/")}</span>`;
+  $("#app").innerHTML=`<div class="tabs-m" role="tablist">${u.role==="parent"?'<button class="report-btn" data-report>📝 דיווח עבור הילד</button>':""}${nav}</div><div class="adult"><aside class="side"><div class="who"><b>${u.icon} ${esc(u.name)}</b><span>${esc(u.title)}</span><div style="margin-top:6px">${status}</div>${u.role==="parent"?'<button class="report-btn" data-report style="margin-top:10px">📝 דיווח עבור הילד</button>':""}</div><nav class="nav" aria-label="תפריט">${nav}</nav></aside><section class="main" id="main"></section></div>`;
+  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ state.adultTab[state.current]=b.dataset.tab; render(); });
+  const main=$("#main");
+  if(u.role==="parent") main.innerHTML=`<div class="kid-chips" aria-label="בחירת ילד">${u.children.map(id=>`<button data-viewkid="${id}" aria-pressed="${CHILD.id===id}">${CHILDREN[id].ic} ${esc(CHILDREN[id].name)}</button>`).join("")}</div>`+parentView(cur);
+  else if(u.role==="doctor") main.innerHTML=doctorView(cur);
+  else main.innerHTML=dietView(cur);
+  document.querySelectorAll("[data-report]").forEach(b=>b.onclick=startProxy);
+  document.querySelectorAll("[data-viewkid]").forEach(b=>b.onclick=()=>{ state.parentChild=b.dataset.viewkid; render(); });
+  bindAdult(cur);
+}
+function lockedCard(domain,what){ return `<div class="locked"><b>🔒 אין הרשאה: ${esc(what)}</b><div class="small" style="margin-top:4px">ההורה לא אישר את תחום "${esc(DOMAINS.find(d=>d.id===domain).name)}" עבורך, או שההרשאה פגה או בוטלה. ברירת המחדל לכל הרשאה שלא הוגדרה היא חסימה.</div></div>`; }
+function noAccessAtAll(){ const g=grantOf(me().id); return g.revoked||isExpired(g); }
+
+function syncCard(){
+  const r=lastReading(); const age=DEMO_NOW_MIN-r.min;
+  return `<div class="card"><h3>מצב סנכרון</h3>
+  <table><tr><th>מקור</th><th>נתון אחרון</th><th>מצב</th></tr>
+  <tr><td>Dexcom (דמו)</td><td>${hhmm(r.min)} · ${ageText(age)}</td><td><span class="pill p-gray">⏳ לא עדכני</span></td></tr>
+  <tr><td>Omnipod — ייבוא קובץ (דמו)</td><td>04/12 · לפני יומיים</td><td><span class="pill p-gray">ייבוא ידני</span></td></tr></table>
+  <div class="small muted" style="margin-top:6px">מחוץ לארה״ב נתוני Dexcom מגיעים בעיכוב של כמה שעות. הנתון האחרון אינו מדידה חיה ואינו משמש להמלצות.</div></div>`;
+}
+function lastValueCard(){
+  const r=lastReading(), age=DEMO_NOW_MIN-r.min;
+  return `<div class="card stale-box"><div class="row space"><div><div class="small muted">ערך אחרון שהתקבל</div><div style="font-size:30px;font-weight:800;color:#4b5263">${r.v} <span class="small">mg/dL</span> <span aria-label="מגמה">${trendArrow()}</span></div></div><span class="pill p-gray">⏳ לא עדכני — ${ageText(age)}</span></div><div class="small" style="margin-top:4px"><b>אינו מדידה חיה.</b> לערך הנוכחי — אפליקציית החיישן והמשאבה.</div></div>`;
+}
+function kpis(m,label){
+  return `<div class="grid g3">${[["זמן בטווח",m.tir+"%"],["מתחת לטווח",m.tbr+"%"],["מעל הטווח",m.tar+"%"],["ממוצע",m.mean+" mg/dL"],["תנודתיות (CV)",m.cv+"%"],["שלמות נתונים",m.complete+"%"]].map(([l,v])=>`<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("")}</div><div class="small muted" style="margin-top:4px">${label} · טווח דמו ${RANGE.low}–${RANGE.high} mg/dL · מחושב בקוד מנתוני דמו</div>`;
+}
+function eventsTable(list){
+  return `<table><tr><th>שעה</th><th>אירוע</th><th>פחמימות</th><th>סטטוס</th><th>מי הזין</th><th></th></tr>${list.slice().sort((a,b)=>a.t<b.t?1:-1).map(e=>`<tr><td>${e.t}</td><td><span class="ev-icon" aria-hidden="true">${e.ic}</span> ${esc(e.text)}</td><td>${e.carbs!=null?e.carbs+" גרם":"—"}</td><td>${e.pending?'<span class="pill p-warn">ממתין לאישור</span>':`<span class="pill ${/מאושר/.test(e.status)?"p-ok":"p-blue"}">${esc(e.status)}</span>`}</td><td class="who-tag">${byLabel(e)}</td><td>${e.pending&&state.current==="parent"?`<button class="btn" data-approve="${e.id}">אשר</button>`:""}</td></tr>`).join("")}</table>`;
+}
+
+// =====================================================================
+// PARENT
+// =====================================================================
+function parentView(tab){
+  if(tab==="participants"&&window.__gbLive&&window.__gbLive.participantsView) return window.__gbLive.participantsView();
+  const u=me();
+  if(tab==="overview"){
+    const pend=childEvents().filter(e=>e.pending);
+    const sick=childEvents().filter(e=>e.kind==="sick");
+    return `<div class="row space"><h2>שלום ${esc(u.name)} · ${esc(CHILD.name)}${CHILD.age?`, ${gx("בת","בן")} ${CHILD.age}`:""}</h2><button class="report-btn" data-report style="width:auto">📝 דיווח עבור ${esc(CHILD.name)}</button></div>
+    ${sick.length?`<div class="safety" style="text-align:start;margin-bottom:12px"><div class="h" style="font-size:17px">🤒 ${esc(CHILD.name)} — דיווח: לא ${gx("מרגישה","מרגיש")} טוב (${sick[sick.length-1].t})</div><p class="small">פעלו לפי תוכנית ימי המחלה האישית. במקרה של הקאות, קטונים או חשש — פנו לצוות הסוכרת או למוקד חירום. האפליקציה אינה נותנת הוראות מינון.</p></div>`:""}
+    <div class="grid g2">${lastValueCard()}${syncCard()}</div>
+    <div class="card" style="margin-top:14px"><div class="row space"><h3>היום · סוכר ואירועים</h3><span class="small muted">${window.__gbLiveMode?"עכשיו":"שעון דמו"} ${hhmm(DEMO_NOW_MIN%1440)}</span></div><div class="chart-wrap">${dailyChart()}</div></div>
+    <div style="margin-top:14px">${kpis(metrics(CGM.slice(0,DAYS-1)),"13 הימים האחרונים")}</div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><h3>ממתין לאישורך (${pend.length})</h3>${pend.length?pend.map(e=>`<div class="row space" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${e.ic} ${e.t} · ${esc(e.text)} <span class="who-tag">· ${byLabel(e)}</span></span><button class="btn" data-approve="${e.id}">אשר כמות</button></div>`).join(""):'<div class="muted small">אין פריטים ממתינים.</div>'}</div>
+      <div class="card"><h3>שאלה קצרה (1 מתוך 3 היום)</h3><div>${CHILD.id==="c1"?`האם ${esc(CHILD.name)} אכלה את כל הפיצה ב-13:00?`:`האם ${esc(CHILD.name)} ${gx("סיימה","סיים")} את האימון ב-15:00?`}</div><div class="row" style="margin-top:8px"><button class="btn ghost" data-q="כן">כן</button><button class="btn ghost" data-q="חצי">חצי</button><button class="btn ghost" data-q="לא ידוע">לא ידוע</button></div><div class="small muted" style="margin-top:6px">המערכת ממשיכה גם בלי תשובה.</div></div>
+      <div class="card"><h3>חריגים טכניים</h3><ul class="small" style="margin:0;padding-inline-start:18px"><li>פער נתוני חיישן ב-03/12, 02:00–04:00 (דמו)</li><li>נתוני היום הגיעו עד ${hhmm(LAST_SYNC_MIN)} בלבד</li><li>צילום ארוחה ללא זיהוי — זיהוי AI לא פעיל בדמו</li></ul></div>
+      <div class="card"><h3>תקופת למידה</h3><div>יום 14 מתוך 90</div><div class="small muted">ימים 1–14: קליטה וקו בסיס. אין עדיין מספיק נתונים למסקנות אמינות.</div></div>
+    </div>`;
+  }
+  if(tab==="journal"){
+    return `<h2>יומן היום · ${esc(CHILD.name)}</h2>
+    <div class="card"><h3>דיווח בשם ${esc(CHILD.name)}</h3><button class="report-btn" data-report style="max-width:320px">📝 דיווח עבור הילד</button>
+      <div class="small muted" style="margin-top:6px">נפתח אותו ממשק דיווח שיש ל${esc(CHILD.name)}. אתם נשארים מחוברים כהורה, וכל דיווח נשמר פעם אחת בכרטיס הילד עם הסימון ״הורה בשם הילד״.</div></div>
+    <div class="card" style="margin-top:14px"><h3>אירועי היום</h3>${eventsTable(childEvents())}</div>
+    <div class="card" style="margin-top:14px"><h3>אינסולין (ייבוא קובץ דמו — לתצוגה בלבד)</h3><table><tr><th>שעה</th><th>סוג</th><th>יחידות שנרשמו</th></tr>${(state.insulinBy[CHILD.id]||[]).map(i=>`<tr><td>${i.t}</td><td>${i.type}</td><td>${i.u}</td></tr>`).join("")}</table><div class="small muted">אין במערכת אפשרות לשנות מינונים או הגדרות משאבה.</div></div>`;
+  }
+  if(tab==="gallery"){
+    return `<h2>המאכלים שלי · ניהול</h2><div class="small muted" style="margin-bottom:8px">ערכי דמו בלבד — לא מאגר מאומת ולא לשימוש טיפולי.</div>
+    <div class="card"><table><tr><th></th><th>מאכל</th><th>בסיס חישוב</th><th>פחמימות</th><th></th></tr>${CATALOG.map(f=>`<tr><td style="font-size:24px">${f.ic}</td><td>${esc(f.name)}</td><td>${f.mode==="unit"?"ליחידה":"ל-100 גרם"}</td><td><input type="number" min="0" step="0.5" value="${f.per}" data-edit="${f.id}" style="width:80px" aria-label="פחמימות ${esc(f.name)}"> גרם</td><td><button class="btn ghost" data-save="${f.id}">שמור</button></td></tr>`).join("")}</table></div>`;
+  }
+  if(tab==="insights") return insightsView();
+  if(tab==="reports") return reportsView();
+  if(tab==="connections"){
+    const prov=[["Dexcom","דורש אישור ספק","p-warn","API רשמי עם OAuth. גישה מלאה דורשת אישור שותף."],["Omnipod 5 / Insulet","ייבוא קבצים בלבד","p-gray","הנתונים עוברים ל-Glooko; לא נמצא API ציבורי."],["Glooko","דורש אישור ספק","p-warn","תוכנית שותפים בהסכם."],["Abbott FreeStyle Libre","לא זמין","p-bad","לא נמצא פורטל מפתחים ציבורי."],["Medtronic","טרם נבדק","p-gray",""],["Tandem","טרם נבדק","p-gray",""],["Apple Health / Health Connect","טרם נבדק","p-gray","מחייב אפליקציה טבעית."]];
+    return `<h2>מרכז החיבורים שלי</h2><div class="small muted" style="margin-bottom:8px">הורה בלבד. בדמו אין חיבור אמיתי לאף ספק.</div><div class="grid g2">${prov.map(([n,s,c,d])=>`<div class="card"><div class="row space"><h3 style="margin:0">${n}</h3><span class="pill ${c}">${s}</span></div><div class="small muted" style="margin:6px 0">${d}</div><div class="row"><button class="btn ghost" data-conn="${n}">${n.includes("Omnipod")?"ייבוא קובץ":"חבר"}</button></div></div>`).join("")}</div>`;
+  }
+  if(tab==="perms") return permsView();
+  if(tab==="audit"){
+    return `<h2>יומן גישה ופעולות</h2><div class="small muted" style="margin-bottom:8px">מי ניגש, לאיזה ילד, מה ראה או שינה, מתי, וערך לפני ואחרי. בדמו היומן נשמר בזיכרון הדפדפן בלבד.</div>
+    <div class="card"><table><tr><th>זמן</th><th>מבצע</th><th>ילד</th><th>פעולה</th><th>לפני → אחרי</th><th>תוצאה</th></tr>${state.audit.length?state.audit.map(a=>`<tr><td>${a.at}</td><td>${esc(a.actor)}<div class="who-tag">${esc(a.role)}${a.onBehalf?" · "+esc(a.onBehalf):""}</div></td><td>${esc(a.child)}</td><td>${esc(a.action)}</td><td class="small">${a.before||a.after?esc(a.before||"—")+" → "+esc(a.after||"—"):"—"}</td><td><span class="pill ${/נחסם/.test(a.result)?"p-bad":"p-ok"}">${esc(a.result)}</span></td></tr>`).join(""):'<tr><td colspan="6" class="muted">עדיין אין פעולות. נסו להחליף משתמש ולבצע פעולות.</td></tr>'}</table></div>`;
+  }
+  return "";
+}
+function permsView(){
+  const rows=Object.entries(state.grants).filter(([,g])=>g.childId===CHILD.id).map(([uid,g])=>{
+    const exp=isExpired(g);
+    return `<div class="card" style="margin-bottom:14px"><div class="row space"><h3 style="margin:0">${esc(g.label)}</h3><div class="row">${g.revoked?'<span class="pill p-bad">בוטל</span>':exp?'<span class="pill p-bad">פג תוקף</span>':'<span class="pill p-ok">פעיל</span>'}<label class="small">תוקף עד <input type="date" value="${g.expires}" data-exp="${uid}"></label>${g.revoked?`<button class="btn ghost" data-restore="${uid}">הפעל מחדש</button>`:`<button class="btn danger" data-revoke="${uid}">בטל עכשיו</button>`}</div></div>
+    <div class="chart-wrap"><table class="perm-grid" style="min-width:560px;margin-top:8px"><tr><th>תחום</th>${ACTIONS.map(a=>`<th>${a.name}</th>`).join("")}</tr>${DOMAINS.map(d=>`<tr><td>${d.name}</td>${ACTIONS.map(a=>`<td><input type="checkbox" aria-label="${d.name} — ${a.name}" data-perm="${uid}|${d.id}.${a.id}" ${g.perms[d.id+"."+a.id]?"checked":""}></td>`).join("")}</tr>`).join("")}
+    ${PARENT_ONLY.map(p=>`<tr><td>${p.name}</td><td colspan="${ACTIONS.length}" class="small muted">🔒 הורה בלבד — לא ניתן להעניק</td></tr>`).join("")}
+    <tr><td>שינוי מינון או הוראות טיפול</td><td colspan="${ACTIONS.length}" class="small muted">⛔ לא קיים במערכת לאף משתמש</td></tr></table></div></div>`;
+  }).join("");
+  return `<h2>הרשאות ושיתוף</h2><div class="small muted" style="margin-bottom:10px">כל תיבה שלא סומנה — חסומה. השינויים חלים מיד על ממשקי הרופא והדיאטנית בדמו (החליפו משתמש כדי לראות).</div>
+  <div class="card" style="margin-bottom:14px"><h3>הגדרות לממשק של ${esc(CHILD.name)}</h3>
+   <label class="row"><input type="checkbox" id="setSugar" ${state.childSettings.showSugar?"checked":""}> הצגת "הסוכר שלי" לילדה (תצוגה פשוטה, עם גיל הנתון)</label>
+   <label class="row" style="margin-top:6px"><input type="checkbox" id="setReports" ${state.childSettings.showReports?"checked":""}> הילדה רואה את רשימת הדיווחים שלה, כולל מה שההורה דיווח בשבילה</label>
+   <label class="row" style="margin-top:6px"><input type="checkbox" id="setEdit" ${state.childSettings.childCanEdit?"checked":""}> הילדה יכולה לבטל או לתקן דיווחים שהזינה</label></div>
+  ${rows||`<div class="card muted" style="margin-bottom:14px">אין אנשי מקצוע מורשים עבור ${esc(CHILD.name)}.</div>`}<button class="btn ghost" id="invite">+ הזמנת איש מקצוע (דמו)</button>`;
+}
+function insightsView(){
+  return `<h2>דפוסים ותובנות</h2><div class="small muted" style="margin-bottom:8px">דוגמאות סטטיות מנתוני דמו. מנוע הלמידה עדיין לא מומש. קשר סטטיסטי אינו הוכחה לסיבה.</div>
+  <div class="grid g2"><div class="card note-ai"><h3>ירידות לילה אחרי ימי ספורט</h3><div class="small">נמצאו 6 לילות דומים מתוך 13. רמת ביטחון: <b>נמוכה</b>. חסר: עצימות הפעילות ב-4 מהימים.</div><div class="small muted">סוג: קשר סטטיסטי · לדיון עם הצוות</div></div>
+  <div class="card note-ai"><h3>עלייה מאוחרת אחרי פיצה</h3><div class="small">נמצאו 5 ארוחות דומות. רמת ביטחון: <b>נמוכה</b>. חסר: כמות שנאכלה ב-2 ארוחות.</div><div class="small muted">סוג: קשר סטטיסטי · לדיון עם הצוות</div></div></div>
+  <div class="card" style="margin-top:14px"><h3>פרופיל מצטבר (AGP)</h3><div class="chart-wrap">${agpChart()}</div></div>`;
+}
+function reportsView(){
+  const canExport=can(me(),"reports","export");
+  const types=["יומי","שבועי","חודשי","90 ימים","ארוחות","פעילות גופנית","אירועי סוכר נמוך","לילות","מחלות","מסכם לצוות הסוכרת"];
+  return `<h2>דוחות</h2><div class="card"><table><tr><th>סוג דוח</th><th>תקופה</th><th></th></tr>${types.map(t=>`<tr><td>${t}</td><td class="small muted">נתוני דמו</td><td><button class="btn ghost" data-export="${t}" ${canExport?"":"disabled title='אין הרשאת ייצוא'"}>ייצוא PDF</button></td></tr>`).join("")}</table><div class="small muted" style="margin-top:6px">בדמו לא נוצר קובץ. הפקת PDF ו-AGP מלא טרם מומשו.</div></div>`;
+}
+
+// =====================================================================
+// DOCTOR
+// =====================================================================
+function doctorView(tab){
+  const u=me();
+  if(noAccessAtAll() && tab!=="patients") return lockedCard("glucose","ההרשאה פגה או בוטלה");
+  if(tab==="patients"){
+    const g=grantOf(u.id), ok=!g.revoked&&!isExpired(g);
+    return `<h2>המטופלים שלי</h2><div class="card"><table><tr><th>ילד</th><th>הרשאה</th><th>תחומים מאושרים</th></tr>
+    <tr><td>${ok?`<button class="btn ghost" data-open="glucose">🧒 ${esc(CHILD.name)}${CHILD.age?`, בת ${CHILD.age}`:""}</button>`:`🧒 ${esc(CHILD.name)}`}</td><td>${ok?`<span class="pill p-ok">עד ${g.expires.split("-").reverse().join("/")}</span>`:'<span class="pill p-bad">אין גישה</span>'}</td><td class="small">${DOMAINS.filter(d=>can(u,d.id,"view")||can(u,d.id,"add")||can(u,d.id,"export")).map(d=>d.name).join(" · ")||"—"}</td></tr></table>
+    <div class="small muted" style="margin-top:6px">מוצגים רק ילדים שהוריהם הזמינו אותך. אין גישה לילדים אחרים ללא הרשאה נפרדת.</div></div>
+    <div class="card" style="margin-top:14px"><b>⛔ אין במערכת אפשרות לשנות מינוני אינסולין או הוראות טיפול.</b><div class="small muted">הממשק מציג נתונים ותובנות לדיון בלבד.</div></div>`;
+  }
+  if(tab==="glucose"){ if(!can(u,"glucose","view")) return lockedCard("glucose","סוכר וגרפים"); logView("glucose","סוכר וגרפים");
+    return `<h2>${esc(CHILD.name)} · סוכר וגרפים</h2><div class="grid g2">${lastValueCard()}${syncCard()}</div>
+    <div class="card" style="margin-top:14px"><h3>היום</h3><div class="chart-wrap">${dailyChart()}</div></div>
+    <div style="margin-top:14px">${kpis(metrics(CGM.slice(0,DAYS-1)),"13 ימים")}</div>
+    <div class="card" style="margin-top:14px"><h3>פרופיל מצטבר (AGP)</h3><div class="chart-wrap">${agpChart()}</div></div>`; }
+  if(tab==="insulin"){ if(!can(u,"insulin","view")) return lockedCard("insulin","אינסולין"); logView("insulin","אינסולין");
+    return `<h2>אינסולין · ${esc(CHILD.name)}</h2><div class="card"><table><tr><th>שעה</th><th>סוג</th><th>יחידות שנרשמו</th></tr>${(state.insulinBy[CHILD.id]||[]).map(i=>`<tr><td>${i.t}</td><td>${i.type}</td><td>${i.u}</td></tr>`).join("")}</table><div class="small muted">ייבוא קובץ דמו · תצוגה בלבד · ללא עריכה</div></div>`; }
+  if(tab==="meals"){ if(!can(u,"meals","view")) return lockedCard("meals","היסטוריית ארוחות"); logView("meals","היסטוריית ארוחות");
+    return `<h2>היסטוריית ארוחות</h2><div class="card">${eventsTable(childEvents().filter(e=>e.kind==="meal"))}</div><div class="small muted">צפייה בלבד. אין הרשאת עריכה לרופא כברירת מחדל.</div>`; }
+  if(tab==="insights"){ if(!can(u,"insights","view")) return lockedCard("insights","דפוסים ותובנות"); logView("insights","תובנות"); return insightsView(); }
+  if(tab==="reports"){ if(!can(u,"reports","view")) return lockedCard("reports","דוחות"); return reportsView(); }
+  if(tab==="notes"){ if(!ACTIONS.some(a=>can(u,"notes",a.id))) return lockedCard("notes","הערות מקצועיות"); return notesView("הערות מקצועיות"); }
+  return "";
+}
+function notesView(title){
+  const u=me(), canAdd=can(u,"notes","add");
+  return `<h2>${title}</h2><div class="card">${state.notes.filter(n=>n.childId===CHILD.id).map(n=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(n.by)}</b> <span class="small muted">${esc(n.t)}</span><div>${esc(n.text)}</div></div>`).join("")}
+  ${canAdd?`<textarea id="noteText" placeholder="הוסיפו הערה (תוצג להורה)"></textarea><button class="btn" id="addNote" style="margin-top:6px">הוסף הערה</button>`:lockedCard("notes","הוספת הערות")}</div>`;
+}
+
+// =====================================================================
+// DIETITIAN / PROFESSIONAL
+// =====================================================================
+function dietView(tab){
+  const u=me();
+  if(noAccessAtAll()) return lockedCard("meals","ההרשאה פגה או בוטלה");
+  if(tab==="journal"){ if(!can(u,"meals","view")) return lockedCard("meals","יומן תזונה"); logView("meals","יומן תזונה");
+    const canApprove=can(u,"meals","approve")||can(u,"meals","edit");
+    return `<h2>יומן תזונה · ${esc(CHILD.name)}</h2><div class="card">${eventsTable(childEvents().filter(e=>e.kind==="meal"))}</div>
+    <div class="card" style="margin-top:14px">${canApprove?`<b>יש לך הרשאת אישור/תיקון.</b> אפשר לאשר פריטים ממתינים.<div class="row" style="margin-top:6px">${childEvents().filter(e=>e.pending).map(e=>`<button class="btn" data-dapprove="${e.id}">אשר ${e.t}</button>`).join("")||'<span class="small muted">אין פריטים ממתינים</span>'}</div>`:lockedCard("meals","אישור או תיקון נתונים תזונתיים (דורש הרשאה מפורשת מההורה)")}</div>`; }
+  if(tab==="gallery"){ if(!can(u,"gallery","view")) return lockedCard("gallery","גלריית מאכלים"); logView("gallery","גלריה");
+    return `<h2>גלריית המאכלים של ${esc(CHILD.name)}</h2><div class="grid g4">${CATALOG.map(f=>`<div class="card" style="text-align:center"><div style="font-size:36px">${f.ic}</div><b>${esc(f.name)}</b><div class="small muted">${f.per} גרם ${f.mode==="unit"?"ליחידה":"ל-100 גרם"} (דמו)</div></div>`).join("")}</div>`; }
+  if(tab==="carbs"){ if(!can(u,"meals","view")) return lockedCard("meals","בדיקת פחמימות");
+    return `<h2>בדיקת כמויות פחמימות</h2><div class="card">${calcForm("dcalc")}<div class="small muted" style="margin-top:6px">מחשבון דטרמיניסטי (פרק 43). הבדיקה אינה משנה נתונים${can(u,"meals","edit")?"":" — אין לך הרשאת עריכה"}.</div></div>`; }
+  if(tab==="glucose"){ if(!can(u,"glucose","view")) return lockedCard("glucose","גרפים"); logView("glucose","גרפים");
+    return `<h2>גרפים רלוונטיים</h2><div class="grid g2">${lastValueCard()}<div class="card"><h3>ארוחות היום</h3>${childEvents().filter(e=>e.kind==="meal").map(e=>`<div class="small">${e.ic} ${e.t} · ${e.carbs!=null?e.carbs+" גרם":"ממתין"}</div>`).join("")}</div></div><div class="card" style="margin-top:14px"><div class="chart-wrap">${dailyChart()}</div></div>`; }
+  if(tab==="notes") return notesView("הערות תזונתיות");
+  return "";
+}
+
+// ---------- carb calculator form ----------
+function calcForm(id,preset){
+  return `<div class="row"><label>מאכל <select id="${id}-f">${CATALOG.map(f=>`<option value="${f.id}" ${preset===f.id?"selected":""}>${f.ic} ${esc(f.name)}</option>`).join("")}</select></label>
+  <label>כמות <input id="${id}-q" type="number" min="0" step="1" style="width:90px"></label><span id="${id}-unit" class="small muted"></span></div>
+  <div id="${id}-out" class="small" style="margin-top:8px"></div>`;
+}
+function bindCalc(id){
+  const f=$("#"+id+"-f"), q=$("#"+id+"-q"), out=$("#"+id+"-out"), un=$("#"+id+"-unit");
+  if(!f) return ()=>null;
+  const upd=()=>{ const food=cat(f.value); un.textContent=food.mode==="unit"?"יחידות":"גרם"; const r=calcCarbs(food,Number(q.value)); out.innerHTML=r.ok?`<b>${r.carbs} גרם פחמימות</b> · ${esc(r.formula)} <span class="muted">(ערכי דמו)</span>`:`<span class="muted">${r.msg}</span>`; return r.ok?{food,qty:Number(q.value),...r}:null; };
+  f.onchange=upd; q.oninput=upd; upd(); return upd;
+}
+
+// ---------- adult bindings ----------
+function bindAdult(tab){
+  document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>openApprove(b.dataset.approve));
+  document.querySelectorAll("[data-dapprove]").forEach(b=>b.onclick=()=>openApprove(b.dataset.dapprove));
+  document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{ audit({action:"תשובה לשאלה: אכלה את כל הפיצה?",after:b.dataset.q,result:"הותר"}); toast("תודה, נשמר"); });
+  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{ state.adultTab.doctor=b.dataset.open; render(); });
+  document.querySelectorAll("[data-export]").forEach(b=>b.onclick=()=>guarded("reports","export","ייצוא דוח "+b.dataset.export,()=>{ audit({action:"ייצוא דוח "+b.dataset.export+" (דמו — לא נוצר קובץ)",result:"הותר"}); toast("בדמו לא נוצר קובץ. הפעולה נרשמה ביומן."); }));
+  document.querySelectorAll("[data-conn]").forEach(b=>b.onclick=()=>guarded("connections","connections","חיבור "+b.dataset.conn,()=>toast("דמו: אין חיבור אמיתי לספק")));
+  document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>guarded("gallery","edit","עדכון ערך במאכל",()=>{ const f=cat(b.dataset.save); const inp=document.querySelector(`[data-edit="${f.id}"]`); const v=Number(inp.value); if(!(v>=0)){toast("ערך לא תקין");return;} audit({action:"עדכון פחמימות: "+f.name,before:f.per+" גרם",after:v+" גרם",result:"הותר"}); f.per=v; toast("נשמר"); render(); }));
+  const addNote=$("#addNote"); if(addNote) addNote.onclick=()=>guarded("notes","add","הוספת הערה",()=>{ const t=$("#noteText").value.trim(); if(!t){toast("ההערה ריקה");return;} state.notes.push({childId:CHILD.id,by:me().name,t:"06/12",text:t}); audit({action:"הוספת הערה מקצועית",after:t.slice(0,40),result:"הותר"}); render(); });
+  if(tab==="carbs") bindCalc("dcalc");
+  // logging on behalf (parent)
+
+  // permissions
+  document.querySelectorAll("[data-perm]").forEach(c=>c.onchange=()=>guarded("users","users","שינוי הרשאה",()=>{ const [uid,key]=c.dataset.perm.split("|"); const g=state.grants[uid]; const before=!!g.perms[key]; if(c.checked) g.perms[key]=1; else delete g.perms[key]; const [dk,ak]=key.split("."); audit({action:`הרשאת ${ACTIONS.find(a=>a.id===ak).name} — ${DOMAINS.find(d=>d.id===dk).name}, עבור ${g.label}`,before:before?"מותר":"חסום",after:c.checked?"מותר":"חסום",result:"הותר"}); }));
+  document.querySelectorAll("[data-revoke]").forEach(b=>b.onclick=()=>guarded("users","users","ביטול הרשאה",()=>{ const g=state.grants[b.dataset.revoke]; g.revoked=true; audit({action:"ביטול מיידי: "+g.label,before:"פעיל",after:"בוטל",result:"הותר"}); render(); }));
+  document.querySelectorAll("[data-restore]").forEach(b=>b.onclick=()=>guarded("users","users","הפעלת הרשאה",()=>{ const g=state.grants[b.dataset.restore]; g.revoked=false; audit({action:"הפעלה מחדש: "+g.label,before:"בוטל",after:"פעיל",result:"הותר"}); render(); }));
+  document.querySelectorAll("[data-exp]").forEach(i=>i.onchange=()=>guarded("users","users","שינוי תוקף",()=>{ const g=state.grants[i.dataset.exp]; audit({action:"שינוי תוקף: "+g.label,before:g.expires,after:i.value,result:"הותר"}); g.expires=i.value; render(); }));
+  const s1=$("#setSugar"); if(s1) s1.onchange=()=>guarded("users","users","הגדרת תצוגה לילדה",()=>{ audit({action:"הצגת 'הסוכר שלי' לילדה",before:state.childSettings.showSugar?"מוצג":"מוסתר",after:s1.checked?"מוצג":"מוסתר",result:"הותר"}); state.childSettings.showSugar=s1.checked; });
+  const s2=$("#setEdit"); if(s2) s2.onchange=()=>guarded("users","users","הגדרת תיקון דיווחים",()=>{ audit({action:"תיקון דיווחים ע״י הילדה",before:state.childSettings.childCanEdit?"מותר":"חסום",after:s2.checked?"מותר":"חסום",result:"הותר"}); state.childSettings.childCanEdit=s2.checked; });
+  const s3=$("#setReports"); if(s3) s3.onchange=()=>guarded("users","users","הגדרת רשימת דיווחים לילדה",()=>{ audit({action:"רשימת 'הדיווחים שלי' לילדה",before:state.childSettings.showReports?"מוצג":"מוסתר",after:s3.checked?"מוצג":"מוסתר",result:"הותר"}); state.childSettings.showReports=s3.checked; });
+  const inv=$("#invite"); if(inv) inv.onclick=()=>guarded("users","users","הזמנת איש מקצוע",()=>toast("דמו: הזמנה נשלחת בקישור מאובטח. אין שליחה אמיתית."));
+}
+function openApprove(id){
+  const ev=state.events.find(e=>e.id===id);
+  state.modal={type:"approve",id}; renderModal();
+  const upd=bindCalc("acalc");
+  $("#doApprove").onclick=()=>{ const r=upd(); if(!r){toast("חסרה כמות — לא נשמר");return;}
+    guarded("meals","approve","אישור כמות פחמימות",()=>{ const before=ev.carbs!=null?ev.carbs+" גרם":"ללא כמות"; ev.carbs=r.carbs; ev.text=`${r.food.name} ×${r.qty}${r.food.mode==="g"?" גרם":""}`; ev.ic=r.food.ic; ev.pending=false; ev.status="מאושר"; ev.approvedBy=me().name; if(window.__gbLive) window.__gbLive.approveEvent(ev);
+      audit({action:"אישור ארוחה "+ev.t+(me().role==="parent"?" (הורה)":""),before,after:r.carbs+" גרם",result:"הותר"}); closeModal(); toast("הארוחה אושרה"); }); };
+}
+// ---------- modal ----------
+function closeModal(){ state.modal=null; $("#modal-root").innerHTML=""; render(); }
+function renderModal(){
+  const m=state.modal, root=$("#modal-root");
+  if(!m){root.innerHTML="";return;}
+  if(m.type==="approve"){
+    const ev=state.events.find(e=>e.id===m.id);
+    root.innerHTML=`<div class="modal-bg" role="dialog" aria-modal="true" aria-label="אישור ארוחה"><div class="modal" style="max-width:560px"><div class="row space"><h2 style="margin:0;color:var(--navy)">אישור ארוחה · ${ev.t}</h2><button class="btn ghost" id="mclose">סגור</button></div>
+      <div class="small muted" style="margin:8px 0">${byLabel(ev)} · זיהוי AI לא פעיל בדמו (ממתין להחלטה על ספק AI). בחרו מאכל וכמות; החישוב דטרמיניסטי ומוצג במלואו.</div>
+      <div class="card" style="text-align:center;font-size:48px">📷🍕<div class="small muted" style="font-size:12px">תמונת דמו</div></div>
+      <div style="margin-top:10px">${calcForm("acalc", ev.food||"pizza")}</div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="doApprove">אשר ושמור</button></div>
+      <div class="small muted" style="margin-top:8px">חישוב פחמימות אינו הוראה למתן אינסולין.</div></div></div>`;
+    $("#mclose").onclick=closeModal;
+    return;
+  }
+  if(m==="coverage"){
+    root.innerHTML=`<div class="modal-bg" role="dialog" aria-modal="true" aria-label="כיסוי דרישות"><div class="modal"><div class="row space"><h2 style="margin:0;color:var(--navy)">מה מוצג בדמו מתוך 48 הפרקים</h2><button class="btn ghost" id="mclose">סגור</button></div>
+    <p class="small">אף פרק אינו מפותח או נבדק. זהו אב-טיפוס ממשק בצד הדפדפן, עם נתוני דמו ובלי שרת. "מודגם" = נראה ופועל בדמו ברמת ממשק בלבד.</p>
+    <div class="chart-wrap"><table style="min-width:640px"><tr><th>פרק</th><th>סטטוס בדמו</th><th>מה מוצג</th><th>מה לא מומש</th></tr>${COVERAGE.map(c=>`<tr><td>${c[0]}</td><td><span class="pill ${c[1]==="מודגם"?"p-ok":c[1]==="מודגם חלקית"?"p-warn":c[1]==="לא מומש"?"p-bad":"p-gray"}">${c[1]}</span></td><td class="small">${c[2]}</td><td class="small">${c[3]}</td></tr>`).join("")}</table></div></div></div>`;
+    $("#mclose").onclick=()=>{state.modal=null; root.innerHTML="";};
+  }
+}
+
+// ---------- coverage (honest status per chapter) ----------
+const COVERAGE=[
+["1. חזון","מודגם חלקית","אירועים על הגרף לצד הסוכר","הסבר אוטומטי של סיבות"],
+["2. תשתית דליה","לא מומש","—","הדמו עצמאי; אין חיבור לדליה או ל-Supabase"],
+["3. עיצוב וחוויה","מודגם","מסך ילד פשוט, מסכי מבוגרים, RTL, גווני דליה, טלפון ומחשב","בדיקת נגישות מלאה, אנגלית"],
+["4. משתמשים והרשאות","מודגם חלקית","ארבעה תפקידים והרשאות בצד הדפדפן","התחברות, אימות דו-שלבי, משפחה עם כמה ילדים"],
+["5. קליטת סוכר ואינסולין","מודגם חלקית","נתוני דמו, מקור לכל נתון, אינסולין לתצוגה","ייבוא קבצים אמיתי, אזורי זמן, כפילויות"],
+["6. צילום אוכל","מודגם חלקית","צילום או העלאה, שליחה לאישור הורה","זיהוי AI, הערכת מנה, דיווח התחלה וסיום אכילה"],
+["7. מאגר מזון","מודגם חלקית","קטלוג דמו קטן עם עריכה","מאגר מאומת, מקורות, וריאציות, היסטוריה אישית מלאה"],
+["8. פעילות גופנית","מודגם חלקית","התחלה וסיום, בחירת סוג, דיווח הורה","עצימות מלאה, ניתוח, תחזית לפני פעילות"],
+["9. מחלה","מודגם חלקית","הודעת בטיחות קבועה, תסמינים, התראה להורה, קטונים","תוכנית ימי מחלה אישית, תקופות מחלה"],
+["10. שינה","מודגם חלקית","הולך לישון / התעוררתי, דיווח בדיעבד","חלון שינה משוער וניתוח לילה"],
+["11. מנוע למידה","לא מומש","כרטיסי דוגמה סטטיים בלבד","זיהוי דפוסים אמיתי"],
+["12. תקופת למידה","מודגם חלקית","מחוון יום 14 מתוך 90 ו״אין מספיק נתונים״","שלבי הלמידה בפועל"],
+["13. תחזיות","לא מומש","—","כל מנגנון התחזיות"],
+["14. המלצות ומינון","לא מומש","חסימה גלויה של שינוי מינון","— (במכוון)"],
+["15. גרפים","מודגם חלקית","גרף יומי עם אירועים ופער נתונים, מדדים, AGP","השוואת ימים ומאכלים, מחלה מול רגיל, תחזית מול תוצאה"],
+["16. יומן יומי","מודגם חלקית","אירועי היום, סטטוס מאושר/ממתין, מי הזין","סיכום יומי אוטומטי"],
+["17. דוחות","מודגם חלקית","רשימת 10 סוגים והרשאת ייצוא","הפקת PDF ו-CSV, קישורי שיתוף"],
+["18. מרכז השליטה AI","לא מומש","—","חיבור לחוקים בדליה"],
+["19. ארכיטקטורת AI","לא מומש","—","מנועי AI, נתונים, תחזיות ובטיחות בשרת"],
+["20. מסד נתונים","לא מומש","מבנה נתונים בזיכרון הדפדפן","טבלאות, RLS, גיבוי"],
+["21. בטיחות ופרטיות","מודגם חלקית","נתוני דמו בלבד, הודעות בטיחות","הסכמות, הערכת סיכונים, בדיקה משפטית"],
+["22. תוספות","מודגם חלקית","אישור הורה, מי הזין, סימון ערכים לא עדכניים, שאלה קצרה","אופליין, לוח בית ספר, מעקב גדילה"],
+["23. שלבי פיתוח","לא רלוונטי","—","—"],
+["24. מוצר עצמאי","מודגם חלקית","קובץ עצמאי ללא תלות בדליה","תשתית עצמאית"],
+["25. הוראות עבודה","מקוים","לא שונה דבר בדליה, STAGING או Production","—"],
+["26. תוצרים","מודגם חלקית","סקיצות מסכים (סעיף ה)","שאר התוצרים במסמך"],
+["27. מרכז חיבורים","מודגם חלקית","מסך עם סטטוסים, הורה בלבד","חיבור אמיתי לספק"],
+["28. טלפון","מודגם חלקית","ממשק מותאם לטלפון, מצלמה מהדפדפן","Push, אופליין, Apple Health / Health Connect"],
+["29. אימייל","לא מומש","—","—"],
+["30. SMS והודעות","לא מומש","—","—"],
+["31. מנוע סנכרון","מודגם חלקית","סנכרון אחרון, נתון אחרון מסומן לא עדכני","מנוע סנכרון אמיתי"],
+["32. גלריית מאכלים","מודגם","בחירה בתמונות לילד, ניהול להורה, צפייה לדיאטנית","זיהוי מאכל חוזר מצילום"],
+["33. מאגר כללי ואישי","מודגם חלקית","הפרדה בין קטלוג להיסטוריית הילדה","מאגר כללי מאומת"],
+["34. שאלות","מודגם חלקית","שאלה אחת להורה עם מגבלה יומית","מנגנון שאלות לילד"],
+["35. אירועים חריגים","מודגם חלקית","כרטיס חריגים טכניים","זיהוי אוטומטי"],
+["36. הורים ובית ספר","מודגם חלקית","הרשאות לאחות בית ספר במסך ההורה","ממשק נפרד לבית הספר"],
+["37. איכות AI","לא מומש","—","—"],
+["38. פרטיות ואבטחה","מודגם חלקית","יומן גישה ופעולות, ביטול מיידי","הצפנה, בדיקות חדירה, ניהול מפתחות"],
+["39. הרחבת טבלאות","לא מומש","—","—"],
+["40. Adapters","לא מומש","—","—"],
+["41. תוצרים נוספים","מודגם חלקית","מסכי חיבורים, גלריה, הורים ובית ספר","השאר במסמך התכנון"],
+["42. קריאת תוויות","לא מומש","—","OCR וחילוץ"],
+["43. מחשבון פחמימות","מודגם","חישוב דטרמיניסטי עם הצגת הנוסחה והקלט","בדיקות אוטומטיות, שיטות ספירה"],
+["44. ברקוד","לא מומש","—","—"],
+["45. פירוק ארוחות","לא מומש","—","—"],
+["46. אימות","מודגם חלקית","סירוב לחשב בלי כמות","בדיקות תוויות וסתירות"],
+["47. כניסה ישירה","מודגם חלקית","מעבר ישיר לכל ממשק דרך מחליף הדמו","התחברות אמיתית, PIN, צימוד מכשיר"],
+["48. הרשאות","מודגם","מטריצה, ברירת מחדל חסימה, תפוגה, ביטול, יומן, דשבורד ילד, דיווח משותף: ״דיווח עבור הילד״ באותו ממשק, בחירת ילד, שמירה אחת ללא כפילות","בדיקה בשרת וב-RLS — קיימת רק בצד הדפדפן"],
+];
+
+// ---------- render ----------
+function render(){
+  renderSwitcher();
+  document.title = "GlucoBuddy AI — " + me().name + " (דמו)";
+  const u=me();
+  if(u.role==="child"){ setChild(u.childId); renderChild(); }
+  else if(u.role==="parent"){
+    if(state.proxy){ if(state.proxy.childId){ setChild(state.proxy.childId); renderChild(); } else renderPicker(); }
+    else { setChild(state.parentChild); renderAdult(); }
+  } else { setChild(grantOf(u.id).childId); renderAdult(); }
+}
+window.__gbDemo={state,USERS,CHILDREN,DATA,CATALOG,PARENT_TABS,esc,hhmm,ageText,toast:(m,u)=>toast(m,u),render:()=>render(),setClock:(n,l)=>{DEMO_NOW_MIN=n;LAST_SYNC_MIN=l;},nowMin:()=>DEMO_NOW_MIN};
+if(!window.__gbLiveMode) render();
+</script>
+<script type="module" src="./live.js?v=d2299d25ac"></script>
+</body>
+</html>
