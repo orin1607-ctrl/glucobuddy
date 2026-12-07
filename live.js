@@ -8240,7 +8240,8 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
     <div class="row small"><label><input type="checkbox" data-${e}x="meals:approve"> אישור ארוחות</label><label><input type="checkbox" data-${e}x="reports:export"> ייצוא דוחות</label><label><input type="checkbox" data-${e}x="notes:add"> הוספת הערות</label>
     <label>תוקף <input type="number" id="${e}-days" value="30" min="1" max="365" style="width:70px"> ימים</label></div>`, v = (e) => [...document.querySelectorAll(`[data-${e}]:checked,[data-${e}x]:checked`)].map((t) => t.dataset[e] || t.dataset[e + "x"]);
 	function te() {
-		return "<h2>ניהול משתתפים</h2><div id=\"gb-pm\"><div class=\"card\">טוען…</div></div>";
+		let e = window.__gbBuild;
+		return `<div class="row space" style="margin-bottom:10px"><h2 style="margin:0">ניהול משתתפים</h2><button class="report-btn" type="button" id="gb-top-patient" style="width:auto">🩸 פתיחת משתמש חדש: חולי סוכרת</button></div><div id="gb-pm"><div class="card">טוען…</div></div>${e ? `<div class="small muted" style="margin-top:10px">גרסת אתר ${e.v} · פורסמה ${new Date(e.at).toLocaleString("he-IL")}</div>` : ""}`;
 	}
 	function y() {
 		let t = document.getElementById("gb-pm");
@@ -8317,15 +8318,17 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
 	function ie() {
 		b(), re(), q("n-label").onchange = () => {
 			b(), re();
-		}, q("gb-new-patient").onclick = () => {
+		};
+		let t = q("gb-top-patient");
+		t && (t.onclick = () => q("gb-new-patient").onclick()), q("gb-new-patient").onclick = () => {
 			q("n-label").value = "patient", b(), re(), q("n-name").focus(), q("gb-new").scrollIntoView({ block: "nearest" });
 		}, document.querySelectorAll("[data-manage]").forEach((e) => e.onclick = () => ae(e.dataset.manage));
-		let t = q("gb-manage-close");
-		t && (t.onclick = () => {
+		let n = q("gb-manage-close");
+		n && (n.onclick = () => {
 			d = "", y();
 		});
-		let n = q("gb-copy");
-		n && (n.onclick = async () => {
+		let r = q("gb-copy");
+		r && (r.onclick = async () => {
 			let t = q("gb-linkbox");
 			t.select();
 			try {
@@ -8444,7 +8447,7 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
 			}
 			x();
 		};
-		let r = async (t) => {
+		let a = async (t) => {
 			let n = q("g-par").value, r = q("g-kid").value;
 			if (!n || !r) return e.toast("בחרו הורה וילד");
 			try {
@@ -8458,7 +8461,7 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
 			}
 			x();
 		};
-		q("g-add").onclick = () => r(!0), q("g-del").onclick = () => r(!1);
+		q("g-add").onclick = () => a(!0), q("g-del").onclick = () => a(!1);
 	}
 	async function ae(t) {
 		let n = i.find((e) => e.user_id === t);
@@ -8815,14 +8818,24 @@ function io(e) {
 	};
 }
 async function ao() {
+	try {
+		let e = (J.__gbBuild || {}).v;
+		if (!e) return !1;
+		let t = (await (await fetch(location.pathname + "?fresh=" + Date.now(), { cache: "no-store" })).text()).match(/live.js?v=([a-f0-9]+)/), n = "gb-reloaded-for";
+		if (t && t[1] !== e && sessionStorage.getItem(n) !== t[1]) return sessionStorage.setItem(n, t[1]), location.reload(), !0;
+	} catch {}
+	return !1;
+}
+async function oo() {
+	if (await ao()) return;
 	let e = new URLSearchParams(location.search).get("join");
-	if (e) return uo(e);
+	if (e) return fo(e);
 	let { data: { session: t } } = await Va.auth.getSession();
 	if (Z = Va, Ua = !1, !t) {
 		let e = await Ha.auth.getSession();
 		e.data.session && (t = e.data.session, Z = Ha, Ua = !0);
 	}
-	if (!t) return lo();
+	if (!t) return uo();
 	Q = t.user.id;
 	let n = await Z.rpc("gb_feature_state");
 	if (n.error) return $("לא ניתן לאמת את מצב המערכת", "החיבור למסד הנתונים של GlucoBuddy אינו זמין כרגע, ולכן המערכת מוצגת ככבויה. הגישה למידע חסומה.");
@@ -8879,7 +8892,7 @@ async function ao() {
 		};
 		t.perms[`${e.domain}.${e.action}`] = 1;
 	}
-	i.key === "parent" && await fo.loadGrants(m), X.state.gbFlags = Object.fromEntries(o.map((e) => [e.id, {
+	i.key === "parent" && await po.loadGrants(m), X.state.gbFlags = Object.fromEntries(o.map((e) => [e.id, {
 		showSugar: !!e.show_sugar,
 		childCanEdit: !!e.child_can_edit
 	}])), X.state.insulinBy = {};
@@ -8922,7 +8935,7 @@ async function ao() {
 		icon: i.icon,
 		children: m,
 		childId: y || v
-	}, X.state.current = i.key, X.state.parentChild = m.includes(X.state.parentChild) ? X.state.parentChild : v, so = "", i.key !== "parent" && i.key !== "child" && !X.state.grants[Q] && (X.state.grants[Q] = {
+	}, X.state.current = i.key, X.state.parentChild = m.includes(X.state.parentChild) ? X.state.parentChild : v, co = "", i.key !== "parent" && i.key !== "child" && !X.state.grants[Q] && (X.state.grants[Q] = {
 		childId: v,
 		label: r.data.display_name,
 		expires: "1970-01-01",
@@ -8931,7 +8944,7 @@ async function ao() {
 	}), !v) return $("אין עדיין ילדים", "לא נמצאו ילדים המשויכים למשתמש שלך.");
 	X.render();
 }
-var oo = {
+var so = {
 	guarded: J.guarded,
 	addEvent: J.addEvent,
 	lastValueCard: J.lastValueCard,
@@ -8946,21 +8959,21 @@ J.renderSwitcher = () => {
 		await Va.auth.signOut({ scope: "local" }), location.reload();
 	});
 };
-var so = "";
+var co = "";
 J.render = () => {
-	X.state.current === "parent" && X.state.gbFlags && so !== X.state.parentChild && X.state.gbFlags[X.state.parentChild] && (so = X.state.parentChild, Object.assign(X.state.childSettings, X.state.gbFlags[X.state.parentChild])), oo.render();
+	X.state.current === "parent" && X.state.gbFlags && co !== X.state.parentChild && X.state.gbFlags[X.state.parentChild] && (co = X.state.parentChild, Object.assign(X.state.childSettings, X.state.gbFlags[X.state.parentChild])), so.render();
 	let e = X.USERS[X.state.current];
 	document.title = `GlucoBuddy AI — ${e ? e.name : ""} (STAGING)`;
 	let t = document.getElementById("main");
 	t && e && e.role !== "parent" && e.role !== "child" && Qa.length > 1 && (t.insertAdjacentHTML("afterbegin", `<div class="kid-chips" aria-label="בחירת מטופל">${Qa.map((e) => `<button data-gbpatient="${e}" aria-pressed="${X.state.gbPatient === e}">${X.CHILDREN[e]?.ic || "🧒"} ${X.esc(X.CHILDREN[e]?.name || "")}</button>`).join("")}</div>`), t.querySelectorAll("[data-gbpatient]").forEach((e) => e.onclick = () => {
 		eo(e.dataset.gbpatient, $a), J.render();
-	})), t && e?.role === "parent" && X.state.adultTab.parent === "participants" && (t.querySelector(".kid-chips")?.remove(), po.load()), t && e?.role === "parent" && X.state.adultTab.parent === "perms" && fo.decorate();
+	})), t && e?.role === "parent" && X.state.adultTab.parent === "participants" && (t.querySelector(".kid-chips")?.remove(), mo.load()), t && e?.role === "parent" && X.state.adultTab.parent === "perms" && po.decorate();
 }, J.syncCard = () => {
 	let e = J.lastReading();
 	return `<div class="card"><h3>מצב סנכרון</h3><table><tr><th>מקור</th><th>נתון אחרון</th><th>מצב</th></tr>${e ? `<tr><td>נתוני ניסיון סינתטיים</td><td>${X.hhmm(e.min)} · ${X.ageText(X.nowMin() - e.min)}</td><td><span class="pill p-gray">⏳ לא עדכני</span></td></tr>` : "<tr><td>נתוני ניסיון סינתטיים</td><td>—</td><td><span class=\"pill p-gray\">אין נתונים</span></td></tr>"}<tr><td>Dexcom</td><td>—</td><td><span class="pill p-warn">לא מחובר</span></td></tr></table>
   <div class="small muted" style="margin-top:6px">STAGING: מוצגים נתוני ניסיון סינתטיים בלבד. הנתון האחרון אינו מדידה חיה ואינו משמש להמלצות.</div></div>`;
-}, J.lastValueCard = () => J.lastReading() ? oo.lastValueCard() : "<div class=\"card stale-box\"><div class=\"small muted\">ערך אחרון שהתקבל</div><div style=\"font-size:20px;font-weight:800;color:#4b5263\">אין נתוני סוכר להיום</div></div>", J.kpis = (e, t) => e ? oo.kpis(e, t) : `<div class="card small muted">אין מספיק נתונים לחישוב מדדים (${X.esc(t)}).</div>`, J.addEvent = (e) => {
-	let t = oo.addEvent(e);
+}, J.lastValueCard = () => J.lastReading() ? so.lastValueCard() : "<div class=\"card stale-box\"><div class=\"small muted\">ערך אחרון שהתקבל</div><div style=\"font-size:20px;font-weight:800;color:#4b5263\">אין נתוני סוכר להיום</div></div>", J.kpis = (e, t) => e ? so.kpis(e, t) : `<div class="card small muted">אין מספיק נתונים לחישוב מדדים (${X.esc(t)}).</div>`, J.addEvent = (e) => {
+	let t = so.addEvent(e);
 	if (!t) return t;
 	let n = Ka[t.kind];
 	if (!n) return X.state.events = X.state.events.filter((e) => e !== t), X.toast("סוג דיווח זה עדיין לא נשמר במסד הנתונים — לא נשמר"), t;
@@ -8988,51 +9001,51 @@ J.render = () => {
 			qty: e.qty
 		}
 	}).eq("id", t).select("id").single().then((e) => {
-		e.error && (X.toast("האישור לא נשמר: " + e.error.message), ao());
+		e.error && (X.toast("האישור לא נשמר: " + e.error.message), oo());
 	});
 } };
-var co = {
+var lo = {
 	"notes.add": "הוספת הערות",
 	"gallery.edit": "עריכת מאגר המאכלים",
 	"reports.export": "ייצוא דוחות",
 	"connections.connections": "חיבור ספקים"
 };
 J.guarded = (e, t, n, r) => {
-	let i = co[`${e}.${t}`];
+	let i = lo[`${e}.${t}`];
 	if (i) return X.toast(`${i}: עדיין לא מחובר למסד הנתונים ב-STAGING — לא נשמר שינוי`), J.render(), !1;
-	let a = oo.guarded(e, t, n, r);
+	let a = so.guarded(e, t, n, r);
 	return a && `${e}.${t}` == "users.users" && X.state.current === "parent" && (X.state.gbFlags && (X.state.gbFlags[X.state.parentChild] = {
 		showSugar: !!X.state.childSettings.showSugar,
 		childCanEdit: !!X.state.childSettings.childCanEdit
-	}), fo.schedulePersist()), a;
+	}), po.schedulePersist()), a;
 };
-function lo() {
+function uo() {
 	return Na({
 		D: X,
 		cfg: Y,
 		gbAuth: Va,
-		onDone: () => ao()
+		onDone: () => oo()
 	});
 }
-function uo(e) {
+function fo(e) {
 	return Pa({
 		D: X,
 		gbAuth: Va,
 		hash: e,
 		onDone: () => {
-			history.replaceState(null, "", location.pathname), ao();
+			history.replaceState(null, "", location.pathname), oo();
 		}
 	});
 }
-var fo = Ba({
+var po = Ba({
 	D: X,
 	sb: () => Z,
-	reboot: () => ao()
-}), po = Fa({
+	reboot: () => oo()
+}), mo = Fa({
 	D: X,
 	cfg: Y,
 	sb: () => Z,
 	meId: () => Q,
 	viaOrin: () => Ua
 });
-J.__gbLive.participantsView = () => po.view(), ao().catch((e) => $("שגיאה בטעינה", String(e?.message || e)));
+J.__gbLive.participantsView = () => mo.view(), oo().catch((e) => $("שגיאה בטעינה", String(e?.message || e)));
