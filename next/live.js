@@ -8332,7 +8332,13 @@ async function La() {
 		result: "הותר"
 	}));
 	let _ = a[0]?.id;
-	_ && (X.state.childSettings.showSugar = !!a[0].show_sugar, X.state.childSettings.childCanEdit = !!a[0].child_can_edit);
+	X.state.sport = Object.fromEntries(p.map((e) => [e, {
+		active: !1,
+		since: null
+	}])), X.state.sleep = Object.fromEntries(p.map((e) => [e, {
+		active: !1,
+		since: null
+	}])), _ && (X.state.childSettings.showSugar = !!a[0].show_sugar, X.state.childSettings.childCanEdit = !!a[0].child_can_edit);
 	let v = a.find((e) => e.user_id === Q)?.id;
 	if (X.USERS[r.key] = {
 		id: Q,
@@ -8367,7 +8373,7 @@ Y.renderSwitcher = () => {
 	document.title = `GlucoBuddy AI — ${e ? e.name : ""} (STAGING)`;
 }, Y.syncCard = () => {
 	let e = Y.lastReading();
-	return `<div class="card"><h3>מצב סנכרון</h3><table><tr><th>מקור</th><th>נתון אחרון</th><th>מצב</th></tr>${e ? `<tr><td>נתוני ניסיון סינתטיים</td><td>${X.hhmm(e.min)} · ${X.ageText(X.nowMin() - e.min)}</td><td>${X.nowMin() - e.min > 15 ? "<span class=\"pill p-gray\">⏳ לא עדכני</span>" : "<span class=\"pill p-ok\">עדכני</span>"}</td></tr>` : "<tr><td>נתוני ניסיון סינתטיים</td><td>—</td><td><span class=\"pill p-gray\">אין נתונים</span></td></tr>"}<tr><td>Dexcom</td><td>—</td><td><span class="pill p-warn">לא מחובר</span></td></tr></table>
+	return `<div class="card"><h3>מצב סנכרון</h3><table><tr><th>מקור</th><th>נתון אחרון</th><th>מצב</th></tr>${e ? `<tr><td>נתוני ניסיון סינתטיים</td><td>${X.hhmm(e.min)} · ${X.ageText(X.nowMin() - e.min)}</td><td><span class="pill p-gray">⏳ לא עדכני</span></td></tr>` : "<tr><td>נתוני ניסיון סינתטיים</td><td>—</td><td><span class=\"pill p-gray\">אין נתונים</span></td></tr>"}<tr><td>Dexcom</td><td>—</td><td><span class="pill p-warn">לא מחובר</span></td></tr></table>
   <div class="small muted" style="margin-top:6px">STAGING: מוצגים נתוני ניסיון סינתטיים בלבד. הנתון האחרון אינו מדידה חיה ואינו משמש להמלצות.</div></div>`;
 }, Y.lastValueCard = () => Y.lastReading() ? Ra.lastValueCard() : "<div class=\"card stale-box\"><div class=\"small muted\">ערך אחרון שהתקבל</div><div style=\"font-size:20px;font-weight:800;color:#4b5263\">אין נתוני סוכר להיום</div></div>", Y.kpis = (e, t) => e ? Ra.kpis(e, t) : `<div class="card small muted">אין מספיק נתונים לחישוב מדדים (${X.esc(t)}).</div>`, Y.addEvent = (e) => {
 	let t = Ra.addEvent(e);

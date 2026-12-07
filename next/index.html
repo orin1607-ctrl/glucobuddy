@@ -437,13 +437,13 @@ function childTap(k){
   const t=performance.now(); if(state.lastTapKey===k && t-state.lastTap<600) return; state.lastTap=t; state.lastTapKey=k;   // ignore an accidental double tap on the same button
   newDraft();
   if(k==="sport"){
-    if(!state.sport[CHILD.id].active){ guarded("activity","add","דיווח התחלת ספורט",()=>{ state.sport[CHILD.id]={active:true,since:"18:00"}; addEvent({kind:"sport",ic:"⚽",text:"התחיל ספורט",status:"מדווח"}); state.childScreen="sportType"; render(); }); }
+    if(!state.sport[CHILD.id].active){ guarded("activity","add","דיווח התחלת ספורט",()=>{ state.sport[CHILD.id]={active:true,since:hhmm(DEMO_NOW_MIN%1440)}; addEvent({kind:"sport",ic:"⚽",text:"התחיל ספורט",status:"מדווח"}); state.childScreen="sportType"; render(); }); }
     else guarded("activity","add","דיווח סיום ספורט",()=>{ state.sport[CHILD.id]={active:false,since:null}; addEvent({kind:"sport",ic:"🏁",text:"סיים ספורט",status:"מדווח"}); childDone("כל הכבוד! 🏁","שמרתי שסיימת ספורט"); });
     return;
   }
   if(k==="sleep"){
     const going=!state.sleep[CHILD.id].active;
-    guarded("activity","add",going?"דיווח שינה":"דיווח התעוררות",()=>{ state.sleep[CHILD.id]={active:going,since:going?"18:00":null}; addEvent({kind:going?"sleep":"wake",ic:going?"🌙":"☀️",text:going?"הולך לישון":"התעורר",status:"מדווח"}); childDone(going?"לילה טוב 🌙":"בוקר טוב ☀️", going?"שמרתי שהלכת לישון":"שמרתי שהתעוררת"); });
+    guarded("activity","add",going?"דיווח שינה":"דיווח התעוררות",()=>{ state.sleep[CHILD.id]={active:going,since:going?hhmm(DEMO_NOW_MIN%1440):null}; addEvent({kind:going?"sleep":"wake",ic:going?"🌙":"☀️",text:going?"הולך לישון":"התעורר",status:"מדווח"}); childDone(going?"לילה טוב 🌙":"בוקר טוב ☀️", going?"שמרתי שהלכת לישון":"שמרתי שהתעוררת"); });
     return;
   }
   state.childScreen=k; render();
@@ -457,7 +457,7 @@ function addEvent(e){
   if(draft && state.usedDrafts[draft]){ audit({action:"ניסיון שמירה כפולה: "+e.text, result:"נמנע — כבר נשמר"}); toast("הדיווח כבר נשמר — לא נוצרה כפילות"); return null; }
   if(draft) state.usedDrafts[draft]=1;
   const u=me(), onBehalf=u.role==="parent";
-  const ev={id:"e"+(++evSeq),t:"18:00",childId:CHILD.id,...e,by:u.id,onBehalf,draft};
+  const ev={id:"e"+(++evSeq),t:hhmm(DEMO_NOW_MIN%1440),childId:CHILD.id,...e,by:u.id,onBehalf,draft};
   state.events.push(ev);
   audit({action:"דיווח: "+e.text, onBehalf:onBehalf?"בשם "+CHILD.name:"", after:e.carbs!=null?e.carbs+" גרם פחמימות":"", result:"הותר"});
   return ev;
