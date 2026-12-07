@@ -585,6 +585,7 @@ function eventsTable(list){
 // PARENT
 // =====================================================================
 function parentView(tab){
+  if(tab==="participants"&&window.__gbLive&&window.__gbLive.participantsView) return window.__gbLive.participantsView();
   const u=me();
   if(tab==="overview"){
     const pend=childEvents().filter(e=>e.pending);
@@ -836,9 +837,9 @@ function render(){
     else { setChild(state.parentChild); renderAdult(); }
   } else { setChild(grantOf(u.id).childId); renderAdult(); }
 }
-window.__gbDemo={state,USERS,CHILDREN,DATA,CATALOG,esc,hhmm,ageText,toast:(m,u)=>toast(m,u),render:()=>render(),setClock:(n,l)=>{DEMO_NOW_MIN=n;LAST_SYNC_MIN=l;},nowMin:()=>DEMO_NOW_MIN};
+window.__gbDemo={state,USERS,CHILDREN,DATA,CATALOG,PARENT_TABS,esc,hhmm,ageText,toast:(m,u)=>toast(m,u),render:()=>render(),setClock:(n,l)=>{DEMO_NOW_MIN=n;LAST_SYNC_MIN=l;},nowMin:()=>DEMO_NOW_MIN};
 if(!window.__gbLiveMode) render();
 </script>
-<script type="module" src="./live.js?v=0aa0537c1d"></script>
+<script type="module" src="./live.js?v=d2299d25ac"></script>
 </body>
 </html>
