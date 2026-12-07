@@ -96,9 +96,9 @@ var u = class {
 				}), te = v.headers.get("x-relay-error");
 				if (te && te === "true") throw new s(v);
 				if (!v.ok) throw new c(v);
-				let y = (v.headers.get("Content-Type") ?? "text/plain").split(";")[0].trim().toLowerCase(), b;
-				return b = y === "application/json" ? yield v.json() : y === "application/octet-stream" || y === "application/pdf" ? yield v.blob() : y === "text/event-stream" ? v : y === "multipart/form-data" ? yield v.formData() : yield v.text(), {
-					data: b,
+				let y = (v.headers.get("Content-Type") ?? "text/plain").split(";")[0].trim().toLowerCase(), ne;
+				return ne = y === "application/json" ? yield v.json() : y === "application/octet-stream" || y === "application/pdf" ? yield v.blob() : y === "text/event-stream" ? v : y === "multipart/form-data" ? yield v.formData() : yield v.text(), {
+					data: ne,
 					error: null,
 					response: v
 				};
@@ -182,7 +182,7 @@ function y(e) {
 	}
 	return e;
 }
-function b(e, t) {
+function ne(e, t) {
 	return new Promise((n) => {
 		if (t?.aborted) {
 			n();
@@ -197,10 +197,10 @@ function b(e, t) {
 		t?.addEventListener("abort", i);
 	});
 }
-function ne(e, t, n, r) {
+function re(e, t, n, r) {
 	return !(!r || n >= f || !h.includes(e) || !m.includes(t));
 }
-async function re(e, t, n, r) {
+async function ie(e, t, n, r) {
 	let i = 0;
 	for (;;) {
 		let a = y({}, n.headers);
@@ -217,18 +217,18 @@ async function re(e, t, n, r) {
 			if (e?.name === "AbortError" || e?.code === "ABORT_ERR" || e?.name === "TimeoutError" && n.signal?.aborted || !h.includes(n.method)) throw e;
 			if (r && i < f) {
 				let e = p(i);
-				i++, await b(e, n.signal);
+				i++, await ne(e, n.signal);
 				continue;
 			}
 			throw e;
 		}
-		if (ne(n.method, o.status, i, r)) {
+		if (re(n.method, o.status, i, r)) {
 			let e = o.headers?.get("Retry-After") ?? null, t = e === null ? p(i) : Math.max(0, parseInt(e, 10) || 0) * 1e3;
-			await o.text(), i++, await b(t, n.signal);
+			await o.text(), i++, await ne(t, n.signal);
 		} else return o;
 	}
 }
-var ie = class {
+var ae = class {
 	constructor(e) {
 		this.shouldThrowOnError = !1, this.retryEnabled = !0, this.method = e.method, this.url = e.url, this.headers = new Headers(e.headers), this.schema = e.schema, this.body = e.body, this.shouldThrowOnError = e.shouldThrowOnError ?? !1, this.signal = e.signal, this.isMaybeSingle = e.isMaybeSingle ?? !1, this.shouldStripNulls = e.shouldStripNulls ?? !1, this.urlLengthLimit = e.urlLengthLimit ?? 8e3, this.retryEnabled = e.retry ?? !0, this.fetch = e.fetch ? e.fetch : fetch;
 	}
@@ -256,7 +256,7 @@ var ie = class {
 			n.headers.forEach((t, n) => {
 				e[n] = t;
 			});
-			let t = await re(r, n.url.toString(), {
+			let t = await ie(r, n.url.toString(), {
 				method: n.method,
 				headers: e,
 				body: JSON.stringify(n.body, (e, t) => typeof t == "bigint" ? t.toString() : t),
@@ -343,7 +343,7 @@ var ie = class {
 	overrideTypes() {
 		return this;
 	}
-}, ae = class extends ie {
+}, oe = class extends ae {
 	throwOnError() {
 		return super.throwOnError();
 	}
@@ -397,7 +397,7 @@ var ie = class {
 	maxAffected(e) {
 		return this.headers.append("Prefer", "handling=strict"), this.headers.append("Prefer", `max-affected=${e}`), this;
 	}
-}, oe = /* @__PURE__ */ RegExp("[,()]"), x = class extends ae {
+}, se = /* @__PURE__ */ RegExp("[,()]"), b = class extends oe {
 	throwOnError() {
 		return super.throwOnError();
 	}
@@ -450,11 +450,11 @@ var ie = class {
 		return this.url.searchParams.append(e, `isdistinct.${t}`), this;
 	}
 	in(e, t) {
-		let n = Array.from(new Set(t)).map((e) => typeof e == "string" && oe.test(e) ? `"${e}"` : `${e}`).join(",");
+		let n = Array.from(new Set(t)).map((e) => typeof e == "string" && se.test(e) ? `"${e}"` : `${e}`).join(",");
 		return this.url.searchParams.append(e, `in.(${n})`), this;
 	}
 	notIn(e, t) {
-		let n = Array.from(new Set(t)).map((e) => typeof e == "string" && oe.test(e) ? `"${e}"` : `${e}`).join(",");
+		let n = Array.from(new Set(t)).map((e) => typeof e == "string" && se.test(e) ? `"${e}"` : `${e}`).join(",");
 		return this.url.searchParams.append(e, `not.in.(${n})`), this;
 	}
 	contains(e, t) {
@@ -502,7 +502,7 @@ var ie = class {
 	filter(e, t, n) {
 		return this.url.searchParams.append(e, `${t}.${n}`), this;
 	}
-}, se = class {
+}, x = class {
 	constructor(e, { headers: t = {}, schema: n, fetch: r, urlLengthLimit: i = 8e3, retry: a }) {
 		this.url = e, this.headers = new Headers(t), this.schema = n, this.fetch = r, this.urlLengthLimit = i, this.retry = a;
 	}
@@ -514,7 +514,7 @@ var ie = class {
 	}
 	select(e, t) {
 		let { head: n = !1, count: r } = t ?? {}, i = n ? "HEAD" : "GET", a = !1, o = (e ?? "*").split("").map((e) => /\s/.test(e) && !a ? "" : (e === "\"" && (a = !a), e)).join(""), { url: s, headers: c } = this.cloneRequestState();
-		return s.searchParams.set("select", o), r && c.append("Prefer", `count=${r}`), new x({
+		return s.searchParams.set("select", o), r && c.append("Prefer", `count=${r}`), new b({
 			method: i,
 			url: s,
 			headers: c,
@@ -533,7 +533,7 @@ var ie = class {
 				r.searchParams.set("columns", e.join(","));
 			}
 		}
-		return new x({
+		return new b({
 			method: "POST",
 			url: r,
 			headers: i,
@@ -553,7 +553,7 @@ var ie = class {
 				a.searchParams.set("columns", e.join(","));
 			}
 		}
-		return new x({
+		return new b({
 			method: "POST",
 			url: a,
 			headers: o,
@@ -566,7 +566,7 @@ var ie = class {
 	}
 	update(e, { count: t } = {}) {
 		let { url: n, headers: r } = this.cloneRequestState();
-		return t && r.append("Prefer", `count=${t}`), new x({
+		return t && r.append("Prefer", `count=${t}`), new b({
 			method: "PATCH",
 			url: n,
 			headers: r,
@@ -579,7 +579,7 @@ var ie = class {
 	}
 	delete({ count: e } = {}) {
 		let { url: t, headers: n } = this.cloneRequestState();
-		return e && n.append("Prefer", `count=${e}`), new x({
+		return e && n.append("Prefer", `count=${e}`), new b({
 			method: "DELETE",
 			url: t,
 			headers: n,
@@ -647,7 +647,7 @@ var de = class e {
 	}
 	from(e, t) {
 		if (!e || typeof e != "string" || e.trim() === "") throw Error("Invalid relation name: relation must be a non-empty string.");
-		return new se(new URL(`${this.url}/${e}`), {
+		return new x(new URL(`${this.url}/${e}`), {
 			headers: new Headers(this.headers),
 			schema: this.schemaName,
 			fetch: t?.fetch ? this.decorateFetch(t.fetch) : this.fetch,
@@ -676,7 +676,7 @@ var de = class e {
 		});
 		let r = e.fetch ?? globalThis.fetch, i;
 		try {
-			i = await re(r, `${e.url}/`, {
+			i = await ie(r, `${e.url}/`, {
 				method: "GET",
 				headers: n
 			}, e.retry ?? !0);
@@ -714,7 +714,7 @@ var de = class e {
 			o.searchParams.append(e, t);
 		})) : (a = "POST", s = t);
 		let u = new Headers(this.headers);
-		return l ? u.set("Prefer", i ? `count=${i},return=minimal` : "return=minimal") : i && u.set("Prefer", `count=${i}`), new x({
+		return l ? u.set("Prefer", i ? `count=${i},return=minimal` : "return=minimal") : i && u.set("Prefer", `count=${i}`), new b({
 			method: a,
 			url: o,
 			headers: u,
@@ -3676,10 +3676,10 @@ var gn = class extends sn {
 	get analytics() {
 		return new yn(this.url + "/iceberg", this.headers, this.fetch);
 	}
-}, Dn = "2.120.0", M = 3e4, On = 3 * M, kn = 2 * M, An = "http://localhost:9999", jn = "supabase.auth.token", Mn = { "X-Client-Info": `gotrue-js/${Dn}` }, Nn = "X-Supabase-Api-Version", Pn = { "2024-01-01": {
+}, Dn = "2.120.0", On = 3e4, kn = 3 * On, An = 2 * On, jn = "http://localhost:9999", Mn = "supabase.auth.token", Nn = { "X-Client-Info": `gotrue-js/${Dn}` }, Pn = "X-Supabase-Api-Version", Fn = { "2024-01-01": {
 	timestamp: Date.parse("2024-01-01T00:00:00.0Z"),
 	name: "2024-01-01"
-} }, Fn = /^([a-z0-9_-]{4})*($|[a-z0-9_-]{3}$|[a-z0-9_-]{2}$)$/i, In = "sb_flow_id", Ln = class extends Error {
+} }, In = /^([a-z0-9_-]{4})*($|[a-z0-9_-]{3}$|[a-z0-9_-]{2}$)$/i, Ln = "sb_flow_id", Rn = class extends Error {
 	constructor(e, t, n) {
 		super(e), this.__isAuthError = !0, this.name = "AuthError", this.status = t, this.code = n;
 	}
@@ -3692,42 +3692,42 @@ var gn = class extends sn {
 		};
 	}
 };
-function N(e) {
+function M(e) {
 	return typeof e == "object" && !!e && "__isAuthError" in e;
 }
-var Rn = class extends Ln {
+var zn = class extends Rn {
 	constructor(e, t, n) {
 		super(e, t, n), this.name = "AuthApiError", this.status = t, this.code = n;
 	}
 };
-function zn(e) {
-	return N(e) && e.name === "AuthApiError";
+function Bn(e) {
+	return M(e) && e.name === "AuthApiError";
 }
-var P = class extends Ln {
+var N = class extends Rn {
 	constructor(e, t) {
 		super(e), this.name = "AuthUnknownError", this.originalError = t;
 	}
-}, F = class extends Ln {
+}, P = class extends Rn {
 	constructor(e, t, n, r) {
 		super(e, n, r), this.name = t, this.status = n;
 	}
-}, I = class extends F {
+}, F = class extends P {
 	constructor() {
 		super("Auth session missing!", "AuthSessionMissingError", 400, void 0);
 	}
 };
-function Bn(e) {
-	return N(e) && e.name === "AuthSessionMissingError";
+function Vn(e) {
+	return M(e) && e.name === "AuthSessionMissingError";
 }
-var Vn = class extends F {
+var Hn = class extends P {
 	constructor() {
 		super("Auth session or user missing", "AuthInvalidTokenResponseError", 500, void 0);
 	}
-}, Hn = class extends F {
+}, Un = class extends P {
 	constructor(e) {
 		super(e, "AuthInvalidCredentialsError", 400, void 0);
 	}
-}, Un = class extends F {
+}, Wn = class extends P {
 	constructor(e, t = null) {
 		super(e, "AuthImplicitGrantRedirectError", 500, void 0), this.details = null, this.details = t;
 	}
@@ -3735,65 +3735,65 @@ var Vn = class extends F {
 		return Object.assign(Object.assign({}, super.toJSON()), { details: this.details });
 	}
 };
-function Wn(e) {
-	return N(e) && e.name === "AuthImplicitGrantRedirectError";
+function Gn(e) {
+	return M(e) && e.name === "AuthImplicitGrantRedirectError";
 }
-var Gn = class extends F {
+var Kn = class extends P {
 	constructor(e, t = null) {
 		super(e, "AuthPKCEGrantCodeExchangeError", 500, void 0), this.details = null, this.details = t;
 	}
 	toJSON() {
 		return Object.assign(Object.assign({}, super.toJSON()), { details: this.details });
 	}
-}, Kn = class extends F {
+}, qn = class extends P {
 	constructor() {
 		super("PKCE code verifier not found in storage. This can happen if the auth flow was initiated in a different browser or device, or if the storage was cleared. For SSR frameworks (Next.js, SvelteKit, etc.), use @supabase/ssr on both the server and client to store the code verifier in cookies.", "AuthPKCECodeVerifierMissingError", 400, "pkce_code_verifier_not_found");
 	}
-}, qn = class extends F {
+}, Jn = class extends P {
 	constructor(e, t) {
 		super(e, "AuthRetryableFetchError", t, void 0);
 	}
 };
-function Jn(e) {
-	return N(e) && e.name === "AuthRetryableFetchError";
+function Yn(e) {
+	return M(e) && e.name === "AuthRetryableFetchError";
 }
-var Yn = class extends F {
+var Xn = class extends P {
 	constructor(e = "Refresh result discarded: session state changed mid-flight (e.g., concurrent signOut)") {
 		super(e, "AuthRefreshDiscardedError", 409, void 0);
 	}
 };
-function Xn(e) {
-	return N(e) && e.name === "AuthRefreshDiscardedError";
+function Zn(e) {
+	return M(e) && e.name === "AuthRefreshDiscardedError";
 }
-var Zn = class extends F {
+var Qn = class extends P {
 	constructor(e, t, n) {
 		super(e, "AuthWeakPasswordError", t, "weak_password"), this.reasons = n;
 	}
 	toJSON() {
 		return Object.assign(Object.assign({}, super.toJSON()), { reasons: this.reasons });
 	}
-}, Qn = class extends F {
+}, $n = class extends P {
 	constructor(e) {
 		super(e, "AuthInvalidJwtError", 400, "invalid_jwt");
 	}
-}, $n = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".split(""), er = " 	\n\r=".split(""), tr = (() => {
+}, er = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".split(""), tr = " 	\n\r=".split(""), nr = (() => {
 	let e = Array(128);
 	for (let t = 0; t < e.length; t += 1) e[t] = -1;
-	for (let t = 0; t < er.length; t += 1) e[er[t].charCodeAt(0)] = -2;
-	for (let t = 0; t < $n.length; t += 1) e[$n[t].charCodeAt(0)] = t;
+	for (let t = 0; t < tr.length; t += 1) e[tr[t].charCodeAt(0)] = -2;
+	for (let t = 0; t < er.length; t += 1) e[er[t].charCodeAt(0)] = t;
 	return e;
 })();
-function nr(e, t, n) {
-	if (e !== null) for (t.queue = t.queue << 8 | e, t.queuedBits += 8; t.queuedBits >= 6;) n($n[t.queue >> t.queuedBits - 6 & 63]), t.queuedBits -= 6;
-	else if (t.queuedBits > 0) for (t.queue <<= 6 - t.queuedBits, t.queuedBits = 6; t.queuedBits >= 6;) n($n[t.queue >> t.queuedBits - 6 & 63]), t.queuedBits -= 6;
-}
 function rr(e, t, n) {
-	let r = tr[e];
+	if (e !== null) for (t.queue = t.queue << 8 | e, t.queuedBits += 8; t.queuedBits >= 6;) n(er[t.queue >> t.queuedBits - 6 & 63]), t.queuedBits -= 6;
+	else if (t.queuedBits > 0) for (t.queue <<= 6 - t.queuedBits, t.queuedBits = 6; t.queuedBits >= 6;) n(er[t.queue >> t.queuedBits - 6 & 63]), t.queuedBits -= 6;
+}
+function ir(e, t, n) {
+	let r = nr[e];
 	if (r > -1) for (t.queue = t.queue << 6 | r, t.queuedBits += 6; t.queuedBits >= 8;) n(t.queue >> t.queuedBits - 8 & 255), t.queuedBits -= 8;
 	else if (r === -2) return;
 	else throw Error(`Invalid Base64-URL character "${String.fromCharCode(e)}"`);
 }
-function ir(e) {
+function ar(e) {
 	let t = [], n = (e) => {
 		t.push(String.fromCodePoint(e));
 	}, r = {
@@ -3803,29 +3803,29 @@ function ir(e) {
 		queue: 0,
 		queuedBits: 0
 	}, a = (e) => {
-		sr(e, r, n);
+		cr(e, r, n);
 	};
-	for (let t = 0; t < e.length; t += 1) rr(e.charCodeAt(t), i, a);
+	for (let t = 0; t < e.length; t += 1) ir(e.charCodeAt(t), i, a);
 	return t.join("");
 }
-function ar(e, t) {
+function or(e, t) {
 	if (e <= 127) t(e);
 	else if (e <= 2047) t(192 | e >> 6), t(128 | e & 63);
 	else if (e <= 65535) t(224 | e >> 12), t(128 | e >> 6 & 63), t(128 | e & 63);
 	else if (e <= 1114111) t(240 | e >> 18), t(128 | e >> 12 & 63), t(128 | e >> 6 & 63), t(128 | e & 63);
 	else throw Error(`Unrecognized Unicode codepoint: ${e.toString(16)}`);
 }
-function or(e, t) {
+function sr(e, t) {
 	for (let n = 0; n < e.length; n += 1) {
 		let r = e.charCodeAt(n);
 		if (r > 55295 && r <= 56319) {
 			let t = (r - 55296) * 1024 & 65535;
 			r = (e.charCodeAt(n + 1) - 56320 & 65535 | t) + 65536, n += 1;
 		}
-		ar(r, t);
+		or(r, t);
 	}
 }
-function sr(e, t, n) {
+function cr(e, t, n) {
 	if (t.utf8seq === 0) {
 		if (e <= 127) {
 			n(e);
@@ -3845,56 +3845,56 @@ function sr(e, t, n) {
 		t.codepoint = t.codepoint << 6 | e & 63, --t.utf8seq, t.utf8seq === 0 && n(t.codepoint);
 	}
 }
-function cr(e) {
+function lr(e) {
 	let t = [], n = {
 		queue: 0,
 		queuedBits: 0
 	}, r = (e) => {
 		t.push(e);
 	};
-	for (let t = 0; t < e.length; t += 1) rr(e.charCodeAt(t), n, r);
+	for (let t = 0; t < e.length; t += 1) ir(e.charCodeAt(t), n, r);
 	return new Uint8Array(t);
 }
-function lr(e) {
-	let t = [];
-	return or(e, (e) => t.push(e)), new Uint8Array(t);
-}
 function ur(e) {
+	let t = [];
+	return sr(e, (e) => t.push(e)), new Uint8Array(t);
+}
+function dr(e) {
 	let t = [], n = {
 		queue: 0,
 		queuedBits: 0
 	}, r = (e) => {
 		t.push(e);
 	};
-	return e.forEach((e) => nr(e, n, r)), nr(null, n, r), t.join("");
+	return e.forEach((e) => rr(e, n, r)), rr(null, n, r), t.join("");
 }
 // node_modules/@supabase/auth-js/dist/module/lib/helpers.js
-function dr(e) {
+function fr(e) {
 	return Math.round(Date.now() / 1e3) + e;
 }
-function fr() {
+function pr() {
 	return Symbol("auth-callback");
 }
-var L = () => typeof window < "u" && typeof document < "u", pr = {
+var I = () => typeof window < "u" && typeof document < "u", mr = {
 	tested: !1,
 	writable: !1
-}, mr = () => {
-	if (!L()) return !1;
+}, hr = () => {
+	if (!I()) return !1;
 	try {
 		if (typeof globalThis.localStorage != "object") return !1;
 	} catch {
 		return !1;
 	}
-	if (pr.tested) return pr.writable;
+	if (mr.tested) return mr.writable;
 	let e = `lswt-${Math.random()}${Math.random()}`;
 	try {
-		globalThis.localStorage.setItem(e, e), globalThis.localStorage.removeItem(e), pr.tested = !0, pr.writable = !0;
+		globalThis.localStorage.setItem(e, e), globalThis.localStorage.removeItem(e), mr.tested = !0, mr.writable = !0;
 	} catch {
-		pr.tested = !0, pr.writable = !1;
+		mr.tested = !0, mr.writable = !1;
 	}
-	return pr.writable;
+	return mr.writable;
 };
-function hr(e) {
+function gr(e) {
 	let t = {}, n = new URL(e);
 	if (n.hash && n.hash[0] === "#") try {
 		new URLSearchParams(n.hash.substring(1)).forEach((e, n) => {
@@ -3905,9 +3905,9 @@ function hr(e) {
 		t[n] = e;
 	}), t;
 }
-var gr = (e) => e ? (...t) => e(...t) : (...e) => fetch(...e), _r = (e) => typeof e == "object" && !!e && "status" in e && "ok" in e && "json" in e && typeof e.json == "function", R = async (e, t, n) => {
+var _r = (e) => e ? (...t) => e(...t) : (...e) => fetch(...e), vr = (e) => typeof e == "object" && !!e && "status" in e && "ok" in e && "json" in e && typeof e.json == "function", L = async (e, t, n) => {
 	await e.setItem(t, JSON.stringify(n));
-}, z = async (e, t) => {
+}, R = async (e, t) => {
 	let n = await e.getItem(t);
 	if (!n) return null;
 	try {
@@ -3915,36 +3915,36 @@ var gr = (e) => e ? (...t) => e(...t) : (...e) => fetch(...e), _r = (e) => typeo
 	} catch {
 		return null;
 	}
-}, B = async (e, t) => {
+}, z = async (e, t) => {
 	await e.removeItem(t);
-}, vr = class e {
+}, yr = class e {
 	constructor() {
 		this.promise = new e.promiseConstructor((e, t) => {
 			this.resolve = e, this.reject = t;
 		});
 	}
 };
-vr.promiseConstructor = Promise;
-function yr(e) {
+yr.promiseConstructor = Promise;
+function br(e) {
 	let t = e.split(".");
-	if (t.length !== 3) throw new Qn("Invalid JWT structure");
-	for (let e = 0; e < t.length; e++) if (!Fn.test(t[e])) throw new Qn("JWT not in base64url format");
+	if (t.length !== 3) throw new $n("Invalid JWT structure");
+	for (let e = 0; e < t.length; e++) if (!In.test(t[e])) throw new $n("JWT not in base64url format");
 	return {
-		header: JSON.parse(ir(t[0])),
-		payload: JSON.parse(ir(t[1])),
-		signature: cr(t[2]),
+		header: JSON.parse(ar(t[0])),
+		payload: JSON.parse(ar(t[1])),
+		signature: lr(t[2]),
 		raw: {
 			header: t[0],
 			payload: t[1]
 		}
 	};
 }
-async function br(e) {
+async function xr(e) {
 	return await new Promise((t) => {
 		setTimeout(() => t(null), e);
 	});
 }
-function xr(e, t) {
+function Sr(e, t) {
 	return new Promise((n, r) => {
 		(async () => {
 			for (let i = 0; i < 1e400; i++) try {
@@ -3962,120 +3962,120 @@ function xr(e, t) {
 		})();
 	});
 }
-function Sr(e) {
+function Cr(e) {
 	return ("0" + e.toString(16)).substr(-2);
 }
-function Cr() {
+function wr() {
 	let e = /* @__PURE__ */ new Uint32Array(56);
 	if (typeof crypto > "u") {
 		let e = "";
 		for (let t = 0; t < 56; t++) e += "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~".charAt(Math.floor(Math.random() * 66));
 		return e;
 	}
-	return crypto.getRandomValues(e), Array.from(e, Sr).join("");
+	return crypto.getRandomValues(e), Array.from(e, Cr).join("");
 }
-async function wr(e) {
+async function Tr(e) {
 	let t = new TextEncoder().encode(e), n = await crypto.subtle.digest("SHA-256", t), r = new Uint8Array(n);
 	return Array.from(r).map((e) => String.fromCharCode(e)).join("");
 }
-async function Tr(e) {
+async function Er(e) {
 	if (typeof crypto > "u" || crypto.subtle === void 0 || typeof TextEncoder > "u") return console.warn("WebCrypto API is not supported. Code challenge method will default to use plain instead of sha256."), e;
-	let t = await wr(e);
+	let t = await Tr(e);
 	return btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-var Er = /^[a-zA-Z0-9_-]{8,64}$/;
-function Dr(e) {
-	return typeof e == "string" && Er.test(e) ? e : null;
+var Dr = /^[a-zA-Z0-9_-]{8,64}$/;
+function Or(e) {
+	return typeof e == "string" && Dr.test(e) ? e : null;
 }
-function Or() {
+function kr() {
 	if (typeof crypto < "u" && typeof crypto.getRandomValues == "function") {
 		let e = /* @__PURE__ */ new Uint8Array(16);
-		return crypto.getRandomValues(e), Array.from(e, Sr).join("");
+		return crypto.getRandomValues(e), Array.from(e, Cr).join("");
 	}
 	let e = "";
 	for (let t = 0; t < 32; t++) e += Math.floor(Math.random() * 16).toString(16);
 	return e;
 }
-var kr = (e, t) => `${e}-flow-${t}-code-verifier`, Ar = (e) => `${e}-flows-code-verifier`;
-async function jr(e, t) {
-	let n = await z(e, Ar(t));
-	return Array.isArray(n) ? n.filter((e) => Dr(e) !== null) : [];
+var Ar = (e, t) => `${e}-flow-${t}-code-verifier`, jr = (e) => `${e}-flows-code-verifier`;
+async function Mr(e, t) {
+	let n = await R(e, jr(t));
+	return Array.isArray(n) ? n.filter((e) => Or(e) !== null) : [];
 }
-async function Mr(e, t, n, r, i) {
-	await R(e, kr(t, n), r);
-	let a = (await jr(e, t)).filter((e) => e !== n);
+async function Nr(e, t, n, r, i) {
+	await L(e, Ar(t, n), r);
+	let a = (await Mr(e, t)).filter((e) => e !== n);
 	for (a.push(n); a.length > 5;) {
 		let n = a.shift();
-		await B(e, kr(t, n)), i?.(n);
+		await z(e, Ar(t, n)), i?.(n);
 	}
-	await R(e, Ar(t), a), await R(e, `${t}-code-verifier`, r);
+	await L(e, jr(t), a), await L(e, `${t}-code-verifier`, r);
 }
-async function Nr(e, t, n) {
+async function Pr(e, t, n) {
 	if (n) {
-		let r = await z(e, kr(t, n));
+		let r = await R(e, Ar(t, n));
 		return {
 			verifier: typeof r == "string" ? r : null,
 			flowId: n
 		};
 	}
-	let r = await z(e, `${t}-code-verifier`);
+	let r = await R(e, `${t}-code-verifier`);
 	return {
 		verifier: typeof r == "string" ? r : null,
 		flowId: null
 	};
 }
-async function V(e, t, n) {
+async function B(e, t, n) {
 	let r = `${t}-code-verifier`;
 	if (!n) {
-		await B(e, r);
+		await z(e, r);
 		return;
 	}
-	let i = kr(t, n), a = await z(e, i);
-	await B(e, i);
-	let o = await jr(e, t), s = o.filter((e) => e !== n);
-	s.length !== o.length && (s.length > 0 ? await R(e, Ar(t), s) : await B(e, Ar(t))), a != null && a === await z(e, r) && await B(e, r);
+	let i = Ar(t, n), a = await R(e, i);
+	await z(e, i);
+	let o = await Mr(e, t), s = o.filter((e) => e !== n);
+	s.length !== o.length && (s.length > 0 ? await L(e, jr(t), s) : await z(e, jr(t))), a != null && a === await R(e, r) && await z(e, r);
 }
-async function Pr(e, t) {
-	let n = await jr(e, t);
-	for (let r of n) await B(e, kr(t, r));
-	await B(e, Ar(t)), await B(e, `${t}-code-verifier`);
+async function Fr(e, t) {
+	let n = await Mr(e, t);
+	for (let r of n) await z(e, Ar(t, r));
+	await z(e, jr(t)), await z(e, `${t}-code-verifier`);
 }
-function Fr(e, t) {
+function Ir(e, t) {
 	let n = e.indexOf("#"), r = n === -1 ? e : e.slice(0, n), i = n === -1 ? "" : e.slice(n), a = r.indexOf("?");
 	if (a !== -1) {
 		let e = r.slice(0, a), t = r.slice(a + 1).split("&").filter((e) => e !== "" && e !== "sb_flow_id" && !e.startsWith("sb_flow_id="));
 		r = t.length > 0 ? `${e}?${t.join("&")}` : e;
 	}
 	let o = r.includes("?") ? "&" : "?";
-	return `${r}${o}${In}=${encodeURIComponent(t)}${i}`;
+	return `${r}${o}${Ln}=${encodeURIComponent(t)}${i}`;
 }
-async function Ir(e, t, n = !1, r) {
-	let i = Cr(), a = i;
+async function Lr(e, t, n = !1, r) {
+	let i = wr(), a = i;
 	n && (a += "/recovery");
-	let o = Or();
-	await Mr(e, t, o, a, r);
-	let s = await Tr(i);
+	let o = kr();
+	await Nr(e, t, o, a, r);
+	let s = await Er(i);
 	return [
 		s,
 		i === s ? "plain" : "s256",
 		o
 	];
 }
-var Lr = /^2[0-9]{3}-(0[1-9]|1[0-2])-(0[1-9]|1[0-9]|2[0-9]|3[0-1])$/i;
-function Rr(e) {
-	let t = e.headers.get(Nn);
-	if (!t || !t.match(Lr)) return null;
+var Rr = /^2[0-9]{3}-(0[1-9]|1[0-2])-(0[1-9]|1[0-9]|2[0-9]|3[0-1])$/i;
+function zr(e) {
+	let t = e.headers.get(Pn);
+	if (!t || !t.match(Rr)) return null;
 	try {
 		return /* @__PURE__ */ new Date(`${t}T00:00:00.0Z`);
 	} catch {
 		return null;
 	}
 }
-function zr(e) {
+function Br(e) {
 	if (!e) throw Error("Missing exp claim");
 	if (e <= Math.floor(Date.now() / 1e3)) throw Error("JWT has expired");
 }
-function Br(e) {
+function Vr(e) {
 	switch (e) {
 		case "RS256": return {
 			name: "RSASSA-PKCS1-v1_5",
@@ -4089,14 +4089,14 @@ function Br(e) {
 		default: throw Error("Invalid alg claim");
 	}
 }
-var Vr = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-function H(e) {
-	if (!Vr.test(e)) throw Error("@supabase/auth-js: Expected parameter to be UUID but is not");
+var Hr = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function V(e) {
+	if (!Hr.test(e)) throw Error("@supabase/auth-js: Expected parameter to be UUID but is not");
 }
-function Hr(e) {
+function Ur(e) {
 	if (!e.recoveryCodes) throw Error("@supabase/auth-js: the MFA recovery codes API is experimental and disabled by default. Enable it by passing `auth: { experimental: { recoveryCodes: true } }` to createClient (or to the GoTrueClient constructor).");
 }
-function Ur() {
+function Wr() {
 	return new Proxy({}, {
 		get: (e, t) => {
 			if (t === "__isUserNotAvailableProxy") return !0;
@@ -4114,7 +4114,7 @@ function Ur() {
 		}
 	});
 }
-function Wr(e, t) {
+function Gr(e, t) {
 	return new Proxy(e, { get: (e, n, r) => {
 		if (n === "__isInsecureUserWarningProxy") return !0;
 		if (typeof n == "symbol") {
@@ -4124,11 +4124,11 @@ function Wr(e, t) {
 		return !t.value && typeof n == "string" && (console.warn("Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server."), t.value = !0), Reflect.get(e, n, r);
 	} });
 }
-function Gr(e) {
+function Kr(e) {
 	return JSON.parse(JSON.stringify(e));
 }
 // node_modules/@supabase/auth-js/dist/module/lib/fetch.js
-var Kr = (e) => {
+var qr = (e) => {
 	if (typeof e == "object" && e) {
 		let t = e;
 		if (typeof t.msg == "string") return t.msg;
@@ -4137,7 +4137,7 @@ var Kr = (e) => {
 		if (typeof t.error == "string") return t.error;
 	}
 	return JSON.stringify(e);
-}, qr = [
+}, Jr = [
 	500,
 	501,
 	502,
@@ -4155,35 +4155,35 @@ var Kr = (e) => {
 	529,
 	530
 ];
-async function Jr(e) {
-	if (!_r(e)) throw new qn(Kr(e), 0);
+async function Yr(e) {
+	if (!vr(e)) throw new Jn(qr(e), 0);
 	let t;
 	try {
 		t = await e.json();
 	} catch (t) {
-		throw qr.includes(e.status) ? new qn(e.statusText || `HTTP ${e.status}`, e.status) : new P(Kr(t), t);
+		throw Jr.includes(e.status) ? new Jn(e.statusText || `HTTP ${e.status}`, e.status) : new N(qr(t), t);
 	}
-	if (qr.includes(e.status)) throw new qn(Kr(t), e.status);
-	let n, r = Rr(e);
-	if (r && r.getTime() >= Pn["2024-01-01"].timestamp && typeof t == "object" && t && typeof t.code == "string" ? n = t.code : typeof t == "object" && t && typeof t.error_code == "string" && (n = t.error_code), !n) {
-		if (typeof t == "object" && t && typeof t.weak_password == "object" && t.weak_password && Array.isArray(t.weak_password.reasons) && t.weak_password.reasons.length && t.weak_password.reasons.reduce((e, t) => e && typeof t == "string", !0)) throw new Zn(Kr(t), e.status, t.weak_password.reasons);
-	} else if (n === "weak_password") throw new Zn(Kr(t), e.status, t.weak_password?.reasons || []);
-	else if (n === "session_not_found") throw new I();
-	throw new Rn(Kr(t), e.status || 500, n);
+	if (Jr.includes(e.status)) throw new Jn(qr(t), e.status);
+	let n, r = zr(e);
+	if (r && r.getTime() >= Fn["2024-01-01"].timestamp && typeof t == "object" && t && typeof t.code == "string" ? n = t.code : typeof t == "object" && t && typeof t.error_code == "string" && (n = t.error_code), !n) {
+		if (typeof t == "object" && t && typeof t.weak_password == "object" && t.weak_password && Array.isArray(t.weak_password.reasons) && t.weak_password.reasons.length && t.weak_password.reasons.reduce((e, t) => e && typeof t == "string", !0)) throw new Qn(qr(t), e.status, t.weak_password.reasons);
+	} else if (n === "weak_password") throw new Qn(qr(t), e.status, t.weak_password?.reasons || []);
+	else if (n === "session_not_found") throw new F();
+	throw new zn(qr(t), e.status || 500, n);
 }
-var Yr = (e, t, n, r) => {
+var Xr = (e, t, n, r) => {
 	let i = {
 		method: e,
 		headers: t?.headers || {}
 	};
 	return e === "GET" ? i : (i.headers = Object.assign({ "Content-Type": "application/json;charset=UTF-8" }, t?.headers), i.body = JSON.stringify(r), Object.assign(Object.assign({}, i), n));
 };
-async function U(e, t, n, r) {
+async function H(e, t, n, r) {
 	let i = Object.assign({}, r?.headers);
-	i["X-Supabase-Api-Version"] || (i[Nn] = Pn["2024-01-01"].name), r?.jwt && (i.Authorization = `Bearer ${r.jwt}`);
+	i["X-Supabase-Api-Version"] || (i[Pn] = Fn["2024-01-01"].name), r?.jwt && (i.Authorization = `Bearer ${r.jwt}`);
 	let a = r?.query ?? {};
 	r?.redirectTo && (a.redirect_to = r.redirectTo);
-	let o = await Xr(e, t, n + (Object.keys(a).length ? "?" + new URLSearchParams(a).toString() : ""), {
+	let o = await Zr(e, t, n + (Object.keys(a).length ? "?" + new URLSearchParams(a).toString() : ""), {
 		headers: i,
 		noResolveJson: r?.noResolveJson
 	}, {}, r?.body);
@@ -4192,23 +4192,23 @@ async function U(e, t, n, r) {
 		error: null
 	};
 }
-async function Xr(e, t, n, r, i, a) {
-	let o = Yr(t, r, i, a), s;
+async function Zr(e, t, n, r, i, a) {
+	let o = Xr(t, r, i, a), s;
 	try {
 		s = await e(n, Object.assign({}, o));
 	} catch (e) {
-		throw new qn(Kr(e), 0);
+		throw new Jn(qr(e), 0);
 	}
-	if (s.ok || await Jr(s), r?.noResolveJson) return s;
+	if (s.ok || await Yr(s), r?.noResolveJson) return s;
 	try {
 		return await s.json();
 	} catch (e) {
-		await Jr(e);
+		await Yr(e);
 	}
 }
-function W(e) {
+function U(e) {
 	let t = null;
-	ni(e) && (t = Object.assign({}, e), e.expires_at || (t.expires_at = dr(e.expires_in)));
+	ri(e) && (t = Object.assign({}, e), e.expires_at || (t.expires_at = fr(e.expires_in)));
 	let n = e.user ?? (typeof e?.id == "string" ? e : null);
 	return {
 		data: {
@@ -4218,23 +4218,23 @@ function W(e) {
 		error: null
 	};
 }
-function Zr(e) {
-	let t = W(e);
+function Qr(e) {
+	let t = U(e);
 	return !t.error && e.weak_password && typeof e.weak_password == "object" && Array.isArray(e.weak_password.reasons) && e.weak_password.reasons.length && e.weak_password.message && typeof e.weak_password.message == "string" && e.weak_password.reasons.reduce((e, t) => e && typeof t == "string", !0) && (t.data.weak_password = e.weak_password), t;
 }
-function Qr(e) {
+function $r(e) {
 	return {
 		data: { user: e.user ?? e },
 		error: null
 	};
 }
-function $r(e) {
+function ei(e) {
 	return {
 		data: e,
 		error: null
 	};
 }
-function ei(e) {
+function ti(e) {
 	let { action_link: t, email_otp: r, hashed_token: i, redirect_to: a, verification_type: o } = e, s = n(e, [
 		"action_link",
 		"email_otp",
@@ -4256,20 +4256,20 @@ function ei(e) {
 		error: null
 	};
 }
-function ti(e) {
+function ni(e) {
 	return e;
 }
-function ni(e) {
+function ri(e) {
 	return !!e.access_token && !!e.refresh_token && !!e.expires_in;
 }
 // node_modules/@supabase/auth-js/dist/module/lib/types.js
-var ri = [
+var ii = [
 	"global",
 	"local",
 	"others"
-], ii = class {
+], ai = class {
 	constructor({ url: e = "", headers: t = {}, fetch: n, experimental: r }) {
-		this.url = e, this.headers = t, this.fetch = gr(n), this.experimental = r ?? {}, this.mfa = {
+		this.url = e, this.headers = t, this.fetch = _r(n), this.experimental = r ?? {}, this.mfa = {
 			listFactors: this._listFactors.bind(this),
 			deleteFactor: this._deleteFactor.bind(this)
 		}, this.oauth = {
@@ -4290,10 +4290,10 @@ var ri = [
 			deletePasskey: this._adminDeletePasskey.bind(this)
 		};
 	}
-	async signOut(e, t = ri[0]) {
-		if (ri.indexOf(t) < 0) throw Error(`@supabase/auth-js: Parameter scope must be one of ${ri.join(", ")}`);
+	async signOut(e, t = ii[0]) {
+		if (ii.indexOf(t) < 0) throw Error(`@supabase/auth-js: Parameter scope must be one of ${ii.join(", ")}`);
 		try {
-			return await U(this.fetch, "POST", `${this.url}/logout?scope=${t}`, {
+			return await H(this.fetch, "POST", `${this.url}/logout?scope=${t}`, {
 				headers: this.headers,
 				jwt: e,
 				noResolveJson: !0
@@ -4302,7 +4302,7 @@ var ri = [
 				error: null
 			};
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: null,
 				error: e
 			};
@@ -4311,17 +4311,17 @@ var ri = [
 	}
 	async inviteUserByEmail(e, t = {}) {
 		try {
-			return await U(this.fetch, "POST", `${this.url}/invite`, {
+			return await H(this.fetch, "POST", `${this.url}/invite`, {
 				body: {
 					email: e,
 					data: t.data
 				},
 				headers: this.headers,
 				redirectTo: t.redirectTo,
-				xform: Qr
+				xform: $r
 			});
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: { user: null },
 				error: e
 			};
@@ -4331,14 +4331,14 @@ var ri = [
 	async generateLink(e) {
 		try {
 			let { options: t } = e, r = n(e, ["options"]), i = Object.assign(Object.assign({}, r), t);
-			return "newEmail" in r && (i.new_email = r?.newEmail, delete i.newEmail), await U(this.fetch, "POST", `${this.url}/admin/generate_link`, {
+			return "newEmail" in r && (i.new_email = r?.newEmail, delete i.newEmail), await H(this.fetch, "POST", `${this.url}/admin/generate_link`, {
 				body: i,
 				headers: this.headers,
-				xform: ei,
+				xform: ti,
 				redirectTo: t?.redirectTo
 			});
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: {
 					properties: null,
 					user: null
@@ -4350,13 +4350,13 @@ var ri = [
 	}
 	async createUser(e) {
 		try {
-			return await U(this.fetch, "POST", `${this.url}/admin/users`, {
+			return await H(this.fetch, "POST", `${this.url}/admin/users`, {
 				body: e,
 				headers: this.headers,
-				xform: Qr
+				xform: $r
 			});
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: { user: null },
 				error: e
 			};
@@ -4369,14 +4369,14 @@ var ri = [
 				nextPage: null,
 				lastPage: 0,
 				total: 0
-			}, n = await U(this.fetch, "GET", `${this.url}/admin/users`, {
+			}, n = await H(this.fetch, "GET", `${this.url}/admin/users`, {
 				headers: this.headers,
 				noResolveJson: !0,
 				query: {
 					page: (e?.page)?.toString() ?? "",
 					per_page: (e?.perPage)?.toString() ?? ""
 				},
-				xform: ti
+				xform: ni
 			});
 			if (n.error) throw n.error;
 			let r = await n.json(), i = n.headers.get("x-total-count") ?? 0, a = n.headers.get("link")?.split(",") ?? [];
@@ -4388,7 +4388,7 @@ var ri = [
 				error: null
 			};
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: { users: [] },
 				error: e
 			};
@@ -4396,14 +4396,14 @@ var ri = [
 		}
 	}
 	async getUserById(e) {
-		H(e);
+		V(e);
 		try {
-			return await U(this.fetch, "GET", `${this.url}/admin/users/${e}`, {
+			return await H(this.fetch, "GET", `${this.url}/admin/users/${e}`, {
 				headers: this.headers,
-				xform: Qr
+				xform: $r
 			});
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: { user: null },
 				error: e
 			};
@@ -4411,15 +4411,15 @@ var ri = [
 		}
 	}
 	async updateUserById(e, t) {
-		H(e);
+		V(e);
 		try {
-			return await U(this.fetch, "PUT", `${this.url}/admin/users/${e}`, {
+			return await H(this.fetch, "PUT", `${this.url}/admin/users/${e}`, {
 				body: t,
 				headers: this.headers,
-				xform: Qr
+				xform: $r
 			});
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: { user: null },
 				error: e
 			};
@@ -4427,13 +4427,13 @@ var ri = [
 		}
 	}
 	async deleteUser(e, t = !1) {
-		H(e);
+		V(e);
 		try {
 			let { data: n, error: r } = await this.getUserById(e);
 			return r ? {
 				data: { user: null },
 				error: r
-			} : (await U(this.fetch, "DELETE", `${this.url}/admin/users/${e}`, {
+			} : (await H(this.fetch, "DELETE", `${this.url}/admin/users/${e}`, {
 				headers: this.headers,
 				body: { should_soft_delete: t },
 				noResolveJson: !0
@@ -4442,7 +4442,7 @@ var ri = [
 				error: null
 			});
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: { user: null },
 				error: e
 			};
@@ -4450,9 +4450,9 @@ var ri = [
 		}
 	}
 	async _listFactors(e) {
-		H(e.userId);
+		V(e.userId);
 		try {
-			let { data: t, error: n } = await U(this.fetch, "GET", `${this.url}/admin/users/${e.userId}/factors`, {
+			let { data: t, error: n } = await H(this.fetch, "GET", `${this.url}/admin/users/${e.userId}/factors`, {
 				headers: this.headers,
 				xform: (e) => ({
 					data: { factors: e },
@@ -4464,7 +4464,7 @@ var ri = [
 				error: n
 			};
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: null,
 				error: e
 			};
@@ -4472,14 +4472,14 @@ var ri = [
 		}
 	}
 	async _deleteFactor(e) {
-		H(e.userId), H(e.id);
+		V(e.userId), V(e.id);
 		try {
 			return {
-				data: await U(this.fetch, "DELETE", `${this.url}/admin/users/${e.userId}/factors/${e.id}`, { headers: this.headers }),
+				data: await H(this.fetch, "DELETE", `${this.url}/admin/users/${e.userId}/factors/${e.id}`, { headers: this.headers }),
 				error: null
 			};
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: null,
 				error: e
 			};
@@ -4492,14 +4492,14 @@ var ri = [
 				nextPage: null,
 				lastPage: 0,
 				total: 0
-			}, n = await U(this.fetch, "GET", `${this.url}/admin/oauth/clients`, {
+			}, n = await H(this.fetch, "GET", `${this.url}/admin/oauth/clients`, {
 				headers: this.headers,
 				noResolveJson: !0,
 				query: {
 					page: (e?.page)?.toString() ?? "",
 					per_page: (e?.perPage)?.toString() ?? ""
 				},
-				xform: ti
+				xform: ni
 			});
 			if (n.error) throw n.error;
 			let r = await n.json(), i = n.headers.get("x-total-count") ?? 0, a = n.headers.get("link")?.split(",") ?? [];
@@ -4511,7 +4511,7 @@ var ri = [
 				error: null
 			};
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: { clients: [] },
 				error: e
 			};
@@ -4520,7 +4520,7 @@ var ri = [
 	}
 	async _createOAuthClient(e) {
 		try {
-			return await U(this.fetch, "POST", `${this.url}/admin/oauth/clients`, {
+			return await H(this.fetch, "POST", `${this.url}/admin/oauth/clients`, {
 				body: e,
 				headers: this.headers,
 				xform: (e) => ({
@@ -4529,7 +4529,7 @@ var ri = [
 				})
 			});
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: null,
 				error: e
 			};
@@ -4538,7 +4538,7 @@ var ri = [
 	}
 	async _getOAuthClient(e) {
 		try {
-			return await U(this.fetch, "GET", `${this.url}/admin/oauth/clients/${e}`, {
+			return await H(this.fetch, "GET", `${this.url}/admin/oauth/clients/${e}`, {
 				headers: this.headers,
 				xform: (e) => ({
 					data: e,
@@ -4546,7 +4546,7 @@ var ri = [
 				})
 			});
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: null,
 				error: e
 			};
@@ -4555,7 +4555,7 @@ var ri = [
 	}
 	async _updateOAuthClient(e, t) {
 		try {
-			return await U(this.fetch, "PUT", `${this.url}/admin/oauth/clients/${e}`, {
+			return await H(this.fetch, "PUT", `${this.url}/admin/oauth/clients/${e}`, {
 				body: t,
 				headers: this.headers,
 				xform: (e) => ({
@@ -4564,7 +4564,7 @@ var ri = [
 				})
 			});
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: null,
 				error: e
 			};
@@ -4573,7 +4573,7 @@ var ri = [
 	}
 	async _deleteOAuthClient(e) {
 		try {
-			return await U(this.fetch, "DELETE", `${this.url}/admin/oauth/clients/${e}`, {
+			return await H(this.fetch, "DELETE", `${this.url}/admin/oauth/clients/${e}`, {
 				headers: this.headers,
 				noResolveJson: !0
 			}), {
@@ -4581,7 +4581,7 @@ var ri = [
 				error: null
 			};
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: null,
 				error: e
 			};
@@ -4590,7 +4590,7 @@ var ri = [
 	}
 	async _regenerateOAuthClientSecret(e) {
 		try {
-			return await U(this.fetch, "POST", `${this.url}/admin/oauth/clients/${e}/regenerate_secret`, {
+			return await H(this.fetch, "POST", `${this.url}/admin/oauth/clients/${e}/regenerate_secret`, {
 				headers: this.headers,
 				xform: (e) => ({
 					data: e,
@@ -4598,7 +4598,7 @@ var ri = [
 				})
 			});
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: null,
 				error: e
 			};
@@ -4608,7 +4608,7 @@ var ri = [
 	async _listCustomProviders(e) {
 		try {
 			let t = {};
-			return e?.type && (t.type = e.type), await U(this.fetch, "GET", `${this.url}/admin/custom-providers`, {
+			return e?.type && (t.type = e.type), await H(this.fetch, "GET", `${this.url}/admin/custom-providers`, {
 				headers: this.headers,
 				query: t,
 				xform: (e) => ({
@@ -4617,7 +4617,7 @@ var ri = [
 				})
 			});
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: { providers: [] },
 				error: e
 			};
@@ -4626,7 +4626,7 @@ var ri = [
 	}
 	async _createCustomProvider(e) {
 		try {
-			return await U(this.fetch, "POST", `${this.url}/admin/custom-providers`, {
+			return await H(this.fetch, "POST", `${this.url}/admin/custom-providers`, {
 				body: e,
 				headers: this.headers,
 				xform: (e) => ({
@@ -4635,7 +4635,7 @@ var ri = [
 				})
 			});
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: null,
 				error: e
 			};
@@ -4644,7 +4644,7 @@ var ri = [
 	}
 	async _getCustomProvider(e) {
 		try {
-			return await U(this.fetch, "GET", `${this.url}/admin/custom-providers/${e}`, {
+			return await H(this.fetch, "GET", `${this.url}/admin/custom-providers/${e}`, {
 				headers: this.headers,
 				xform: (e) => ({
 					data: e,
@@ -4652,7 +4652,7 @@ var ri = [
 				})
 			});
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: null,
 				error: e
 			};
@@ -4661,7 +4661,7 @@ var ri = [
 	}
 	async _updateCustomProvider(e, t) {
 		try {
-			return await U(this.fetch, "PUT", `${this.url}/admin/custom-providers/${e}`, {
+			return await H(this.fetch, "PUT", `${this.url}/admin/custom-providers/${e}`, {
 				body: t,
 				headers: this.headers,
 				xform: (e) => ({
@@ -4670,7 +4670,7 @@ var ri = [
 				})
 			});
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: null,
 				error: e
 			};
@@ -4679,7 +4679,7 @@ var ri = [
 	}
 	async _deleteCustomProvider(e) {
 		try {
-			return await U(this.fetch, "DELETE", `${this.url}/admin/custom-providers/${e}`, {
+			return await H(this.fetch, "DELETE", `${this.url}/admin/custom-providers/${e}`, {
 				headers: this.headers,
 				noResolveJson: !0
 			}), {
@@ -4687,7 +4687,7 @@ var ri = [
 				error: null
 			};
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: null,
 				error: e
 			};
@@ -4695,9 +4695,9 @@ var ri = [
 		}
 	}
 	async _adminListPasskeys(e) {
-		H(e.userId);
+		V(e.userId);
 		try {
-			return await U(this.fetch, "GET", `${this.url}/admin/users/${e.userId}/passkeys`, {
+			return await H(this.fetch, "GET", `${this.url}/admin/users/${e.userId}/passkeys`, {
 				headers: this.headers,
 				xform: (e) => ({
 					data: e,
@@ -4705,7 +4705,7 @@ var ri = [
 				})
 			});
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: null,
 				error: e
 			};
@@ -4713,9 +4713,9 @@ var ri = [
 		}
 	}
 	async _adminDeletePasskey(e) {
-		H(e.userId), H(e.passkeyId);
+		V(e.userId), V(e.passkeyId);
 		try {
-			return await U(this.fetch, "DELETE", `${this.url}/admin/users/${e.userId}/passkeys/${e.passkeyId}`, {
+			return await H(this.fetch, "DELETE", `${this.url}/admin/users/${e.userId}/passkeys/${e.passkeyId}`, {
 				headers: this.headers,
 				noResolveJson: !0
 			}), {
@@ -4723,7 +4723,7 @@ var ri = [
 				error: null
 			};
 		} catch (e) {
-			if (N(e)) return {
+			if (M(e)) return {
 				data: null,
 				error: e
 			};
@@ -4732,7 +4732,7 @@ var ri = [
 	}
 };
 // node_modules/@supabase/auth-js/dist/module/lib/local-storage.js
-function ai(e = {}) {
+function oi(e = {}) {
 	return {
 		getItem: (t) => e[t] || null,
 		setItem: (t, n) => {
@@ -4743,14 +4743,14 @@ function ai(e = {}) {
 		}
 	};
 }
-globalThis && mr() && globalThis.localStorage && globalThis.localStorage.getItem("supabase.gotrue-js.locks.debug");
-var oi = class extends Error {
+globalThis && hr() && globalThis.localStorage && globalThis.localStorage.getItem("supabase.gotrue-js.locks.debug");
+var si = class extends Error {
 	constructor(e) {
 		super(e), this.isAcquireTimeout = !0;
 	}
 };
 // node_modules/@supabase/auth-js/dist/module/lib/polyfills.js
-function si() {
+function ci() {
 	if (typeof globalThis != "object") try {
 		Object.defineProperty(Object.prototype, "__magic__", {
 			get: function() {
@@ -4763,18 +4763,18 @@ function si() {
 	}
 }
 // node_modules/@supabase/auth-js/dist/module/lib/web3/ethereum.js
-function ci(e) {
+function li(e) {
 	if (!/^0x[a-fA-F0-9]{40}$/.test(e)) throw Error(`@supabase/auth-js: Address "${e}" is invalid.`);
 	return e.toLowerCase();
 }
-function li(e) {
+function ui(e) {
 	return parseInt(e, 16);
 }
-function ui(e) {
+function di(e) {
 	let t = new TextEncoder().encode(e);
 	return "0x" + Array.from(t, (e) => e.toString(16).padStart(2, "0")).join("");
 }
-function di(e) {
+function fi(e) {
 	let { chainId: t, domain: n, expirationTime: r, issuedAt: i = /* @__PURE__ */ new Date(), nonce: a, notBefore: o, requestId: s, resources: c, scheme: l, uri: u, version: d } = e;
 	if (!Number.isInteger(t)) throw Error(`@supabase/auth-js: Invalid SIWE message field "chainId". Chain ID must be a EIP-155 chain ID. Provided value: ${t}`);
 	if (!n) throw Error("@supabase/auth-js: Invalid SIWE message field \"domain\". Domain must be provided.");
@@ -4782,7 +4782,7 @@ function di(e) {
 	if (!u) throw Error("@supabase/auth-js: Invalid SIWE message field \"uri\". URI must be provided.");
 	if (d !== "1") throw Error(`@supabase/auth-js: Invalid SIWE message field "version". Version must be '1'. Provided value: ${d}`);
 	if (e.statement?.includes("\n")) throw Error(`@supabase/auth-js: Invalid SIWE message field "statement". Statement must not include '\\n'. Provided value: ${e.statement}`);
-	let f = ci(e.address), p = `${l ? `${l}://${n}` : n} wants you to sign in with your Ethereum account:\n${f}\n\n${e.statement ? `${e.statement}\n` : ""}`, m = `URI: ${u}\nVersion: ${d}\nChain ID: ${t}${a ? `\nNonce: ${a}` : ""}\nIssued At: ${i.toISOString()}`;
+	let f = li(e.address), p = `${l ? `${l}://${n}` : n} wants you to sign in with your Ethereum account:\n${f}\n\n${e.statement ? `${e.statement}\n` : ""}`, m = `URI: ${u}\nVersion: ${d}\nChain ID: ${t}${a ? `\nNonce: ${a}` : ""}\nIssued At: ${i.toISOString()}`;
 	if (r && (m += `\nExpiration Time: ${r.toISOString()}`), o && (m += `\nNot Before: ${o.toISOString()}`), s && (m += `\nRequest ID: ${s}`), c) {
 		let e = "\nResources:";
 		for (let t of c) {
@@ -4794,7 +4794,7 @@ function di(e) {
 	return `${p}\n${m}`;
 }
 // node_modules/@supabase/auth-js/dist/module/lib/webauthn.errors.js
-var G = class extends Error {
+var W = class extends Error {
 	constructor({ message: e, code: t, cause: n, name: r }) {
 		super(e, { cause: n }), this.__isWebAuthnError = !0, this.name = r ?? (n instanceof Error ? n.name : void 0) ?? "Unknown Error", this.code = t;
 	}
@@ -4805,7 +4805,7 @@ var G = class extends Error {
 			code: this.code
 		};
 	}
-}, fi = class extends G {
+}, pi = class extends W {
 	constructor(e, t) {
 		super({
 			code: "ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY",
@@ -4814,117 +4814,117 @@ var G = class extends Error {
 		}), this.name = "WebAuthnUnknownError", this.originalError = t;
 	}
 };
-function pi({ error: e, options: t }) {
+function mi({ error: e, options: t }) {
 	let { publicKey: n } = t;
 	if (!n) throw Error("options was missing required publicKey property");
 	if (e.name === "AbortError") {
-		if (t.signal instanceof AbortSignal) return new G({
+		if (t.signal instanceof AbortSignal) return new W({
 			message: "Registration ceremony was sent an abort signal",
 			code: "ERROR_CEREMONY_ABORTED",
 			cause: e
 		});
 	} else if (e.name === "ConstraintError") {
-		if (n.authenticatorSelection?.requireResidentKey === !0) return new G({
+		if (n.authenticatorSelection?.requireResidentKey === !0) return new W({
 			message: "Discoverable credentials were required but no available authenticator supported it",
 			code: "ERROR_AUTHENTICATOR_MISSING_DISCOVERABLE_CREDENTIAL_SUPPORT",
 			cause: e
 		});
-		if (t.mediation === "conditional" && n.authenticatorSelection?.userVerification === "required") return new G({
+		if (t.mediation === "conditional" && n.authenticatorSelection?.userVerification === "required") return new W({
 			message: "User verification was required during automatic registration but it could not be performed",
 			code: "ERROR_AUTO_REGISTER_USER_VERIFICATION_FAILURE",
 			cause: e
 		});
-		if (n.authenticatorSelection?.userVerification === "required") return new G({
+		if (n.authenticatorSelection?.userVerification === "required") return new W({
 			message: "User verification was required but no available authenticator supported it",
 			code: "ERROR_AUTHENTICATOR_MISSING_USER_VERIFICATION_SUPPORT",
 			cause: e
 		});
-	} else if (e.name === "InvalidStateError") return new G({
+	} else if (e.name === "InvalidStateError") return new W({
 		message: "The authenticator was previously registered",
 		code: "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED",
 		cause: e
 	});
-	else if (e.name === "NotAllowedError") return new G({
+	else if (e.name === "NotAllowedError") return new W({
 		message: e.message,
 		code: "ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY",
 		cause: e
 	});
-	else if (e.name === "NotSupportedError") return n.pubKeyCredParams.filter((e) => e.type === "public-key").length === 0 ? new G({
+	else if (e.name === "NotSupportedError") return n.pubKeyCredParams.filter((e) => e.type === "public-key").length === 0 ? new W({
 		message: "No entry in pubKeyCredParams was of type \"public-key\"",
 		code: "ERROR_MALFORMED_PUBKEYCREDPARAMS",
 		cause: e
-	}) : new G({
+	}) : new W({
 		message: "No available authenticator supported any of the specified pubKeyCredParams algorithms",
 		code: "ERROR_AUTHENTICATOR_NO_SUPPORTED_PUBKEYCREDPARAMS_ALG",
 		cause: e
 	});
 	else if (e.name === "SecurityError") {
 		let t = window.location.hostname;
-		if (!bi(t)) return new G({
+		if (!xi(t)) return new W({
 			message: `${window.location.hostname} is an invalid domain`,
 			code: "ERROR_INVALID_DOMAIN",
 			cause: e
 		});
-		if (n.rp.id !== t) return new G({
+		if (n.rp.id !== t) return new W({
 			message: `The RP ID "${n.rp.id}" is invalid for this domain`,
 			code: "ERROR_INVALID_RP_ID",
 			cause: e
 		});
 	} else if (e.name === "TypeError") {
-		if (n.user.id.byteLength < 1 || n.user.id.byteLength > 64) return new G({
+		if (n.user.id.byteLength < 1 || n.user.id.byteLength > 64) return new W({
 			message: "User ID was not between 1 and 64 characters",
 			code: "ERROR_INVALID_USER_ID_LENGTH",
 			cause: e
 		});
-	} else if (e.name === "UnknownError") return new G({
+	} else if (e.name === "UnknownError") return new W({
 		message: "The authenticator was unable to process the specified options, or could not create a new credential",
 		code: "ERROR_AUTHENTICATOR_GENERAL_ERROR",
 		cause: e
 	});
-	return new G({
+	return new W({
 		message: "a Non-Webauthn related error has occurred",
 		code: "ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY",
 		cause: e
 	});
 }
-function mi({ error: e, options: t }) {
+function hi({ error: e, options: t }) {
 	let { publicKey: n } = t;
 	if (!n) throw Error("options was missing required publicKey property");
 	if (e.name === "AbortError") {
-		if (t.signal instanceof AbortSignal) return new G({
+		if (t.signal instanceof AbortSignal) return new W({
 			message: "Authentication ceremony was sent an abort signal",
 			code: "ERROR_CEREMONY_ABORTED",
 			cause: e
 		});
-	} else if (e.name === "NotAllowedError") return new G({
+	} else if (e.name === "NotAllowedError") return new W({
 		message: e.message,
 		code: "ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY",
 		cause: e
 	});
 	else if (e.name === "SecurityError") {
 		let t = window.location.hostname;
-		if (!bi(t)) return new G({
+		if (!xi(t)) return new W({
 			message: `${window.location.hostname} is an invalid domain`,
 			code: "ERROR_INVALID_DOMAIN",
 			cause: e
 		});
-		if (n.rpId !== t) return new G({
+		if (n.rpId !== t) return new W({
 			message: `The RP ID "${n.rpId}" is invalid for this domain`,
 			code: "ERROR_INVALID_RP_ID",
 			cause: e
 		});
-	} else if (e.name === "UnknownError") return new G({
+	} else if (e.name === "UnknownError") return new W({
 		message: "The authenticator was unable to process the specified options, or could not create a new assertion signature",
 		code: "ERROR_AUTHENTICATOR_GENERAL_ERROR",
 		cause: e
 	});
-	return new G({
+	return new W({
 		message: "a Non-Webauthn related error has occurred",
 		code: "ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY",
 		cause: e
 	});
 }
-var hi = new class {
+var gi = new class {
 	createNewAbortSignal() {
 		if (this.controller) {
 			let e = /* @__PURE__ */ Error("Cancelling existing WebAuthn API call for new one");
@@ -4940,14 +4940,14 @@ var hi = new class {
 		}
 	}
 }();
-function gi(e) {
+function _i(e) {
 	if (!e) throw Error("Credential creation options are required");
 	if (typeof PublicKeyCredential < "u" && "parseCreationOptionsFromJSON" in PublicKeyCredential && typeof PublicKeyCredential.parseCreationOptionsFromJSON == "function") return PublicKeyCredential.parseCreationOptionsFromJSON(e);
 	let { challenge: t, user: r, excludeCredentials: i } = e, a = n(e, [
 		"challenge",
 		"user",
 		"excludeCredentials"
-	]), o = cr(t).buffer, s = Object.assign(Object.assign({}, r), { id: cr(r.id).buffer }), c = Object.assign(Object.assign({}, a), {
+	]), o = lr(t).buffer, s = Object.assign(Object.assign({}, r), { id: lr(r.id).buffer }), c = Object.assign(Object.assign({}, a), {
 		challenge: o,
 		user: s
 	});
@@ -4956,7 +4956,7 @@ function gi(e) {
 		for (let e = 0; e < i.length; e++) {
 			let t = i[e];
 			c.excludeCredentials[e] = Object.assign(Object.assign({}, t), {
-				id: cr(t.id).buffer,
+				id: lr(t.id).buffer,
 				type: t.type || "public-key",
 				transports: t.transports
 			});
@@ -4964,16 +4964,16 @@ function gi(e) {
 	}
 	return c;
 }
-function _i(e) {
+function vi(e) {
 	if (!e) throw Error("Credential request options are required");
 	if (typeof PublicKeyCredential < "u" && "parseRequestOptionsFromJSON" in PublicKeyCredential && typeof PublicKeyCredential.parseRequestOptionsFromJSON == "function") return PublicKeyCredential.parseRequestOptionsFromJSON(e);
-	let { challenge: t, allowCredentials: r } = e, i = n(e, ["challenge", "allowCredentials"]), a = cr(t).buffer, o = Object.assign(Object.assign({}, i), { challenge: a });
+	let { challenge: t, allowCredentials: r } = e, i = n(e, ["challenge", "allowCredentials"]), a = lr(t).buffer, o = Object.assign(Object.assign({}, i), { challenge: a });
 	if (r && r.length > 0) {
 		o.allowCredentials = Array(r.length);
 		for (let e = 0; e < r.length; e++) {
 			let t = r[e];
 			o.allowCredentials[e] = Object.assign(Object.assign({}, t), {
-				id: cr(t.id).buffer,
+				id: lr(t.id).buffer,
 				type: t.type || "public-key",
 				transports: t.transports
 			});
@@ -4981,45 +4981,45 @@ function _i(e) {
 	}
 	return o;
 }
-function vi(e) {
+function yi(e) {
 	if ("toJSON" in e && typeof e.toJSON == "function") return e.toJSON();
 	let t = e;
 	return {
 		id: e.id,
 		rawId: e.id,
 		response: {
-			attestationObject: ur(new Uint8Array(e.response.attestationObject)),
-			clientDataJSON: ur(new Uint8Array(e.response.clientDataJSON))
+			attestationObject: dr(new Uint8Array(e.response.attestationObject)),
+			clientDataJSON: dr(new Uint8Array(e.response.clientDataJSON))
 		},
 		type: "public-key",
 		clientExtensionResults: e.getClientExtensionResults(),
 		authenticatorAttachment: t.authenticatorAttachment ?? void 0
 	};
 }
-function yi(e) {
+function bi(e) {
 	if ("toJSON" in e && typeof e.toJSON == "function") return e.toJSON();
 	let t = e, n = e.getClientExtensionResults(), r = e.response;
 	return {
 		id: e.id,
 		rawId: e.id,
 		response: {
-			authenticatorData: ur(new Uint8Array(r.authenticatorData)),
-			clientDataJSON: ur(new Uint8Array(r.clientDataJSON)),
-			signature: ur(new Uint8Array(r.signature)),
-			userHandle: r.userHandle ? ur(new Uint8Array(r.userHandle)) : void 0
+			authenticatorData: dr(new Uint8Array(r.authenticatorData)),
+			clientDataJSON: dr(new Uint8Array(r.clientDataJSON)),
+			signature: dr(new Uint8Array(r.signature)),
+			userHandle: r.userHandle ? dr(new Uint8Array(r.userHandle)) : void 0
 		},
 		type: "public-key",
 		clientExtensionResults: n,
 		authenticatorAttachment: t.authenticatorAttachment ?? void 0
 	};
 }
-function bi(e) {
+function xi(e) {
 	return e === "localhost" || /^([a-z0-9]+(-[a-z0-9]+)*\.)+[a-z]{2,}$/i.test(e);
 }
-function xi() {
-	return !!(L() && "PublicKeyCredential" in window && window.PublicKeyCredential && "credentials" in navigator && typeof (navigator == null ? void 0 : navigator.credentials)?.create == "function" && typeof (navigator == null ? void 0 : navigator.credentials)?.get == "function");
+function Si() {
+	return !!(I() && "PublicKeyCredential" in window && window.PublicKeyCredential && "credentials" in navigator && typeof (navigator == null ? void 0 : navigator.credentials)?.create == "function" && typeof (navigator == null ? void 0 : navigator.credentials)?.get == "function");
 }
-async function Si(e) {
+async function Ci(e) {
 	try {
 		let t = await navigator.credentials.create(e);
 		return t ? t instanceof PublicKeyCredential ? {
@@ -5027,33 +5027,10 @@ async function Si(e) {
 			error: null
 		} : {
 			data: null,
-			error: new fi("Browser returned unexpected credential type", t)
+			error: new pi("Browser returned unexpected credential type", t)
 		} : {
 			data: null,
-			error: new fi("Empty credential response", t)
-		};
-	} catch (t) {
-		return {
-			data: null,
-			error: pi({
-				error: t,
-				options: e
-			})
-		};
-	}
-}
-async function Ci(e) {
-	try {
-		let t = await navigator.credentials.get(e);
-		return t ? t instanceof PublicKeyCredential ? {
-			data: t,
-			error: null
-		} : {
-			data: null,
-			error: new fi("Browser returned unexpected credential type", t)
-		} : {
-			data: null,
-			error: new fi("Empty credential response", t)
+			error: new pi("Empty credential response", t)
 		};
 	} catch (t) {
 		return {
@@ -5065,7 +5042,30 @@ async function Ci(e) {
 		};
 	}
 }
-var wi = {
+async function wi(e) {
+	try {
+		let t = await navigator.credentials.get(e);
+		return t ? t instanceof PublicKeyCredential ? {
+			data: t,
+			error: null
+		} : {
+			data: null,
+			error: new pi("Browser returned unexpected credential type", t)
+		} : {
+			data: null,
+			error: new pi("Empty credential response", t)
+		};
+	} catch (t) {
+		return {
+			data: null,
+			error: hi({
+				error: t,
+				options: e
+			})
+		};
+	}
+}
+var Ti = {
 	hints: ["security-key"],
 	authenticatorSelection: {
 		authenticatorAttachment: "cross-platform",
@@ -5074,12 +5074,12 @@ var wi = {
 		residentKey: "discouraged"
 	},
 	attestation: "direct"
-}, Ti = {
+}, Ei = {
 	userVerification: "preferred",
 	hints: ["security-key"],
 	attestation: "direct"
 };
-function Ei(...e) {
+function Di(...e) {
 	let t = (e) => typeof e == "object" && !!e && !Array.isArray(e), n = (e) => e instanceof ArrayBuffer || ArrayBuffer.isView(e), r = {};
 	for (let i of e) if (i) for (let e in i) {
 		let a = i[e];
@@ -5088,19 +5088,19 @@ function Ei(...e) {
 			else if (n(a)) r[e] = a;
 			else if (t(a)) {
 				let n = r[e];
-				r[e] = t(n) ? Ei(n, a) : Ei(a);
+				r[e] = t(n) ? Di(n, a) : Di(a);
 			} else r[e] = a;
 		}
 	}
 	return r;
 }
-function Di(e, t) {
-	return Ei(wi, e, t || {});
-}
 function Oi(e, t) {
-	return Ei(Ti, e, t || {});
+	return Di(Ti, e, t || {});
 }
-var ki = class {
+function ki(e, t) {
+	return Di(Ei, e, t || {});
+}
+var Ai = class {
 	constructor(e) {
 		this.client = e, this.enroll = this._enroll.bind(this), this.challenge = this._challenge.bind(this), this.verify = this._verify.bind(this), this.authenticate = this._authenticate.bind(this), this.register = this._register.bind(this);
 	}
@@ -5117,7 +5117,7 @@ var ki = class {
 				data: null,
 				error: o
 			};
-			let s = r ?? hi.createNewAbortSignal();
+			let s = r ?? gi.createNewAbortSignal();
 			if (a.webauthn.type === "create") {
 				let { user: e } = a.webauthn.credential_options.publicKey;
 				if (!e.name) {
@@ -5132,8 +5132,8 @@ var ki = class {
 			}
 			switch (a.webauthn.type) {
 				case "create": {
-					let { data: t, error: n } = await Si({
-						publicKey: Di(a.webauthn.credential_options.publicKey, i?.create),
+					let { data: t, error: n } = await Ci({
+						publicKey: Oi(a.webauthn.credential_options.publicKey, i?.create),
 						signal: s
 					});
 					return t ? {
@@ -5152,7 +5152,7 @@ var ki = class {
 					};
 				}
 				case "request": {
-					let t = Oi(a.webauthn.credential_options.publicKey, i?.request), { data: n, error: r } = await Ci(Object.assign(Object.assign({}, a.webauthn.credential_options), {
+					let t = ki(a.webauthn.credential_options.publicKey, i?.request), { data: n, error: r } = await wi(Object.assign(Object.assign({}, a.webauthn.credential_options), {
 						publicKey: t,
 						signal: s
 					}));
@@ -5173,12 +5173,12 @@ var ki = class {
 				}
 			}
 		} catch (e) {
-			return N(e) ? {
+			return M(e) ? {
 				data: null,
 				error: e
 			} : {
 				data: null,
-				error: new P("Unexpected error in challenge", e)
+				error: new N("Unexpected error in challenge", e)
 			};
 		}
 	}
@@ -5192,12 +5192,12 @@ var ki = class {
 	async _authenticate({ factorId: e, webauthn: { rpId: t = typeof window < "u" ? window.location.hostname : void 0, rpOrigins: n = typeof window < "u" ? [window.location.origin] : void 0, signal: r } = {} }, i) {
 		if (!t) return {
 			data: null,
-			error: new Ln("rpId is required for WebAuthn authentication")
+			error: new Rn("rpId is required for WebAuthn authentication")
 		};
 		try {
-			if (!xi()) return {
+			if (!Si()) return {
 				data: null,
-				error: new P("Browser does not support WebAuthn", null)
+				error: new N("Browser does not support WebAuthn", null)
 			};
 			let { data: a, error: o } = await this.challenge({
 				factorId: e,
@@ -5223,24 +5223,24 @@ var ki = class {
 				}
 			});
 		} catch (e) {
-			return N(e) ? {
+			return M(e) ? {
 				data: null,
 				error: e
 			} : {
 				data: null,
-				error: new P("Unexpected error in authenticate", e)
+				error: new N("Unexpected error in authenticate", e)
 			};
 		}
 	}
 	async _register({ friendlyName: e, webauthn: { rpId: t = typeof window < "u" ? window.location.hostname : void 0, rpOrigins: n = typeof window < "u" ? [window.location.origin] : void 0, signal: r } = {} }, i) {
 		if (!t) return {
 			data: null,
-			error: new Ln("rpId is required for WebAuthn registration")
+			error: new Rn("rpId is required for WebAuthn registration")
 		};
 		try {
-			if (!xi()) return {
+			if (!Si()) return {
 				data: null,
-				error: new P("Browser does not support WebAuthn", null)
+				error: new N("Browser does not support WebAuthn", null)
 			};
 			let { data: a, error: o } = await this._enroll({ friendlyName: e });
 			if (!a) return await this.client.mfa.listFactors().then((t) => t.data?.all.find((t) => t.factor_type === "webauthn" && t.friendly_name === e && t.status === "unverified")).then((e) => e ? this.client.mfa.unenroll({ factorId: e?.id }) : void 0), {
@@ -5270,25 +5270,25 @@ var ki = class {
 				error: c
 			};
 		} catch (e) {
-			return N(e) ? {
+			return M(e) ? {
 				data: null,
 				error: e
 			} : {
 				data: null,
-				error: new P("Unexpected error in register", e)
+				error: new N("Unexpected error in register", e)
 			};
 		}
 	}
 };
 // node_modules/@supabase/auth-js/dist/module/GoTrueClient.js
-si();
-var Ai = {
-	url: An,
-	storageKey: jn,
+ci();
+var ji = {
+	url: jn,
+	storageKey: Mn,
 	autoRefreshToken: !0,
 	persistSession: !0,
 	detectSessionInUrl: !0,
-	headers: Mn,
+	headers: Nn,
 	flowType: "implicit",
 	debug: !1,
 	hasCustomAuthorizationHeader: !1,
@@ -5296,33 +5296,33 @@ var Ai = {
 	lockAcquireTimeout: 5e3,
 	skipAutoInitialize: !1,
 	experimental: {}
-}, ji = {}, Mi = !1, Ni = class e {
+}, Mi = {}, Ni = !1, Pi = class e {
 	get jwks() {
-		return ji[this.storageKey]?.jwks ?? { keys: [] };
+		return Mi[this.storageKey]?.jwks ?? { keys: [] };
 	}
 	set jwks(e) {
-		ji[this.storageKey] = Object.assign(Object.assign({}, ji[this.storageKey]), { jwks: e });
+		Mi[this.storageKey] = Object.assign(Object.assign({}, Mi[this.storageKey]), { jwks: e });
 	}
 	get jwks_cached_at() {
-		return ji[this.storageKey]?.cachedAt ?? -(2 ** 53 - 1);
+		return Mi[this.storageKey]?.cachedAt ?? -(2 ** 53 - 1);
 	}
 	set jwks_cached_at(e) {
-		ji[this.storageKey] = Object.assign(Object.assign({}, ji[this.storageKey]), { cachedAt: e });
+		Mi[this.storageKey] = Object.assign(Object.assign({}, Mi[this.storageKey]), { cachedAt: e });
 	}
 	constructor(t) {
 		var n;
 		this.userStorage = null, this.memoryStorage = null, this.stateChangeEmitters = /* @__PURE__ */ new Map(), this.autoRefreshTicker = null, this.autoRefreshTickTimeout = null, this.visibilityChangedCallback = null, this.refreshingDeferred = null, this.lastRefreshFailure = null, this._sessionRemovalEpoch = 0, this.initializePromise = null, this._pendingInitNotifications = null, this.detectSessionInUrl = !0, this.hasCustomAuthorizationHeader = !1, this.suppressGetSessionWarning = !1, this.lock = null, this.lockAcquired = !1, this.pendingInLock = [], this.broadcastChannel = null, this.logger = console.log;
-		let r = Object.assign(Object.assign({}, Ai), t);
-		if (this.storageKey = r.storageKey, this.instanceID = e.nextInstanceID[this.storageKey] ?? 0, e.nextInstanceID[this.storageKey] = this.instanceID + 1, this.logDebugMessages = !!r.debug, typeof r.debug == "function" && (this.logger = r.debug), this.instanceID > 0 && L()) {
+		let r = Object.assign(Object.assign({}, ji), t);
+		if (this.storageKey = r.storageKey, this.instanceID = e.nextInstanceID[this.storageKey] ?? 0, e.nextInstanceID[this.storageKey] = this.instanceID + 1, this.logDebugMessages = !!r.debug, typeof r.debug == "function" && (this.logger = r.debug), this.instanceID > 0 && I()) {
 			let e = `${this._logPrefix()} Multiple GoTrueClient instances detected in the same browser context. It is not an error, but this should be avoided as it may produce undefined behavior when used concurrently under the same storage key.`;
 			console.warn(e), this.logDebugMessages && console.trace(e);
 		}
-		if (this.persistSession = r.persistSession, this.autoRefreshToken = r.autoRefreshToken, this.experimental = r.experimental ?? {}, this.admin = new ii({
+		if (this.persistSession = r.persistSession, this.autoRefreshToken = r.autoRefreshToken, this.experimental = r.experimental ?? {}, this.admin = new ai({
 			url: r.url,
 			headers: r.headers,
 			fetch: r.fetch,
 			experimental: this.experimental
-		}), this.url = r.url, this.headers = r.headers, this.fetch = gr(r.fetch), this.detectSessionInUrl = r.detectSessionInUrl, this.flowType = r.flowType, this.hasCustomAuthorizationHeader = r.hasCustomAuthorizationHeader, this.throwOnError = r.throwOnError, this.lockAcquireTimeout = r.lockAcquireTimeout, r.lock != null && (this.lock = r.lock, Mi || (Mi = !0, console.warn(`${this._logPrefix()} The "lock" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/packages/core/auth-js/migrations/lockless-coordination.md`))), this.jwks || (this.jwks = { keys: [] }, this.jwks_cached_at = -(2 ** 53 - 1)), this.mfa = {
+		}), this.url = r.url, this.headers = r.headers, this.fetch = _r(r.fetch), this.detectSessionInUrl = r.detectSessionInUrl, this.flowType = r.flowType, this.hasCustomAuthorizationHeader = r.hasCustomAuthorizationHeader, this.throwOnError = r.throwOnError, this.lockAcquireTimeout = r.lockAcquireTimeout, r.lock != null && (this.lock = r.lock, Ni || (Ni = !0, console.warn(`${this._logPrefix()} The "lock" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/packages/core/auth-js/migrations/lockless-coordination.md`))), this.jwks || (this.jwks = { keys: [] }, this.jwks_cached_at = -(2 ** 53 - 1)), this.mfa = {
 			verify: this._verify.bind(this),
 			enroll: this._enroll.bind(this),
 			unenroll: this._unenroll.bind(this),
@@ -5330,7 +5330,7 @@ var Ai = {
 			listFactors: this._listFactors.bind(this),
 			challengeAndVerify: this._challengeAndVerify.bind(this),
 			getAuthenticatorAssuranceLevel: this._getAuthenticatorAssuranceLevel.bind(this),
-			webauthn: new ki(this),
+			webauthn: new Ai(this),
 			recoveryCodes: {
 				getStatus: this._getRecoveryCodesStatus.bind(this),
 				generate: this._generateRecoveryCodes.bind(this),
@@ -5352,7 +5352,7 @@ var Ai = {
 			list: this._listPasskeys.bind(this),
 			update: this._updatePasskey.bind(this),
 			delete: this._deletePasskey.bind(this)
-		}, this.persistSession ? (r.storage ? this.storage = r.storage : mr() ? this.storage = globalThis.localStorage : (this.memoryStorage = {}, this.storage = ai(this.memoryStorage)), r.userStorage && (this.userStorage = r.userStorage)) : (this.memoryStorage = {}, this.storage = ai(this.memoryStorage)), L() && globalThis.BroadcastChannel && this.persistSession && this.storageKey) {
+		}, this.persistSession ? (r.storage ? this.storage = r.storage : hr() ? this.storage = globalThis.localStorage : (this.memoryStorage = {}, this.storage = oi(this.memoryStorage)), r.userStorage && (this.userStorage = r.userStorage)) : (this.memoryStorage = {}, this.storage = oi(this.memoryStorage)), I() && globalThis.BroadcastChannel && this.persistSession && this.storageKey) {
 			try {
 				this.broadcastChannel = new globalThis.BroadcastChannel(this.storageKey);
 			} catch (e) {
@@ -5395,10 +5395,10 @@ var Ai = {
 	async _initialize() {
 		try {
 			let e = {}, t = "none";
-			if (L() && (e = hr(window.location.href), this._isImplicitGrantCallback(e) ? t = "implicit" : await this._isPKCECallback(e) && (t = "pkce")), L() && this.detectSessionInUrl && t !== "none") {
+			if (I() && (e = gr(window.location.href), this._isImplicitGrantCallback(e) ? t = "implicit" : await this._isPKCECallback(e) && (t = "pkce")), I() && this.detectSessionInUrl && t !== "none") {
 				let { data: n, error: r } = await this._getSessionFromURL(e, t);
 				if (r) {
-					if (this._debug("#_initialize()", "error detecting session from URL", r), Wn(r)) {
+					if (this._debug("#_initialize()", "error detecting session from URL", r), Gn(r)) {
 						let e = r.details?.code;
 						if (e === "identity_already_exists" || e === "identity_not_found" || e === "single_identity_not_deletable") return { error: r };
 					}
@@ -5411,20 +5411,20 @@ var Ai = {
 			}
 			return await this._recoverAndRefresh(), { error: null };
 		} catch (e) {
-			return N(e) ? this._returnResult({ error: e }) : this._returnResult({ error: new P("Unexpected error during initialization", e) });
+			return M(e) ? this._returnResult({ error: e }) : this._returnResult({ error: new N("Unexpected error during initialization", e) });
 		} finally {
 			await this._handleVisibilityChange(), this._debug("#_initialize()", "end");
 		}
 	}
 	async signInAnonymously(e) {
 		try {
-			let { data: t, error: n } = await U(this.fetch, "POST", `${this.url}/signup`, {
+			let { data: t, error: n } = await H(this.fetch, "POST", `${this.url}/signup`, {
 				headers: this.headers,
 				body: {
 					data: e?.options?.data ?? {},
 					gotrue_meta_security: { captcha_token: e?.options?.captchaToken }
 				},
-				xform: W
+				xform: U
 			});
 			if (n || !t) return this._returnResult({
 				data: {
@@ -5442,7 +5442,7 @@ var Ai = {
 				error: null
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -5458,7 +5458,7 @@ var Ai = {
 			let n;
 			if ("email" in e) {
 				let { email: r, password: i, options: a } = e, o = null, s = null;
-				this.flowType === "pkce" && ([o, s, t] = await this._getCodeChallengeAndMethod()), n = await U(this.fetch, "POST", `${this.url}/signup`, {
+				this.flowType === "pkce" && ([o, s, t] = await this._getCodeChallengeAndMethod()), n = await H(this.fetch, "POST", `${this.url}/signup`, {
 					headers: this.headers,
 					redirectTo: this._maybeAppendFlowIdToRedirect(a?.emailRedirectTo, t),
 					body: {
@@ -5469,11 +5469,11 @@ var Ai = {
 						code_challenge: o,
 						code_challenge_method: s
 					},
-					xform: W
+					xform: U
 				});
 			} else if ("phone" in e) {
 				let { phone: t, password: r, options: i } = e;
-				n = await U(this.fetch, "POST", `${this.url}/signup`, {
+				n = await H(this.fetch, "POST", `${this.url}/signup`, {
 					headers: this.headers,
 					body: {
 						phone: t,
@@ -5482,11 +5482,11 @@ var Ai = {
 						channel: i?.channel ?? "sms",
 						gotrue_meta_security: { captcha_token: i?.captchaToken }
 					},
-					xform: W
+					xform: U
 				});
-			} else throw new Hn("You must provide either an email or phone number and a password");
+			} else throw new Un("You must provide either an email or phone number and a password");
 			let { data: r, error: i } = n;
-			if (i || !r) return await V(this.storage, this.storageKey, t), this._returnResult({
+			if (i || !r) return await B(this.storage, this.storageKey, t), this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -5502,7 +5502,7 @@ var Ai = {
 				error: null
 			});
 		} catch (e) {
-			if (await V(this.storage, this.storageKey, t), N(e)) return this._returnResult({
+			if (await B(this.storage, this.storageKey, t), M(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -5517,27 +5517,27 @@ var Ai = {
 			let t;
 			if ("email" in e) {
 				let { email: n, password: r, options: i } = e;
-				t = await U(this.fetch, "POST", `${this.url}/token?grant_type=password`, {
+				t = await H(this.fetch, "POST", `${this.url}/token?grant_type=password`, {
 					headers: this.headers,
 					body: {
 						email: n,
 						password: r,
 						gotrue_meta_security: { captcha_token: i?.captchaToken }
 					},
-					xform: Zr
+					xform: Qr
 				});
 			} else if ("phone" in e) {
 				let { phone: n, password: r, options: i } = e;
-				t = await U(this.fetch, "POST", `${this.url}/token?grant_type=password`, {
+				t = await H(this.fetch, "POST", `${this.url}/token?grant_type=password`, {
 					headers: this.headers,
 					body: {
 						phone: n,
 						password: r,
 						gotrue_meta_security: { captcha_token: i?.captchaToken }
 					},
-					xform: Zr
+					xform: Qr
 				});
-			} else throw new Hn("You must provide either an email or phone number and a password");
+			} else throw new Un("You must provide either an email or phone number and a password");
 			let { data: n, error: r } = t;
 			if (r) return this._returnResult({
 				data: {
@@ -5547,7 +5547,7 @@ var Ai = {
 				error: r
 			});
 			if (!n || !n.session || !n.user) {
-				let e = new Vn();
+				let e = new Hn();
 				return this._returnResult({
 					data: {
 						user: null,
@@ -5564,7 +5564,7 @@ var Ai = {
 				error: r
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -5598,7 +5598,7 @@ var Ai = {
 		if ("message" in e) t = e.message, n = e.signature;
 		else {
 			let { chain: r, wallet: i, statement: a, options: o } = e, s;
-			if (!L()) {
+			if (!I()) {
 				if (typeof i != "object" || !o?.url) throw Error("@supabase/auth-js: Both wallet and url must be specified in non-browser environments.");
 				s = i;
 			} else if (typeof i == "object") s = i;
@@ -5611,8 +5611,8 @@ var Ai = {
 				throw Error("@supabase/auth-js: Wallet method eth_requestAccounts is missing or invalid");
 			});
 			if (!l || l.length === 0) throw Error("@supabase/auth-js: No accounts available. Please ensure the wallet is connected.");
-			let u = ci(l[0]), d = o?.signInWithEthereum?.chainId;
-			d ||= li(await s.request({ method: "eth_chainId" })), t = di({
+			let u = li(l[0]), d = o?.signInWithEthereum?.chainId;
+			d ||= ui(await s.request({ method: "eth_chainId" })), t = fi({
 				domain: c.host,
 				address: u,
 				statement: a,
@@ -5627,22 +5627,22 @@ var Ai = {
 				resources: o?.signInWithEthereum?.resources
 			}), n = await s.request({
 				method: "personal_sign",
-				params: [ui(t), u]
+				params: [di(t), u]
 			});
 		}
 		try {
-			let { data: r, error: i } = await U(this.fetch, "POST", `${this.url}/token?grant_type=web3`, {
+			let { data: r, error: i } = await H(this.fetch, "POST", `${this.url}/token?grant_type=web3`, {
 				headers: this.headers,
 				body: Object.assign({
 					chain: "ethereum",
 					message: t,
 					signature: n
 				}, e.options?.captchaToken ? { gotrue_meta_security: { captcha_token: e.options?.captchaToken } } : null),
-				xform: W
+				xform: U
 			});
 			if (i) throw i;
 			if (!r || !r.session || !r.user) {
-				let e = new Vn();
+				let e = new Hn();
 				return this._returnResult({
 					data: {
 						user: null,
@@ -5656,7 +5656,7 @@ var Ai = {
 				error: i
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -5671,7 +5671,7 @@ var Ai = {
 		if ("message" in e) t = e.message, n = e.signature;
 		else {
 			let { chain: r, wallet: i, statement: a, options: o } = e, s;
-			if (!L()) {
+			if (!I()) {
 				if (typeof i != "object" || !o?.url) throw Error("@supabase/auth-js: Both wallet and url must be specified in non-browser environments.");
 				s = i;
 			} else if (typeof i == "object") s = i;
@@ -5718,18 +5718,18 @@ var Ai = {
 			}
 		}
 		try {
-			let { data: r, error: i } = await U(this.fetch, "POST", `${this.url}/token?grant_type=web3`, {
+			let { data: r, error: i } = await H(this.fetch, "POST", `${this.url}/token?grant_type=web3`, {
 				headers: this.headers,
 				body: Object.assign({
 					chain: "solana",
 					message: t,
-					signature: ur(n)
+					signature: dr(n)
 				}, e.options?.captchaToken ? { gotrue_meta_security: { captcha_token: e.options?.captchaToken } } : null),
-				xform: W
+				xform: U
 			});
 			if (i) throw i;
 			if (!r || !r.session || !r.user) {
-				let e = new Vn();
+				let e = new Hn();
 				return this._returnResult({
 					data: {
 						user: null,
@@ -5743,7 +5743,7 @@ var Ai = {
 				error: i
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -5754,25 +5754,25 @@ var Ai = {
 		}
 	}
 	async _exchangeCodeForSession(e, t) {
-		let n = t?.flowId != null, r = n ? Dr(t?.flowId) : L() ? Dr(hr(window.location.href)[In]) : null;
+		let n = t?.flowId != null, r = n ? Or(t?.flowId) : I() ? Or(gr(window.location.href)[Ln]) : null;
 		n && !r && this._debug("#_exchangeCodeForSession()", "provided flowId is not a valid flow id", t?.flowId);
 		let { verifier: i, flowId: a } = n && !r ? {
 			verifier: null,
 			flowId: null
-		} : await Nr(this.storage, this.storageKey, r), [o, s] = (i ?? "").split("/");
+		} : await Pr(this.storage, this.storageKey, r), [o, s] = (i ?? "").split("/");
 		try {
-			if (!o && this.flowType === "pkce") throw new Kn();
-			let { data: t, error: n } = await U(this.fetch, "POST", `${this.url}/token?grant_type=pkce`, {
+			if (!o && this.flowType === "pkce") throw new qn();
+			let { data: t, error: n } = await H(this.fetch, "POST", `${this.url}/token?grant_type=pkce`, {
 				headers: this.headers,
 				body: {
 					auth_code: e,
 					code_verifier: o
 				},
-				xform: W
+				xform: U
 			});
-			if (await V(this.storage, this.storageKey, a), n) throw n;
+			if (await B(this.storage, this.storageKey, a), n) throw n;
 			if (!t || !t.session || !t.user) {
-				let e = new Vn();
+				let e = new Hn();
 				return this._returnResult({
 					data: {
 						user: null,
@@ -5787,7 +5787,7 @@ var Ai = {
 				error: n
 			});
 		} catch (e) {
-			if (await V(this.storage, this.storageKey, a), N(e)) return this._returnResult({
+			if (await B(this.storage, this.storageKey, a), M(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null,
@@ -5800,7 +5800,7 @@ var Ai = {
 	}
 	async signInWithIdToken(e) {
 		try {
-			let { options: t, provider: n, token: r, access_token: i, nonce: a } = e, { data: o, error: s } = await U(this.fetch, "POST", `${this.url}/token?grant_type=id_token`, {
+			let { options: t, provider: n, token: r, access_token: i, nonce: a } = e, { data: o, error: s } = await H(this.fetch, "POST", `${this.url}/token?grant_type=id_token`, {
 				headers: this.headers,
 				body: {
 					provider: n,
@@ -5809,7 +5809,7 @@ var Ai = {
 					nonce: a,
 					gotrue_meta_security: { captcha_token: t?.captchaToken }
 				},
-				xform: W
+				xform: U
 			});
 			if (s) return this._returnResult({
 				data: {
@@ -5819,7 +5819,7 @@ var Ai = {
 				error: s
 			});
 			if (!o || !o.session || !o.user) {
-				let e = new Vn();
+				let e = new Hn();
 				return this._returnResult({
 					data: {
 						user: null,
@@ -5833,7 +5833,7 @@ var Ai = {
 				error: s
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -5849,7 +5849,7 @@ var Ai = {
 			if ("email" in e) {
 				let { email: n, options: r } = e, i = null, a = null;
 				this.flowType === "pkce" && ([i, a, t] = await this._getCodeChallengeAndMethod());
-				let { error: o } = await U(this.fetch, "POST", `${this.url}/otp`, {
+				let { error: o } = await H(this.fetch, "POST", `${this.url}/otp`, {
 					headers: this.headers,
 					body: {
 						email: n,
@@ -5870,7 +5870,7 @@ var Ai = {
 				});
 			}
 			if ("phone" in e) {
-				let { phone: t, options: n } = e, { data: r, error: i } = await U(this.fetch, "POST", `${this.url}/otp`, {
+				let { phone: t, options: n } = e, { data: r, error: i } = await H(this.fetch, "POST", `${this.url}/otp`, {
 					headers: this.headers,
 					body: {
 						phone: t,
@@ -5889,9 +5889,9 @@ var Ai = {
 					error: i
 				});
 			}
-			throw new Hn("You must provide either an email or phone number.");
+			throw new Un("You must provide either an email or phone number.");
 		} catch (e) {
-			if (await V(this.storage, this.storageKey, t), N(e)) return this._returnResult({
+			if (await B(this.storage, this.storageKey, t), M(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -5905,11 +5905,11 @@ var Ai = {
 		try {
 			let t, n;
 			"options" in e && (t = e.options?.redirectTo, n = e.options?.captchaToken);
-			let { data: r, error: i } = await U(this.fetch, "POST", `${this.url}/verify`, {
+			let { data: r, error: i } = await H(this.fetch, "POST", `${this.url}/verify`, {
 				headers: this.headers,
 				body: Object.assign(Object.assign({}, e), { gotrue_meta_security: { captcha_token: n } }),
 				redirectTo: t,
-				xform: W
+				xform: U
 			});
 			if (i) throw i;
 			if (!r) throw /* @__PURE__ */ Error("An error occurred on token verification.");
@@ -5922,7 +5922,7 @@ var Ai = {
 				error: null
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -5937,18 +5937,18 @@ var Ai = {
 		try {
 			let n = null, r = null;
 			this.flowType === "pkce" && ([n, r, t] = await this._getCodeChallengeAndMethod());
-			let i = await U(this.fetch, "POST", `${this.url}/sso`, {
+			let i = await H(this.fetch, "POST", `${this.url}/sso`, {
 				body: Object.assign(Object.assign(Object.assign(Object.assign(Object.assign({}, "providerId" in e ? { provider_id: e.providerId } : null), "domain" in e ? { domain: e.domain } : null), { redirect_to: this._maybeAppendFlowIdToRedirect(e.options?.redirectTo, t) }), e?.options?.captchaToken ? { gotrue_meta_security: { captcha_token: e.options.captchaToken } } : null), {
 					skip_http_redirect: !0,
 					code_challenge: n,
 					code_challenge_method: r
 				}),
 				headers: this.headers,
-				xform: $r
+				xform: ei
 			});
-			return i.data?.url && L() && !e.options?.skipBrowserRedirect && window.location.assign(i.data.url), this._returnResult(i);
+			return i.data?.url && I() && !e.options?.skipBrowserRedirect && window.location.assign(i.data.url), this._returnResult(i);
 		} catch (e) {
-			if (await V(this.storage, this.storageKey, t), N(e)) return this._returnResult({
+			if (await B(this.storage, this.storageKey, t), M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -5963,8 +5963,8 @@ var Ai = {
 			return await this._useSession(async (e) => {
 				let { data: { session: t }, error: n } = e;
 				if (n) throw n;
-				if (!t) throw new I();
-				let { error: r } = await U(this.fetch, "GET", `${this.url}/reauthenticate`, {
+				if (!t) throw new F();
+				let { error: r } = await H(this.fetch, "GET", `${this.url}/reauthenticate`, {
 					headers: this.headers,
 					jwt: t.access_token
 				});
@@ -5977,7 +5977,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -5994,7 +5994,7 @@ var Ai = {
 			if ("email" in e) {
 				let { email: r, type: i, options: a } = e, o = null, s = null;
 				this.flowType === "pkce" && ([o, s, t] = await this._getCodeChallengeAndMethod());
-				let { error: c } = await U(this.fetch, "POST", n, {
+				let { error: c } = await H(this.fetch, "POST", n, {
 					headers: this.headers,
 					body: {
 						email: r,
@@ -6005,7 +6005,7 @@ var Ai = {
 					},
 					redirectTo: this._maybeAppendFlowIdToRedirect(a?.emailRedirectTo, t)
 				});
-				return c && await V(this.storage, this.storageKey, t), this._returnResult({
+				return c && await B(this.storage, this.storageKey, t), this._returnResult({
 					data: {
 						user: null,
 						session: null
@@ -6014,7 +6014,7 @@ var Ai = {
 				});
 			}
 			if ("phone" in e) {
-				let { phone: t, type: r, options: i } = e, { data: a, error: o } = await U(this.fetch, "POST", n, {
+				let { phone: t, type: r, options: i } = e, { data: a, error: o } = await H(this.fetch, "POST", n, {
 					headers: this.headers,
 					body: {
 						phone: t,
@@ -6031,9 +6031,9 @@ var Ai = {
 					error: o
 				});
 			}
-			throw new Hn("You must provide either an email or phone number and a type");
+			throw new Un("You must provide either an email or phone number and a type");
 		} catch (e) {
-			if (await V(this.storage, this.storageKey, t), N(e)) return this._returnResult({
+			if (await B(this.storage, this.storageKey, t), M(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -6090,19 +6090,19 @@ var Ai = {
 	async __loadSession() {
 		this._debug("#__loadSession()", "begin"), this.lock != null && !this.lockAcquired && this._debug("#__loadSession()", "used outside of an acquired lock!", (/* @__PURE__ */ Error()).stack);
 		try {
-			let e = null, t = await z(this.storage, this.storageKey);
+			let e = null, t = await R(this.storage, this.storageKey);
 			if (this._debug("#getSession()", "session from storage", t), t !== null && (this._isValidSession(t) ? e = t : (this._debug("#getSession()", "session from storage is not valid"), await this._removeSession())), !e) return {
 				data: { session: null },
 				error: null
 			};
-			let n = e.expires_at ? e.expires_at * 1e3 - Date.now() < On : !1;
+			let n = e.expires_at ? e.expires_at * 1e3 - Date.now() < kn : !1;
 			if (this._debug("#__loadSession()", `session has${n ? "" : " not"} expired`, "expires_at", e.expires_at), !n) return {
 				data: { session: await this._hydrateSessionUser(e) },
 				error: null
 			};
 			let { data: r, error: i } = await this._callRefreshToken(e.refresh_token);
 			if (i) {
-				let e = await z(this.storage, this.storageKey);
+				let e = await R(this.storage, this.storageKey);
 				return e && this._isValidSession(e) && e.expires_at && e.expires_at * 1e3 > Date.now() ? this._returnResult({
 					data: { session: await this._hydrateSessionUser(e) },
 					error: null
@@ -6121,12 +6121,12 @@ var Ai = {
 	}
 	async _hydrateSessionUser(e) {
 		if (this.userStorage) {
-			let t = await z(this.userStorage, this.storageKey + "-user");
-			e.user = t?.user ? t.user : Ur();
+			let t = await R(this.userStorage, this.storageKey + "-user");
+			e.user = t?.user ? t.user : Wr();
 		}
 		if (this.storage.isServer && e.user && !e.user.__isUserNotAvailableProxy) {
 			let t = { value: this.suppressGetSessionWarning };
-			e.user = Wr(e.user, t), t.value && (this.suppressGetSessionWarning = !0);
+			e.user = Gr(e.user, t), t.value && (this.suppressGetSessionWarning = !0);
 		}
 		return e;
 	}
@@ -6138,24 +6138,24 @@ var Ai = {
 	}
 	async _getUser(e) {
 		try {
-			return e ? await U(this.fetch, "GET", `${this.url}/user`, {
+			return e ? await H(this.fetch, "GET", `${this.url}/user`, {
 				headers: this.headers,
 				jwt: e,
-				xform: Qr
+				xform: $r
 			}) : await this._useSession(async (e) => {
 				let { data: t, error: n } = e;
 				if (n) throw n;
 				return !t.session?.access_token && !this.hasCustomAuthorizationHeader ? {
 					data: { user: null },
-					error: new I()
-				} : await U(this.fetch, "GET", `${this.url}/user`, {
+					error: new F()
+				} : await H(this.fetch, "GET", `${this.url}/user`, {
 					headers: this.headers,
 					jwt: t.session?.access_token ?? void 0,
-					xform: Qr
+					xform: $r
 				});
 			});
 		} catch (e) {
-			if (N(e)) return Bn(e) && await this._removeSession(), this._returnResult({
+			if (M(e)) return Vn(e) && await this._removeSession(), this._returnResult({
 				data: { user: null },
 				error: e
 			});
@@ -6171,10 +6171,10 @@ var Ai = {
 			return await this._useSession(async (r) => {
 				let { data: i, error: a } = r;
 				if (a) throw a;
-				if (!i.session) throw new I();
+				if (!i.session) throw new F();
 				let o = i.session, s = null, c = null;
 				this.flowType === "pkce" && e.email != null && ([s, c, n] = await this._getCodeChallengeAndMethod());
-				let { data: l, error: u } = await U(this.fetch, "PUT", `${this.url}/user`, {
+				let { data: l, error: u } = await H(this.fetch, "PUT", `${this.url}/user`, {
 					headers: this.headers,
 					redirectTo: this._maybeAppendFlowIdToRedirect(t?.emailRedirectTo, n),
 					body: Object.assign(Object.assign({}, e), {
@@ -6182,7 +6182,7 @@ var Ai = {
 						code_challenge_method: c
 					}),
 					jwt: o.access_token,
-					xform: Qr
+					xform: $r
 				});
 				if (u) throw u;
 				return o.user = l.user, await this._saveSession(o), await this._notifyAllSubscribers("USER_UPDATED", o), this._returnResult({
@@ -6191,7 +6191,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (await V(this.storage, this.storageKey, n), N(e)) return this._returnResult({
+			if (await B(this.storage, this.storageKey, n), M(e)) return this._returnResult({
 				data: { user: null },
 				error: e
 			});
@@ -6203,8 +6203,8 @@ var Ai = {
 	}
 	async _setSession(e) {
 		try {
-			if (!e.access_token || !e.refresh_token) throw new I();
-			let t = Date.now() / 1e3, n = t, r = !0, i = null, { payload: a } = yr(e.access_token);
+			if (!e.access_token || !e.refresh_token) throw new F();
+			let t = Date.now() / 1e3, n = t, r = !0, i = null, { payload: a } = br(e.access_token);
 			if (a.exp && (n = a.exp, r = n <= t), r) {
 				let { data: t, error: n } = await this._callRefreshToken(e.refresh_token);
 				if (n) return this._returnResult({
@@ -6248,7 +6248,7 @@ var Ai = {
 				error: null
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: {
 					session: null,
 					user: null
@@ -6269,7 +6269,7 @@ var Ai = {
 					if (r) throw r;
 					e = n.session ?? void 0;
 				}
-				if (!e?.refresh_token) throw new I();
+				if (!e?.refresh_token) throw new F();
 				let { data: n, error: r } = await this._callRefreshToken(e.refresh_token);
 				return r ? this._returnResult({
 					data: {
@@ -6292,7 +6292,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -6304,23 +6304,23 @@ var Ai = {
 	}
 	async _getSessionFromURL(e, t) {
 		try {
-			if (!L()) throw new Un("No browser detected.");
-			if (e.error || e.error_description || e.error_code) throw new Un(e.error_description || "Error in URL with unspecified error_description", {
+			if (!I()) throw new Wn("No browser detected.");
+			if (e.error || e.error_description || e.error_code) throw new Wn(e.error_description || "Error in URL with unspecified error_description", {
 				error: e.error || "unspecified_error",
 				code: e.error_code || "unspecified_code"
 			});
 			switch (t) {
 				case "implicit":
-					if (this.flowType === "pkce") throw new Gn("Not a valid PKCE flow url.");
+					if (this.flowType === "pkce") throw new Kn("Not a valid PKCE flow url.");
 					break;
-				case "pkce": if (this.flowType === "implicit") throw new Un("Not a valid implicit grant flow url.");
+				case "pkce": if (this.flowType === "implicit") throw new Wn("Not a valid implicit grant flow url.");
 			}
 			if (t === "pkce") {
-				if (this._debug("#_initialize()", "begin", "is PKCE flow", !0), !e.code) throw new Gn("No code detected.");
-				let { data: t, error: n } = await this._exchangeCodeForSession(e.code, { flowId: e[In] });
+				if (this._debug("#_initialize()", "begin", "is PKCE flow", !0), !e.code) throw new Kn("No code detected.");
+				let { data: t, error: n } = await this._exchangeCodeForSession(e.code, { flowId: e[Ln] });
 				if (n) throw n;
 				let r = new URL(window.location.href);
-				return r.searchParams.delete("code"), r.searchParams.delete(In), window.history.replaceState(window.history.state, "", r.toString()), {
+				return r.searchParams.delete("code"), r.searchParams.delete(Ln), window.history.replaceState(window.history.state, "", r.toString()), {
 					data: {
 						session: t.session,
 						redirectType: t.redirectType ?? null
@@ -6329,7 +6329,7 @@ var Ai = {
 				};
 			}
 			let { provider_token: n, provider_refresh_token: r, access_token: i, refresh_token: a, expires_in: o, expires_at: s, token_type: c } = e;
-			if (!i || !o || !a || !c) throw new Un("No session defined in URL");
+			if (!i || !o || !a || !c) throw new Wn("No session defined in URL");
 			let l = Math.round(Date.now() / 1e3), u = parseInt(o), d = l + u;
 			s && (d = parseInt(s));
 			let f = d - l;
@@ -6356,7 +6356,7 @@ var Ai = {
 				error: null
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: {
 					session: null,
 					redirectType: null
@@ -6371,8 +6371,8 @@ var Ai = {
 	}
 	async _isPKCECallback(e) {
 		if (!e.code) return !1;
-		let t = Dr(e[In]);
-		return t && await z(this.storage, kr(this.storageKey, t)) ? !0 : !!await z(this.storage, `${this.storageKey}-code-verifier`);
+		let t = Or(e[Ln]);
+		return t && await R(this.storage, Ar(this.storageKey, t)) ? !0 : !!await R(this.storage, `${this.storageKey}-code-verifier`);
 	}
 	async signOut(e = { scope: "global" }) {
 		return await this.initializePromise, this.lock == null ? await this._signOut(e) : await this._acquireLock(this.lockAcquireTimeout, async () => await this._signOut(e));
@@ -6382,7 +6382,7 @@ var Ai = {
 			let n = async () => {
 				await this._removeSession();
 			}, { data: r, error: i } = t;
-			if (i && !Bn(i)) return e === "local" && Jn(i) && await n(), this._returnResult({ error: i });
+			if (i && !Vn(i)) return e === "local" && Yn(i) && await n(), this._returnResult({ error: i });
 			let a = r.session?.access_token, o = null, s = (e) => {
 				if (o) throw o.thrown;
 				return e;
@@ -6394,13 +6394,13 @@ var Ai = {
 			}
 			if (a) {
 				let { error: t } = await this.admin.signOut(a, e);
-				if (t && !(zn(t) && (t.status === 404 || t.status === 401 || t.status === 403) || Bn(t))) return s(this._returnResult({ error: t }));
+				if (t && !(Bn(t) && (t.status === 404 || t.status === 401 || t.status === 403) || Vn(t))) return s(this._returnResult({ error: t }));
 			}
 			return e === "global" && await n(), s(this._returnResult({ error: null }));
 		});
 	}
 	onAuthStateChange(e) {
-		let t = fr(), n = {
+		let t = pr(), n = {
 			id: t,
 			callback: e,
 			unsubscribe: () => {
@@ -6420,8 +6420,8 @@ var Ai = {
 				if (r) throw r;
 				await this.stateChangeEmitters.get(e)?.callback("INITIAL_SESSION", n), this._debug("INITIAL_SESSION", "callback id", e, "session", n);
 			} catch (t) {
-				if (await this.stateChangeEmitters.get(e)?.callback("INITIAL_SESSION", null), this._debug("INITIAL_SESSION", "callback id", e, "error", t), Xn(t)) return;
-				Bn(t) || Jn(t) || zn(t) && (t.code === "refresh_token_not_found" || t.code === "refresh_token_already_used" || t.code === "session_expired") ? console.warn(t) : console.error(t);
+				if (await this.stateChangeEmitters.get(e)?.callback("INITIAL_SESSION", null), this._debug("INITIAL_SESSION", "callback id", e, "error", t), Zn(t)) return;
+				Vn(t) || Yn(t) || Bn(t) && (t.code === "refresh_token_not_found" || t.code === "refresh_token_already_used" || t.code === "session_expired") ? console.warn(t) : console.error(t);
 			}
 		});
 	}
@@ -6429,7 +6429,7 @@ var Ai = {
 		let n = null, r = null, i = null;
 		this.flowType === "pkce" && ([n, r, i] = await this._getCodeChallengeAndMethod(!0));
 		try {
-			return await U(this.fetch, "POST", `${this.url}/recover`, {
+			return await H(this.fetch, "POST", `${this.url}/recover`, {
 				body: {
 					email: e,
 					code_challenge: n,
@@ -6440,7 +6440,7 @@ var Ai = {
 				redirectTo: this._maybeAppendFlowIdToRedirect(t.redirectTo, i)
 			});
 		} catch (e) {
-			if (await V(this.storage, this.storageKey, i), N(e)) return this._returnResult({
+			if (await B(this.storage, this.storageKey, i), M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -6456,7 +6456,7 @@ var Ai = {
 				error: null
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -6478,13 +6478,13 @@ var Ai = {
 					queryParams: e.options?.queryParams,
 					skipBrowserRedirect: !0
 				});
-				return t = o, await U(this.fetch, "GET", a, {
+				return t = o, await H(this.fetch, "GET", a, {
 					headers: this.headers,
 					jwt: r.session?.access_token ?? void 0
 				});
 			});
 			if (r) throw r;
-			return L() && !e.options?.skipBrowserRedirect && window.location.assign(n?.url), this._returnResult({
+			return I() && !e.options?.skipBrowserRedirect && window.location.assign(n?.url), this._returnResult({
 				data: {
 					provider: e.provider,
 					url: n?.url,
@@ -6493,7 +6493,7 @@ var Ai = {
 				error: null
 			});
 		} catch (n) {
-			if (N(n)) return this._returnResult({
+			if (M(n)) return this._returnResult({
 				data: {
 					provider: e.provider,
 					url: null,
@@ -6509,7 +6509,7 @@ var Ai = {
 			try {
 				let { error: n, data: { session: r } } = t;
 				if (n) throw n;
-				let { options: i, provider: a, token: o, access_token: s, nonce: c } = e, { data: l, error: u } = await U(this.fetch, "POST", `${this.url}/token?grant_type=id_token`, {
+				let { options: i, provider: a, token: o, access_token: s, nonce: c } = e, { data: l, error: u } = await H(this.fetch, "POST", `${this.url}/token?grant_type=id_token`, {
 					headers: this.headers,
 					jwt: r?.access_token ?? void 0,
 					body: {
@@ -6520,7 +6520,7 @@ var Ai = {
 						link_identity: !0,
 						gotrue_meta_security: { captcha_token: i?.captchaToken }
 					},
-					xform: W
+					xform: U
 				});
 				return u ? this._returnResult({
 					data: {
@@ -6533,13 +6533,13 @@ var Ai = {
 						user: null,
 						session: null
 					},
-					error: new Vn()
+					error: new Hn()
 				}) : (l.session && (await this._saveSession(l.session), await this._notifyAllSubscribers("USER_UPDATED", l.session)), this._returnResult({
 					data: l,
 					error: u
 				}));
 			} catch (e) {
-				if (await V(this.storage, this.storageKey, null), N(e)) return this._returnResult({
+				if (await B(this.storage, this.storageKey, null), M(e)) return this._returnResult({
 					data: {
 						user: null,
 						session: null
@@ -6555,13 +6555,13 @@ var Ai = {
 			return await this._useSession(async (t) => {
 				let { data: n, error: r } = t;
 				if (r) throw r;
-				return await U(this.fetch, "DELETE", `${this.url}/user/identities/${e.identity_id}`, {
+				return await H(this.fetch, "DELETE", `${this.url}/user/identities/${e.identity_id}`, {
 					headers: this.headers,
 					jwt: n.session?.access_token ?? void 0
 				});
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -6573,16 +6573,16 @@ var Ai = {
 		this._debug(t, "begin");
 		try {
 			let n = Date.now();
-			return await xr(async (n) => (n > 0 && await br(200 * 2 ** (n - 1)), this._debug(t, "refreshing attempt", n), await U(this.fetch, "POST", `${this.url}/token?grant_type=refresh_token`, {
+			return await Sr(async (n) => (n > 0 && await xr(200 * 2 ** (n - 1)), this._debug(t, "refreshing attempt", n), await H(this.fetch, "POST", `${this.url}/token?grant_type=refresh_token`, {
 				body: { refresh_token: e },
 				headers: this.headers,
-				xform: W
+				xform: U
 			})), (e, t) => {
 				let r = 200 * 2 ** e;
-				return t && Jn(t) && Date.now() + r - n < 3e4;
+				return t && Yn(t) && Date.now() + r - n < 3e4;
 			});
 		} catch (e) {
-			if (this._debug(t, "error", e), N(e)) return this._returnResult({
+			if (this._debug(t, "error", e), M(e)) return this._returnResult({
 				data: {
 					session: null,
 					user: null
@@ -6603,7 +6603,7 @@ var Ai = {
 			scopes: t.scopes,
 			queryParams: t.queryParams
 		});
-		return this._debug("#_handleProviderSignIn()", "provider", e, "options", t, "url", n), L() && !t.skipBrowserRedirect && window.location.assign(n), {
+		return this._debug("#_handleProviderSignIn()", "provider", e, "options", t, "url", n), I() && !t.skipBrowserRedirect && window.location.assign(n), {
 			data: {
 				provider: e,
 				url: n,
@@ -6616,23 +6616,23 @@ var Ai = {
 		let e = "#_recoverAndRefresh()";
 		this._debug(e, "begin");
 		try {
-			let t = await z(this.storage, this.storageKey);
+			let t = await R(this.storage, this.storageKey);
 			if (t && this.userStorage) {
-				let e = await z(this.userStorage, this.storageKey + "-user");
-				!this.storage.isServer && Object.is(this.storage, this.userStorage) && !e && (e = { user: t.user }, await R(this.userStorage, this.storageKey + "-user", e)), t.user = e?.user ?? Ur();
+				let e = await R(this.userStorage, this.storageKey + "-user");
+				!this.storage.isServer && Object.is(this.storage, this.userStorage) && !e && (e = { user: t.user }, await L(this.userStorage, this.storageKey + "-user", e)), t.user = e?.user ?? Wr();
 			} else if (t && !t.user && !t.user) {
-				let e = await z(this.storage, this.storageKey + "-user");
-				e && e?.user ? (t.user = e.user, await B(this.storage, this.storageKey + "-user"), await R(this.storage, this.storageKey, t)) : t.user = Ur();
+				let e = await R(this.storage, this.storageKey + "-user");
+				e && e?.user ? (t.user = e.user, await z(this.storage, this.storageKey + "-user"), await L(this.storage, this.storageKey, t)) : t.user = Wr();
 			}
 			if (this._debug(e, "session from storage", t), !this._isValidSession(t)) {
 				this._debug(e, "session is not valid"), t !== null && await this._removeSession();
 				return;
 			}
-			let n = (t.expires_at ?? 1e400) * 1e3 - Date.now() < On;
-			if (this._debug(e, `session has${n ? "" : " not"} expired with margin of ${On}s`), n) {
+			let n = (t.expires_at ?? 1e400) * 1e3 - Date.now() < kn;
+			if (this._debug(e, `session has${n ? "" : " not"} expired with margin of ${kn}s`), n) {
 				if (this.autoRefreshToken && t.refresh_token) {
 					let { error: n } = await this._callRefreshToken(t.refresh_token);
-					n && (Xn(n) ? this._debug(e, "refresh discarded by commit guard", n) : this._debug(e, "refresh failed", n));
+					n && (Zn(n) ? this._debug(e, "refresh discarded by commit guard", n) : this._debug(e, "refresh failed", n));
 				}
 			} else if (t.user && t.user.__isUserNotAvailableProxy === !0) try {
 				let { data: n, error: r } = await this._getUser(t.access_token);
@@ -6642,7 +6642,7 @@ var Ai = {
 			}
 			else await this._notifyAllSubscribers("SIGNED_IN", t);
 		} catch (t) {
-			this._debug(e, "error", t), Jn(t) ? console.warn(t) : console.error(t);
+			this._debug(e, "error", t), Yn(t) ? console.warn(t) : console.error(t);
 			return;
 		} finally {
 			this._debug(e, "end");
@@ -6650,17 +6650,17 @@ var Ai = {
 	}
 	async _callRefreshToken(e) {
 		var t, n;
-		if (!e) throw new I();
+		if (!e) throw new F();
 		if (this.refreshingDeferred) return this.refreshingDeferred.promise;
 		if (this.lastRefreshFailure && this.lastRefreshFailure.refreshToken === e && Date.now() < this.lastRefreshFailure.expiresAt) return this._debug("#_callRefreshToken()", "returning cached failure (cooldown active)"), this.lastRefreshFailure.result;
 		let r = "#_callRefreshToken()";
 		this._debug(r, "begin");
 		try {
-			this.refreshingDeferred = new vr(), this.refreshingDeferred.promise.then(void 0, () => {});
-			let t = await z(this.storage, this.storageKey), { data: n, error: i } = await this._refreshAccessToken(e);
+			this.refreshingDeferred = new yr(), this.refreshingDeferred.promise.then(void 0, () => {});
+			let t = await R(this.storage, this.storageKey), { data: n, error: i } = await this._refreshAccessToken(e);
 			if (i) throw i;
-			if (!n.session) throw new I();
-			let a = await z(this.storage, this.storageKey);
+			if (!n.session) throw new F();
+			let a = await R(this.storage, this.storageKey);
 			if (t !== null && (a === null || a.refresh_token !== t.refresh_token)) {
 				this._debug(r, "commit guard: storage changed since refresh started, discarding rotated tokens", {
 					startedWith: "present",
@@ -6668,16 +6668,16 @@ var Ai = {
 				});
 				let e = {
 					data: null,
-					error: new Yn()
+					error: new Xn()
 				};
 				return this.refreshingDeferred.resolve(e), e;
 			}
 			let o = this._sessionRemovalEpoch;
 			if (await this._saveSession(n.session), this._sessionRemovalEpoch !== o) {
-				this._debug(r, "commit guard (post-save): _removeSession ran during _saveSession, undoing write"), await B(this.storage, this.storageKey), this.userStorage && await B(this.userStorage, this.storageKey + "-user");
+				this._debug(r, "commit guard (post-save): _removeSession ran during _saveSession, undoing write"), await z(this.storage, this.storageKey), this.userStorage && await z(this.userStorage, this.storageKey + "-user");
 				let e = {
 					data: null,
-					error: new Yn()
+					error: new Xn()
 				};
 				return this.refreshingDeferred.resolve(e), e;
 			}
@@ -6688,19 +6688,19 @@ var Ai = {
 			};
 			return this.lastRefreshFailure = null, this.refreshingDeferred.resolve(s), s;
 		} catch (i) {
-			if (this._debug(r, "error", i), N(i)) {
+			if (this._debug(r, "error", i), M(i)) {
 				let n = {
 					data: null,
 					error: i
 				};
-				if (!Jn(i)) {
-					let e = await z(this.storage, this.storageKey);
+				if (!Yn(i)) {
+					let e = await R(this.storage, this.storageKey);
 					e?.expires_at && e.expires_at * 1e3 > Date.now() ? this._debug(r, "proactive refresh failed, access token still valid — preserving session") : await this._removeSession();
 				}
 				return this.lastRefreshFailure = {
 					refreshToken: e,
 					result: n,
-					expiresAt: Date.now() + kn
+					expiresAt: Date.now() + An
 				}, (t = this.refreshingDeferred) == null || t.resolve(n), n;
 			}
 			throw (n = this.refreshingDeferred) == null || n.reject(i), i;
@@ -6743,32 +6743,32 @@ var Ai = {
 		this._debug("#_saveSession()", e), this.suppressGetSessionWarning = !0;
 		let t = Object.assign({}, e), n = t.user && t.user.__isUserNotAvailableProxy === !0;
 		if (this.userStorage) {
-			!n && t.user && await R(this.userStorage, this.storageKey + "-user", { user: t.user });
+			!n && t.user && await L(this.userStorage, this.storageKey + "-user", { user: t.user });
 			let e = Object.assign({}, t);
 			delete e.user;
-			let r = Gr(e);
-			await R(this.storage, this.storageKey, r);
+			let r = Kr(e);
+			await L(this.storage, this.storageKey, r);
 		} else {
-			let e = Gr(t);
-			await R(this.storage, this.storageKey, e);
+			let e = Kr(t);
+			await L(this.storage, this.storageKey, e);
 		}
 	}
 	async _removeSession() {
-		this._sessionRemovalEpoch += 1, this._debug("#_removeSession()"), this.lastRefreshFailure = null, this.suppressGetSessionWarning = !1, await B(this.storage, this.storageKey), await Pr(this.storage, this.storageKey), await B(this.storage, this.storageKey + "-user"), this.userStorage && await B(this.userStorage, this.storageKey + "-user"), await this._notifyAllSubscribers("SIGNED_OUT", null);
+		this._sessionRemovalEpoch += 1, this._debug("#_removeSession()"), this.lastRefreshFailure = null, this.suppressGetSessionWarning = !1, await z(this.storage, this.storageKey), await Fr(this.storage, this.storageKey), await z(this.storage, this.storageKey + "-user"), this.userStorage && await z(this.userStorage, this.storageKey + "-user"), await this._notifyAllSubscribers("SIGNED_OUT", null);
 	}
 	_removeVisibilityChangedCallback() {
 		this._debug("#_removeVisibilityChangedCallback()");
 		let e = this.visibilityChangedCallback;
 		this.visibilityChangedCallback = null;
 		try {
-			e && L() && window != null && window.removeEventListener && window.removeEventListener("visibilitychange", e);
+			e && I() && window != null && window.removeEventListener && window.removeEventListener("visibilitychange", e);
 		} catch (e) {
 			console.error("removing visibilitychange callback failed", e);
 		}
 	}
 	async _startAutoRefresh() {
 		await this._stopAutoRefresh(), this._debug("#_startAutoRefresh()");
-		let e = setInterval(() => this._autoRefreshTokenTick(), M);
+		let e = setInterval(() => this._autoRefreshTokenTick(), On);
 		this.autoRefreshTicker = e, e && typeof e == "object" && typeof e.unref == "function" ? e.unref() : typeof Deno < "u" && typeof Deno.unrefTimer == "function" && Deno.unrefTimer(e);
 		let t = setTimeout(async () => {
 			await this.initializePromise, await this._autoRefreshTokenTick();
@@ -6804,8 +6804,8 @@ var Ai = {
 								this._debug("#_autoRefreshTokenTick()", "no session");
 								return;
 							}
-							let r = Math.floor((n.expires_at * 1e3 - e) / M);
-							this._debug("#_autoRefreshTokenTick()", `access token expires in ${r} ticks, a tick lasts ${M}ms, refresh threshold is 3 ticks`), r <= 3 && await this._callRefreshToken(n.refresh_token);
+							let r = Math.floor((n.expires_at * 1e3 - e) / On);
+							this._debug("#_autoRefreshTokenTick()", `access token expires in ${r} ticks, a tick lasts ${On}ms, refresh threshold is 3 ticks`), r <= 3 && await this._callRefreshToken(n.refresh_token);
 						});
 					} catch (e) {
 						console.error("Auto refresh tick failed with error. This is likely a transient error.", e);
@@ -6815,7 +6815,7 @@ var Ai = {
 				}
 			});
 		} catch (e) {
-			if (e instanceof oi) this._debug("auto refresh token tick lock not available");
+			if (e instanceof si) this._debug("auto refresh token tick lock not available");
 			else throw e;
 		}
 		else if (this.refreshingDeferred !== null) this._debug("#_autoRefreshTokenTick()", "refresh already in flight, skipping");
@@ -6828,8 +6828,8 @@ var Ai = {
 						this._debug("#_autoRefreshTokenTick()", "no session");
 						return;
 					}
-					let r = Math.floor((n.expires_at * 1e3 - e) / M);
-					this._debug("#_autoRefreshTokenTick()", `access token expires in ${r} ticks, a tick lasts ${M}ms, refresh threshold is 3 ticks`), r <= 3 && await this._callRefreshToken(n.refresh_token);
+					let r = Math.floor((n.expires_at * 1e3 - e) / On);
+					this._debug("#_autoRefreshTokenTick()", `access token expires in ${r} ticks, a tick lasts ${On}ms, refresh threshold is 3 ticks`), r <= 3 && await this._callRefreshToken(n.refresh_token);
 				});
 			} catch (e) {
 				console.error("Auto refresh tick failed with error. This is likely a transient error.", e);
@@ -6839,7 +6839,7 @@ var Ai = {
 		}
 	}
 	async _handleVisibilityChange() {
-		if (this._debug("#_handleVisibilityChange()"), !L() || !(window != null && window.addEventListener)) return this.autoRefreshToken && this.startAutoRefresh(), !1;
+		if (this._debug("#_handleVisibilityChange()"), !I() || !(window != null && window.addEventListener)) return this.autoRefreshToken && this.startAutoRefresh(), !1;
 		try {
 			this.visibilityChangedCallback = async () => {
 				try {
@@ -6890,10 +6890,10 @@ var Ai = {
 		};
 	}
 	_maybeAppendFlowIdToRedirect(e, t) {
-		return !e || !t || !this.experimental.appendPkceFlowIdToRedirects ? e ?? void 0 : Fr(e, t);
+		return !e || !t || !this.experimental.appendPkceFlowIdToRedirects ? e ?? void 0 : Ir(e, t);
 	}
 	async _getCodeChallengeAndMethod(e = !1) {
-		return Ir(this.storage, this.storageKey, e, (e) => this._debug("#_getCodeChallengeAndMethod()", "evicted oldest pending PKCE verifier slot", e));
+		return Lr(this.storage, this.storageKey, e, (e) => this._debug("#_getCodeChallengeAndMethod()", "evicted oldest pending PKCE verifier slot", e));
 	}
 	async _unenroll(e) {
 		try {
@@ -6902,13 +6902,13 @@ var Ai = {
 				return r ? this._returnResult({
 					data: null,
 					error: r
-				}) : await U(this.fetch, "DELETE", `${this.url}/factors/${e.factorId}`, {
+				}) : await H(this.fetch, "DELETE", `${this.url}/factors/${e.factorId}`, {
 					headers: this.headers,
 					jwt: n?.session?.access_token
 				});
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -6926,7 +6926,7 @@ var Ai = {
 				let i = Object.assign({
 					friendly_name: e.friendlyName,
 					factor_type: e.factorType
-				}, e.factorType === "phone" ? { phone: e.phone } : e.factorType === "totp" ? { issuer: e.issuer } : {}), { data: a, error: o } = await U(this.fetch, "POST", `${this.url}/factors`, {
+				}, e.factorType === "phone" ? { phone: e.phone } : e.factorType === "totp" ? { issuer: e.issuer } : {}), { data: a, error: o } = await H(this.fetch, "POST", `${this.url}/factors`, {
 					body: i,
 					headers: this.headers,
 					jwt: n?.session?.access_token
@@ -6940,7 +6940,7 @@ var Ai = {
 				}));
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -6956,7 +6956,7 @@ var Ai = {
 						data: null,
 						error: r
 					});
-					let i = Object.assign({ challenge_id: e.challengeId }, "webauthn" in e ? { webauthn: Object.assign(Object.assign({}, e.webauthn), { credential_response: e.webauthn.type === "create" ? vi(e.webauthn.credential_response) : yi(e.webauthn.credential_response) }) } : { code: e.code }), { data: a, error: o } = await U(this.fetch, "POST", `${this.url}/factors/${e.factorId}/verify`, {
+					let i = Object.assign({ challenge_id: e.challengeId }, "webauthn" in e ? { webauthn: Object.assign(Object.assign({}, e.webauthn), { credential_response: e.webauthn.type === "create" ? yi(e.webauthn.credential_response) : bi(e.webauthn.credential_response) }) } : { code: e.code }), { data: a, error: o } = await H(this.fetch, "POST", `${this.url}/factors/${e.factorId}/verify`, {
 						body: i,
 						headers: this.headers,
 						jwt: n?.session?.access_token
@@ -6970,7 +6970,7 @@ var Ai = {
 					}));
 				});
 			} catch (e) {
-				if (N(e)) return this._returnResult({
+				if (M(e)) return this._returnResult({
 					data: null,
 					error: e
 				});
@@ -6988,7 +6988,7 @@ var Ai = {
 						data: null,
 						error: r
 					});
-					let i = await U(this.fetch, "POST", `${this.url}/factors/${e.factorId}/challenge`, {
+					let i = await H(this.fetch, "POST", `${this.url}/factors/${e.factorId}/challenge`, {
 						body: e,
 						headers: this.headers,
 						jwt: n?.session?.access_token
@@ -7001,17 +7001,17 @@ var Ai = {
 					};
 					switch (a.webauthn.type) {
 						case "create": return {
-							data: Object.assign(Object.assign({}, a), { webauthn: Object.assign(Object.assign({}, a.webauthn), { credential_options: Object.assign(Object.assign({}, a.webauthn.credential_options), { publicKey: gi(a.webauthn.credential_options.publicKey) }) }) }),
+							data: Object.assign(Object.assign({}, a), { webauthn: Object.assign(Object.assign({}, a.webauthn), { credential_options: Object.assign(Object.assign({}, a.webauthn.credential_options), { publicKey: _i(a.webauthn.credential_options.publicKey) }) }) }),
 							error: null
 						};
 						case "request": return {
-							data: Object.assign(Object.assign({}, a), { webauthn: Object.assign(Object.assign({}, a.webauthn), { credential_options: Object.assign(Object.assign({}, a.webauthn.credential_options), { publicKey: _i(a.webauthn.credential_options.publicKey) }) }) }),
+							data: Object.assign(Object.assign({}, a), { webauthn: Object.assign(Object.assign({}, a.webauthn), { credential_options: Object.assign(Object.assign({}, a.webauthn.credential_options), { publicKey: vi(a.webauthn.credential_options.publicKey) }) }) }),
 							error: null
 						};
 					}
 				});
 			} catch (e) {
-				if (N(e)) return this._returnResult({
+				if (M(e)) return this._returnResult({
 					data: null,
 					error: e
 				});
@@ -7052,7 +7052,7 @@ var Ai = {
 	}
 	async _getAuthenticatorAssuranceLevel(e) {
 		if (e) try {
-			let { payload: t } = yr(e), n = null;
+			let { payload: t } = br(e), n = null;
 			t.aal && (n = t.aal);
 			let r = n, { data: { user: i }, error: a } = await this.getUser(e);
 			if (a) return this._returnResult({
@@ -7070,7 +7070,7 @@ var Ai = {
 				error: null
 			};
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7089,7 +7089,7 @@ var Ai = {
 			},
 			error: null
 		};
-		let { payload: r } = yr(t.access_token), i = null;
+		let { payload: r } = br(t.access_token), i = null;
 		r.aal && (i = r.aal);
 		let a = i;
 		(t.user.factors?.filter((e) => e.status === "verified") ?? []).length > 0 && (a = "aal2");
@@ -7104,7 +7104,7 @@ var Ai = {
 		};
 	}
 	async _getRecoveryCodesStatus() {
-		Hr(this.experimental);
+		Ur(this.experimental);
 		try {
 			return await this._useSession(async (e) => {
 				let { data: t, error: n } = e;
@@ -7112,7 +7112,7 @@ var Ai = {
 					data: null,
 					error: n
 				});
-				let { data: r, error: i } = await U(this.fetch, "GET", `${this.url}/factors/recovery-codes`, {
+				let { data: r, error: i } = await H(this.fetch, "GET", `${this.url}/factors/recovery-codes`, {
 					headers: this.headers,
 					jwt: t?.session?.access_token
 				});
@@ -7125,7 +7125,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7133,7 +7133,7 @@ var Ai = {
 		}
 	}
 	async _generateRecoveryCodes(e) {
-		Hr(this.experimental);
+		Ur(this.experimental);
 		try {
 			return await this._useSession(async (t) => {
 				let { data: n, error: r } = t;
@@ -7141,7 +7141,7 @@ var Ai = {
 					data: null,
 					error: r
 				});
-				let { data: i, error: a } = await U(this.fetch, "POST", `${this.url}/factors/recovery-codes`, {
+				let { data: i, error: a } = await H(this.fetch, "POST", `${this.url}/factors/recovery-codes`, {
 					body: e?.friendlyName ? { friendly_name: e.friendlyName } : void 0,
 					headers: this.headers,
 					jwt: n?.session?.access_token
@@ -7155,7 +7155,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7163,7 +7163,7 @@ var Ai = {
 		}
 	}
 	async _verifyRecoveryCode(e) {
-		Hr(this.experimental);
+		Ur(this.experimental);
 		let t = async () => {
 			try {
 				return await this._useSession(async (t) => {
@@ -7172,7 +7172,7 @@ var Ai = {
 						data: null,
 						error: r
 					});
-					let { data: i, error: a } = await U(this.fetch, "POST", `${this.url}/factors/recovery-codes/verify`, {
+					let { data: i, error: a } = await H(this.fetch, "POST", `${this.url}/factors/recovery-codes/verify`, {
 						body: { code: e.code },
 						headers: this.headers,
 						jwt: n?.session?.access_token
@@ -7181,14 +7181,14 @@ var Ai = {
 						data: null,
 						error: a
 					});
-					let o = Object.assign({ expires_at: dr(i.expires_in) }, i);
+					let o = Object.assign({ expires_at: fr(i.expires_in) }, i);
 					return await this._saveSession(o), await this._notifyAllSubscribers("MFA_CHALLENGE_VERIFIED", o), this._returnResult({
 						data: i,
 						error: null
 					});
 				});
 			} catch (e) {
-				if (N(e)) return this._returnResult({
+				if (M(e)) return this._returnResult({
 					data: null,
 					error: e
 				});
@@ -7198,7 +7198,7 @@ var Ai = {
 		return this.lock == null ? t() : this._acquireLock(this.lockAcquireTimeout, t);
 	}
 	async _regenerateRecoveryCodes() {
-		Hr(this.experimental);
+		Ur(this.experimental);
 		try {
 			return await this._useSession(async (e) => {
 				let { data: t, error: n } = e;
@@ -7206,7 +7206,7 @@ var Ai = {
 					data: null,
 					error: n
 				});
-				let { data: r, error: i } = await U(this.fetch, "POST", `${this.url}/factors/recovery-codes/regenerate`, {
+				let { data: r, error: i } = await H(this.fetch, "POST", `${this.url}/factors/recovery-codes/regenerate`, {
 					headers: this.headers,
 					jwt: t?.session?.access_token
 				});
@@ -7219,7 +7219,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7227,7 +7227,7 @@ var Ai = {
 		}
 	}
 	async _unenrollRecoveryCodes() {
-		Hr(this.experimental);
+		Ur(this.experimental);
 		try {
 			return await this._useSession(async (e) => {
 				let { data: t, error: n } = e;
@@ -7235,7 +7235,7 @@ var Ai = {
 					data: null,
 					error: n
 				});
-				let { data: r, error: i } = await U(this.fetch, "DELETE", `${this.url}/factors/recovery-codes`, {
+				let { data: r, error: i } = await H(this.fetch, "DELETE", `${this.url}/factors/recovery-codes`, {
 					headers: this.headers,
 					jwt: t?.session?.access_token
 				});
@@ -7248,7 +7248,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7262,7 +7262,7 @@ var Ai = {
 				return r ? this._returnResult({
 					data: null,
 					error: r
-				}) : n ? await U(this.fetch, "GET", `${this.url}/oauth/authorizations/${e}`, {
+				}) : n ? await H(this.fetch, "GET", `${this.url}/oauth/authorizations/${e}`, {
 					headers: this.headers,
 					jwt: n.access_token,
 					xform: (e) => ({
@@ -7271,11 +7271,11 @@ var Ai = {
 					})
 				}) : this._returnResult({
 					data: null,
-					error: new I()
+					error: new F()
 				});
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7292,9 +7292,9 @@ var Ai = {
 				});
 				if (!r) return this._returnResult({
 					data: null,
-					error: new I()
+					error: new F()
 				});
-				let a = await U(this.fetch, "POST", `${this.url}/oauth/authorizations/${e}/consent`, {
+				let a = await H(this.fetch, "POST", `${this.url}/oauth/authorizations/${e}/consent`, {
 					headers: this.headers,
 					jwt: r.access_token,
 					body: { action: "approve" },
@@ -7303,10 +7303,10 @@ var Ai = {
 						error: null
 					})
 				});
-				return a.data && a.data.redirect_url && L() && !t?.skipBrowserRedirect && window.location.assign(a.data.redirect_url), a;
+				return a.data && a.data.redirect_url && I() && !t?.skipBrowserRedirect && window.location.assign(a.data.redirect_url), a;
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7323,9 +7323,9 @@ var Ai = {
 				});
 				if (!r) return this._returnResult({
 					data: null,
-					error: new I()
+					error: new F()
 				});
-				let a = await U(this.fetch, "POST", `${this.url}/oauth/authorizations/${e}/consent`, {
+				let a = await H(this.fetch, "POST", `${this.url}/oauth/authorizations/${e}/consent`, {
 					headers: this.headers,
 					jwt: r.access_token,
 					body: { action: "deny" },
@@ -7334,10 +7334,10 @@ var Ai = {
 						error: null
 					})
 				});
-				return a.data && a.data.redirect_url && L() && !t?.skipBrowserRedirect && window.location.assign(a.data.redirect_url), a;
+				return a.data && a.data.redirect_url && I() && !t?.skipBrowserRedirect && window.location.assign(a.data.redirect_url), a;
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7351,7 +7351,7 @@ var Ai = {
 				return n ? this._returnResult({
 					data: null,
 					error: n
-				}) : t ? await U(this.fetch, "GET", `${this.url}/user/oauth/grants`, {
+				}) : t ? await H(this.fetch, "GET", `${this.url}/user/oauth/grants`, {
 					headers: this.headers,
 					jwt: t.access_token,
 					xform: (e) => ({
@@ -7360,11 +7360,11 @@ var Ai = {
 					})
 				}) : this._returnResult({
 					data: null,
-					error: new I()
+					error: new F()
 				});
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7378,7 +7378,7 @@ var Ai = {
 				return r ? this._returnResult({
 					data: null,
 					error: r
-				}) : n ? (await U(this.fetch, "DELETE", `${this.url}/user/oauth/grants`, {
+				}) : n ? (await H(this.fetch, "DELETE", `${this.url}/user/oauth/grants`, {
 					headers: this.headers,
 					jwt: n.access_token,
 					query: { client_id: e.clientId },
@@ -7388,11 +7388,11 @@ var Ai = {
 					error: null
 				}) : this._returnResult({
 					data: null,
-					error: new I()
+					error: new F()
 				});
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7404,7 +7404,7 @@ var Ai = {
 		if (n) return n;
 		let r = Date.now();
 		if (n = this.jwks.keys.find((t) => t.kid === e), n && this.jwks_cached_at + 6e5 > r) return n;
-		let { data: i, error: a } = await U(this.fetch, "GET", `${this.url}/.well-known/jwks.json`, { headers: this.headers });
+		let { data: i, error: a } = await H(this.fetch, "GET", `${this.url}/.well-known/jwks.json`, { headers: this.headers });
 		if (a) throw a;
 		return !i.keys || i.keys.length === 0 || (this.jwks = i, this.jwks_cached_at = r, n = i.keys.find((t) => t.kid === e), !n) ? null : n;
 	}
@@ -7419,11 +7419,11 @@ var Ai = {
 				});
 				n = e.session.access_token;
 			}
-			let { header: r, payload: i, signature: a, raw: { header: o, payload: s } } = yr(n);
+			let { header: r, payload: i, signature: a, raw: { header: o, payload: s } } = br(n);
 			if (!t?.allowExpired) try {
-				zr(i.exp);
+				Br(i.exp);
 			} catch (e) {
-				throw new Qn(e instanceof Error ? e.message : "JWT validation failed");
+				throw new $n(e instanceof Error ? e.message : "JWT validation failed");
 			}
 			let c = !r.alg || r.alg.startsWith("HS") || !r.kid || !("crypto" in globalThis && "subtle" in globalThis.crypto) ? null : await this.fetchJwk(r.kid, t?.keys ? { keys: t.keys } : t?.jwks);
 			if (!c) {
@@ -7438,8 +7438,8 @@ var Ai = {
 					error: null
 				};
 			}
-			let l = Br(r.alg), u = await crypto.subtle.importKey("jwk", c, l, !0, ["verify"]);
-			if (!await crypto.subtle.verify(l, u, a, lr(`${o}.${s}`))) throw new Qn("Invalid JWT signature");
+			let l = Vr(r.alg), u = await crypto.subtle.importKey("jwk", c, l, !0, ["verify"]);
+			if (!await crypto.subtle.verify(l, u, a, ur(`${o}.${s}`))) throw new $n("Invalid JWT signature");
 			return {
 				data: {
 					claims: i,
@@ -7449,7 +7449,7 @@ var Ai = {
 				error: null
 			};
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7458,31 +7458,31 @@ var Ai = {
 	}
 	async signInWithPasskey(e) {
 		try {
-			if (!xi()) return this._returnResult({
+			if (!Si()) return this._returnResult({
 				data: null,
-				error: new P("Browser does not support WebAuthn", null)
+				error: new N("Browser does not support WebAuthn", null)
 			});
 			let { data: t, error: n } = await this._startPasskeyAuthentication({ options: { captchaToken: e?.options?.captchaToken } });
 			if (n || !t) return this._returnResult({
 				data: null,
 				error: n
 			});
-			let { data: r, error: i } = await Ci({
-				publicKey: _i(t.options),
-				signal: e?.options?.signal ?? hi.createNewAbortSignal(),
+			let { data: r, error: i } = await wi({
+				publicKey: vi(t.options),
+				signal: e?.options?.signal ?? gi.createNewAbortSignal(),
 				mediation: e?.options?.mediation
 			});
 			if (i || !r) return this._returnResult({
 				data: null,
-				error: i ?? new P("WebAuthn ceremony failed", null)
+				error: i ?? new N("WebAuthn ceremony failed", null)
 			});
-			let a = yi(r);
+			let a = bi(r);
 			return this._verifyPasskeyAuthentication({
 				challengeId: t.challenge_id,
 				credential: a
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7491,30 +7491,30 @@ var Ai = {
 	}
 	async registerPasskey(e) {
 		try {
-			if (!xi()) return this._returnResult({
+			if (!Si()) return this._returnResult({
 				data: null,
-				error: new P("Browser does not support WebAuthn", null)
+				error: new N("Browser does not support WebAuthn", null)
 			});
 			let { data: t, error: n } = await this._startPasskeyRegistration();
 			if (n || !t) return this._returnResult({
 				data: null,
 				error: n
 			});
-			let { data: r, error: i } = await Si({
-				publicKey: gi(t.options),
-				signal: e?.options?.signal ?? hi.createNewAbortSignal()
+			let { data: r, error: i } = await Ci({
+				publicKey: _i(t.options),
+				signal: e?.options?.signal ?? gi.createNewAbortSignal()
 			});
 			if (i || !r) return this._returnResult({
 				data: null,
-				error: i ?? new P("WebAuthn ceremony failed", null)
+				error: i ?? new N("WebAuthn ceremony failed", null)
 			});
-			let a = vi(r);
+			let a = yi(r);
 			return this._verifyPasskeyRegistration({
 				challengeId: t.challenge_id,
 				credential: a
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7531,9 +7531,9 @@ var Ai = {
 				});
 				if (!t) return this._returnResult({
 					data: null,
-					error: new I()
+					error: new F()
 				});
-				let { data: r, error: i } = await U(this.fetch, "POST", `${this.url}/passkeys/registration/options`, {
+				let { data: r, error: i } = await H(this.fetch, "POST", `${this.url}/passkeys/registration/options`, {
 					headers: this.headers,
 					jwt: t.access_token,
 					body: {}
@@ -7547,7 +7547,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7564,9 +7564,9 @@ var Ai = {
 				});
 				if (!n) return this._returnResult({
 					data: null,
-					error: new I()
+					error: new F()
 				});
-				let { data: i, error: a } = await U(this.fetch, "POST", `${this.url}/passkeys/registration/verify`, {
+				let { data: i, error: a } = await H(this.fetch, "POST", `${this.url}/passkeys/registration/verify`, {
 					headers: this.headers,
 					jwt: n.access_token,
 					body: {
@@ -7583,7 +7583,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7592,7 +7592,7 @@ var Ai = {
 	}
 	async _startPasskeyAuthentication(e) {
 		try {
-			let { data: t, error: n } = await U(this.fetch, "POST", `${this.url}/passkeys/authentication/options`, {
+			let { data: t, error: n } = await H(this.fetch, "POST", `${this.url}/passkeys/authentication/options`, {
 				headers: this.headers,
 				body: { gotrue_meta_security: { captcha_token: e?.options?.captchaToken } }
 			});
@@ -7604,7 +7604,7 @@ var Ai = {
 				error: null
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7613,13 +7613,13 @@ var Ai = {
 	}
 	async _verifyPasskeyAuthentication(e) {
 		try {
-			let { data: t, error: n } = await U(this.fetch, "POST", `${this.url}/passkeys/authentication/verify`, {
+			let { data: t, error: n } = await H(this.fetch, "POST", `${this.url}/passkeys/authentication/verify`, {
 				headers: this.headers,
 				body: {
 					challenge_id: e.challengeId,
 					credential: e.credential
 				},
-				xform: W
+				xform: U
 			});
 			return n ? this._returnResult({
 				data: null,
@@ -7629,7 +7629,7 @@ var Ai = {
 				error: null
 			}));
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7646,9 +7646,9 @@ var Ai = {
 				});
 				if (!t) return this._returnResult({
 					data: null,
-					error: new I()
+					error: new F()
 				});
-				let { data: r, error: i } = await U(this.fetch, "GET", `${this.url}/passkeys`, {
+				let { data: r, error: i } = await H(this.fetch, "GET", `${this.url}/passkeys`, {
 					headers: this.headers,
 					jwt: t.access_token,
 					xform: (e) => ({
@@ -7665,7 +7665,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7682,9 +7682,9 @@ var Ai = {
 				});
 				if (!n) return this._returnResult({
 					data: null,
-					error: new I()
+					error: new F()
 				});
-				let { data: i, error: a } = await U(this.fetch, "PATCH", `${this.url}/passkeys/${e.passkeyId}`, {
+				let { data: i, error: a } = await H(this.fetch, "PATCH", `${this.url}/passkeys/${e.passkeyId}`, {
 					headers: this.headers,
 					jwt: n.access_token,
 					body: { friendly_name: e.friendlyName }
@@ -7698,7 +7698,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7715,9 +7715,9 @@ var Ai = {
 				});
 				if (!n) return this._returnResult({
 					data: null,
-					error: new I()
+					error: new F()
 				});
-				let { error: i } = await U(this.fetch, "DELETE", `${this.url}/passkeys/${e.passkeyId}`, {
+				let { error: i } = await H(this.fetch, "DELETE", `${this.url}/passkeys/${e.passkeyId}`, {
 					headers: this.headers,
 					jwt: n.access_token,
 					noResolveJson: !0
@@ -7731,7 +7731,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (N(e)) return this._returnResult({
+			if (M(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7739,40 +7739,40 @@ var Ai = {
 		}
 	}
 };
-Ni.nextInstanceID = {};
+Pi.nextInstanceID = {};
 // node_modules/@supabase/auth-js/dist/module/AuthClient.js
-var Pi = Ni, Fi = "2.120.0";
-function Ii(e) {
+var Fi = Pi, Ii = "2.120.0";
+function Li(e) {
 	"@babel/helpers - typeof";
-	return Ii = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {
+	return Li = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {
 		return typeof e;
 	} : function(e) {
 		return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
-	}, Ii(e);
+	}, Li(e);
 }
-function Li(e, t) {
-	if (Ii(e) != "object" || !e) return e;
+function Ri(e, t) {
+	if (Li(e) != "object" || !e) return e;
 	var n = e[Symbol.toPrimitive];
 	if (n !== void 0) {
 		var r = n.call(e, t || "default");
-		if (Ii(r) != "object") return r;
+		if (Li(r) != "object") return r;
 		throw TypeError("@@toPrimitive must return a primitive value.");
 	}
 	return (t === "string" ? String : Number)(e);
 }
-function Ri(e) {
-	var t = Li(e, "string");
-	return Ii(t) == "symbol" ? t : t + "";
+function zi(e) {
+	var t = Ri(e, "string");
+	return Li(t) == "symbol" ? t : t + "";
 }
-function zi(e, t, n) {
-	return (t = Ri(t)) in e ? Object.defineProperty(e, t, {
+function Bi(e, t, n) {
+	return (t = zi(t)) in e ? Object.defineProperty(e, t, {
 		value: n,
 		enumerable: !0,
 		configurable: !0,
 		writable: !0
 	}) : e[t] = n, e;
 }
-function Bi(e, t) {
+function Vi(e, t) {
 	var n = Object.keys(e);
 	if (Object.getOwnPropertySymbols) {
 		var r = Object.getOwnPropertySymbols(e);
@@ -7782,27 +7782,27 @@ function Bi(e, t) {
 	}
 	return n;
 }
-function K(e) {
+function G(e) {
 	for (var t = 1; t < arguments.length; t++) {
 		var n = arguments[t] == null ? {} : arguments[t];
-		t % 2 ? Bi(Object(n), !0).forEach(function(t) {
-			zi(e, t, n[t]);
-		}) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(n)) : Bi(Object(n)).forEach(function(t) {
+		t % 2 ? Vi(Object(n), !0).forEach(function(t) {
+			Bi(e, t, n[t]);
+		}) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(n)) : Vi(Object(n)).forEach(function(t) {
 			Object.defineProperty(e, t, Object.getOwnPropertyDescriptor(n, t));
 		});
 	}
 	return e;
 }
-function Vi(e) {
+function Hi(e) {
 	return typeof e == "string" && e.length > 0 ? e : void 0;
 }
-function Hi(e) {
+function Ui(e) {
 	return typeof e.EdgeRuntime == "object" && e.EdgeRuntime !== null ? {
 		platform: "edge-runtime",
-		platformVersion: Vi(e.SUPABASE_VERSION)
+		platformVersion: Hi(e.SUPABASE_VERSION)
 	} : e.Netlify === void 0 ? {} : { platform: "netlify-edge" };
 }
-function Ui(e) {
+function Wi(e) {
 	var t;
 	let n = e == null || (t = e.match(/\bElectron\/([\w.-]+)/)) == null ? void 0 : t[1];
 	return n ? {
@@ -7810,30 +7810,30 @@ function Ui(e) {
 		frameworkVersion: n
 	} : {};
 }
-function Wi(e = globalThis) {
-	let t = Vi(e.navigator?.userAgent);
+function Gi(e = globalThis) {
+	let t = Hi(e.navigator?.userAgent);
 	if (t === "Cloudflare-Workers") return { platform: "cloudflare-workers" };
-	if (e.Deno !== void 0) return K(K({}, Hi(e)), {}, {
+	if (e.Deno !== void 0) return G(G({}, Ui(e)), {}, {
 		runtime: "deno",
-		runtimeVersion: Vi(e.Deno.version?.deno)
+		runtimeVersion: Hi(e.Deno.version?.deno)
 	});
 	if (e.Bun !== void 0) return {
 		runtime: "bun",
-		runtimeVersion: Vi(e.Bun.version)
+		runtimeVersion: Hi(e.Bun.version)
 	};
 	if (typeof e.EdgeRuntime == "string") return { platform: "vercel-edge-runtime" };
 	if (e.navigator?.product === "ReactNative") return { framework: "react-native" };
-	if (e.document !== void 0 || e.WorkerGlobalScope !== void 0) return K({ platform: "browser" }, Ui(t));
-	let n = Vi(e.process?.versions?.electron);
-	return K({
+	if (e.document !== void 0 || e.WorkerGlobalScope !== void 0) return G({ platform: "browser" }, Wi(t));
+	let n = Hi(e.process?.versions?.electron);
+	return G({
 		runtime: "node",
-		runtimeVersion: Vi(e.process?.version)?.replace(/^v/, "")
+		runtimeVersion: Hi(e.process?.version)?.replace(/^v/, "")
 	}, n ? {
 		framework: "electron",
 		frameworkVersion: n
 	} : {});
 }
-function Gi(e) {
+function Ki(e) {
 	return [
 		["platform", e.platform],
 		["platform-version", e.platformVersion],
@@ -7843,16 +7843,16 @@ function Gi(e) {
 		["framework-version", e.frameworkVersion]
 	].filter(([, e]) => e).map(([e, t]) => `${e}=${t}`);
 }
-var Ki = "X-Client-Info", qi = { headers: { [Ki]: [`supabase-js/${Fi}`, ...Gi(Wi())].join("; ") } }, Ji = { schema: "public" }, Yi = {
+var qi = "X-Client-Info", Ji = { headers: { [qi]: [`supabase-js/${Ii}`, ...Ki(Gi())].join("; ") } }, Yi = { schema: "public" }, Xi = {
 	autoRefreshToken: !0,
 	persistSession: !0,
 	detectSessionInUrl: !0,
 	flowType: "implicit"
-}, Xi = {}, Zi = {
+}, Zi = {}, Qi = {
 	enabled: !1,
 	respectSamplingDecision: !0
 };
-function Qi(e) {
+function $i(e) {
 	if (!e || typeof e != "string") return null;
 	let t = e.split("-");
 	if (t.length !== 4) return null;
@@ -7867,7 +7867,7 @@ function Qi(e) {
 		isSampled: (parseInt(a, 16) & 1) == 1
 	};
 }
-function $i(e, t) {
+function ea(e, t) {
 	if (!e || !t || t.length === 0) return !1;
 	let n;
 	if (e instanceof URL) n = e;
@@ -7878,7 +7878,7 @@ function $i(e, t) {
 	}
 	for (let e of t) try {
 		if (typeof e == "string") {
-			if (ea(n.hostname, e)) return !0;
+			if (ta(n.hostname, e)) return !0;
 		} else if (e instanceof RegExp) {
 			if (e.test(n.hostname)) return !0;
 		} else if (typeof e == "function" && e(n)) return !0;
@@ -7887,7 +7887,7 @@ function $i(e, t) {
 	}
 	return !1;
 }
-function ea(e, t) {
+function ta(e, t) {
 	if (t === e) return !0;
 	if (t.startsWith("*.")) {
 		let n = t.slice(2);
@@ -7895,7 +7895,7 @@ function ea(e, t) {
 	}
 	return !1;
 }
-function ta(e) {
+function na(e) {
 	let t = [];
 	try {
 		let n = new URL(e);
@@ -7903,12 +7903,12 @@ function ta(e) {
 	} catch {}
 	return t.push("*.supabase.co", "*.supabase.in"), t.push("localhost", "127.0.0.1", "[::1]"), t;
 }
-var na = (e) => e ? (...t) => e(...t) : (...e) => fetch(...e), ra = () => Headers, ia = (e) => e.startsWith("sb_publishable_") || e.startsWith("sb_secret_"), aa = "sb_temp_", oa = /* @__PURE__ */ new Set(), sa = (e) => {
-	if (!e.startsWith("sb_") || ia(e) || e.startsWith(aa)) return;
+var ra = (e) => e ? (...t) => e(...t) : (...e) => fetch(...e), ia = () => Headers, aa = (e) => e.startsWith("sb_publishable_") || e.startsWith("sb_secret_"), oa = "sb_temp_", sa = /* @__PURE__ */ new Set(), ca = (e) => {
+	if (!e.startsWith("sb_") || aa(e) || e.startsWith(oa)) return;
 	let t = e.match(/^sb_[a-zA-Z0-9]+_/)?.[0] ?? "unknown";
-	oa.has(t) || (oa.add(t), console.warn("@supabase/supabase-js: Unrecognized Supabase API key format. The client will proceed and send this key as-is; if you see authentication errors you may need to upgrade @supabase/supabase-js to a version that recognizes this key type."));
-}, ca = (e, t, n, r, i, a) => {
-	let o = na(r), s = ra(), c = i?.enabled === !0, l = i?.respectSamplingDecision !== !1, u = c ? ta(t) : null, d = !(a?.omitApiKeyAsBearer && ia(e));
+	sa.has(t) || (sa.add(t), console.warn("@supabase/supabase-js: Unrecognized Supabase API key format. The client will proceed and send this key as-is; if you see authentication errors you may need to upgrade @supabase/supabase-js to a version that recognizes this key type."));
+}, la = (e, t, n, r, i, a) => {
+	let o = ra(r), s = ia(), c = i?.enabled === !0, l = i?.respectSamplingDecision !== !1, u = c ? na(t) : null, d = !(a?.omitApiKeyAsBearer && aa(e));
 	return async (t, r) => {
 		let i = await n(), a = new s(r?.headers);
 		if (a.has("apikey") || a.set("apikey", e), !a.has("Authorization")) {
@@ -7916,43 +7916,43 @@ var na = (e) => e ? (...t) => e(...t) : (...e) => fetch(...e), ra = () => Header
 			t && a.set("Authorization", `Bearer ${t}`);
 		}
 		if (u) {
-			let e = da(t, u, l);
+			let e = fa(t, u, l);
 			e && (e.traceparent && !a.has("traceparent") && a.set("traceparent", e.traceparent), e.tracestate && !a.has("tracestate") && a.set("tracestate", e.tracestate), e.baggage && !a.has("baggage") && a.set("baggage", e.baggage));
 		}
-		return o(t, K(K({}, r), {}, { headers: a }));
+		return o(t, G(G({}, r), {}, { headers: a }));
 	};
-}, la = !1, ua = !1;
-function da(e, n, r) {
+}, ua = !1, da = !1;
+function fa(e, n, r) {
 	let i = t();
-	if (!i) return la || (la = !0, console.warn("@supabase/supabase-js: tracePropagation is enabled but the tracing runtime is not loaded, so trace headers will not be attached. Add `import '@supabase/supabase-js/tracing'` at your application entry point (requires the OpenTelemetry API package to be installed). The CDN/UMD build does not support trace propagation.")), null;
-	if (!$i(typeof e == "string" || e instanceof URL ? e : e.url, n)) return null;
+	if (!i) return ua || (ua = !0, console.warn("@supabase/supabase-js: tracePropagation is enabled but the tracing runtime is not loaded, so trace headers will not be attached. Add `import '@supabase/supabase-js/tracing'` at your application entry point (requires the OpenTelemetry API package to be installed). The CDN/UMD build does not support trace propagation.")), null;
+	if (!ea(typeof e == "string" || e instanceof URL ? e : e.url, n)) return null;
 	let a = i();
 	if (!a || !a.traceparent) {
 		var o;
-		if (a != null && (o = a.carrierKeys) != null && o.length && !ua) {
-			ua = !0;
+		if (a != null && (o = a.carrierKeys) != null && o.length && !da) {
+			da = !0;
 			let e = a.carrierKeys.includes("sentry-trace") ? " Sentry detected: set `propagateTraceparent: true` in Sentry.init() to emit it." : " Configure your tracing SDK to emit W3C trace context on outgoing requests.";
 			console.warn(`@supabase/supabase-js: tracePropagation is enabled and a tracing SDK is active, but its propagator wrote [${a.carrierKeys.join(", ")}] and no W3C traceparent header, so trace headers will not be attached.` + e);
 		}
 		return null;
 	}
 	if (r) {
-		let e = Qi(a.traceparent);
+		let e = $i(a.traceparent);
 		if (e && !e.isSampled) return { traceparent: a.traceparent };
 	}
 	return a;
 }
-function fa(e) {
+function pa(e) {
 	return typeof e == "boolean" ? { enabled: e } : e;
 }
-function pa(e) {
+function ma(e) {
 	return e.endsWith("/") ? e : e + "/";
 }
-var ma = !1;
-function ha(e) {
-	ma || typeof e == "object" && e && "schema" in e && e.schema !== void 0 && (ma = !0, console.warn("@supabase/supabase-js: The \"schema\" option must be nested under \"db\", e.g. createClient(url, key, { db: { schema: 'myschema' } }). A top-level \"schema\" is ignored and queries go to the default schema."));
+var ha = !1;
+function ga(e) {
+	ha || typeof e == "object" && e && "schema" in e && e.schema !== void 0 && (ha = !0, console.warn("@supabase/supabase-js: The \"schema\" option must be nested under \"db\", e.g. createClient(url, key, { db: { schema: 'myschema' } }). A top-level \"schema\" is ignored and queries go to the default schema."));
 }
-var ga = (e) => e.toLowerCase() === Ki.toLowerCase(), _a = /* @__PURE__ */ new Set([
+var _a = (e) => e.toLowerCase() === qi.toLowerCase(), va = /* @__PURE__ */ new Set([
 	"platform",
 	"platform-version",
 	"platform-architecture",
@@ -7962,10 +7962,10 @@ var ga = (e) => e.toLowerCase() === Ki.toLowerCase(), _a = /* @__PURE__ */ new S
 	"framework-version",
 	"features"
 ]);
-function va(e) {
+function ya(e) {
 	return e.replace(/[^\x20-\x7e]|[;%]/gu, (e) => Array.from(new TextEncoder().encode(e), (e) => "%" + e.toString(16).toUpperCase().padStart(2, "0")).join(""));
 }
-function ya(e) {
+function ba(e) {
 	let t = /* @__PURE__ */ new Set();
 	for (let n of e.split(";").slice(1)) {
 		let e = n.split("=")[0].trim().toLowerCase();
@@ -7973,28 +7973,28 @@ function ya(e) {
 	}
 	return t;
 }
-function ba(e, t, n) {
+function xa(e, t, n) {
 	let r = Object.entries(n);
 	if (r.length === 0) return e;
-	let i = Object.keys(t ?? {}).reverse().find(ga), a = Object.keys(e).reverse().find(ga), o = String((i === void 0 ? void 0 : t?.[i]) ?? (a === void 0 ? void 0 : e[a]) ?? ""), s = ya(o);
+	let i = Object.keys(t ?? {}).reverse().find(_a), a = Object.keys(e).reverse().find(_a), o = String((i === void 0 ? void 0 : t?.[i]) ?? (a === void 0 ? void 0 : e[a]) ?? ""), s = ba(o);
 	for (let [e, t] of r) {
 		if (!/^[A-Za-z0-9_-]+$/.test(e)) throw Error(`Invalid global.clientInfo key "${e}": expected only letters, numbers, underscores or hyphens.`);
-		if (_a.has(e.toLowerCase())) throw Error(`Invalid global.clientInfo key "${e}": this parameter is reserved by the SDK.`);
+		if (va.has(e.toLowerCase())) throw Error(`Invalid global.clientInfo key "${e}": this parameter is reserved by the SDK.`);
 		if (s.has(e.toLowerCase())) throw Error(`Invalid global.clientInfo key "${e}": the X-Client-Info header already has this parameter.`);
 		if (typeof t != "string" || t.trim() === "") throw Error(`Invalid global.clientInfo value for "${e}": must be a non-empty string.`);
-		s.add(e.toLowerCase()), o += `; ${e}=${va(t.trim())}`;
+		s.add(e.toLowerCase()), o += `; ${e}=${ya(t.trim())}`;
 	}
 	let c = {};
-	for (let [t, n] of Object.entries(e)) ga(t) || (c[t] = n);
-	return c[Ki] = o, c;
+	for (let [t, n] of Object.entries(e)) _a(t) || (c[t] = n);
+	return c[qi] = o, c;
 }
-function xa(e, t) {
-	let { db: n, auth: r, realtime: i, global: a } = e, { db: o, auth: s, realtime: c, global: l } = t, u = fa(e.tracePropagation), d = fa(t.tracePropagation), f = {
-		db: K(K({}, o), n),
-		auth: K(K({}, s), r),
-		realtime: K(K({}, c), i),
+function Sa(e, t) {
+	let { db: n, auth: r, realtime: i, global: a } = e, { db: o, auth: s, realtime: c, global: l } = t, u = pa(e.tracePropagation), d = pa(t.tracePropagation), f = {
+		db: G(G({}, o), n),
+		auth: G(G({}, s), r),
+		realtime: G(G({}, c), i),
 		storage: {},
-		global: K(K(K({}, l), a), {}, { headers: ba(K(K({}, l?.headers ?? {}), a?.headers ?? {}), a?.headers, a?.clientInfo ?? {}) }),
+		global: G(G(G({}, l), a), {}, { headers: xa(G(G({}, l?.headers ?? {}), a?.headers ?? {}), a?.headers, a?.clientInfo ?? {}) }),
 		tracePropagation: {
 			enabled: u?.enabled ?? d?.enabled ?? !1,
 			respectSamplingDecision: u?.respectSamplingDecision ?? d?.respectSamplingDecision ?? !0
@@ -8003,44 +8003,44 @@ function xa(e, t) {
 	};
 	return e.accessToken ? f.accessToken = e.accessToken : delete f.accessToken, f;
 }
-function Sa(e) {
+function Ca(e) {
 	let t = e?.trim();
 	if (!t) throw Error("supabaseUrl is required.");
 	if (!t.match(/^https?:\/\//i)) throw Error("Invalid supabaseUrl: Must be a valid HTTP or HTTPS URL.");
 	try {
-		return new URL(pa(t));
+		return new URL(ma(t));
 	} catch {
 		throw Error("Invalid supabaseUrl: Provided URL is malformed.");
 	}
 }
-var Ca = class extends Pi {
+var wa = class extends Fi {
 	constructor(e) {
 		super(e);
 	}
-}, wa = class {
+}, Ta = class {
 	constructor(e, t, n) {
 		this.supabaseUrl = e, this.supabaseKey = t;
-		let r = Sa(e);
+		let r = Ca(e);
 		if (!t) throw Error("supabaseKey is required.");
-		sa(t), ha(n), this.realtimeUrl = new URL("realtime/v1", r), this.realtimeUrl.protocol = this.realtimeUrl.protocol.replace("http", "ws"), this.authUrl = new URL("auth/v1", r), this.storageUrl = new URL("storage/v1", r), this.functionsUrl = new URL("functions/v1", r);
+		ca(t), ga(n), this.realtimeUrl = new URL("realtime/v1", r), this.realtimeUrl.protocol = this.realtimeUrl.protocol.replace("http", "ws"), this.authUrl = new URL("auth/v1", r), this.storageUrl = new URL("storage/v1", r), this.functionsUrl = new URL("functions/v1", r);
 		let i = `sb-${r.hostname.split(".")[0]}-auth-token`, a = {
-			db: Ji,
-			realtime: Xi,
-			auth: K(K({}, Yi), {}, { storageKey: i }),
-			global: qi,
-			tracePropagation: Zi
-		}, o = xa(n ?? {}, a);
+			db: Yi,
+			realtime: Zi,
+			auth: G(G({}, Xi), {}, { storageKey: i }),
+			global: Ji,
+			tracePropagation: Qi
+		}, o = Sa(n ?? {}, a);
 		this.settings = o, this.storageKey = o.auth.storageKey ?? "", this.headers = o.global.headers ?? {}, o.accessToken ? (this.accessToken = o.accessToken, this.auth = new Proxy({}, { get: (e, t) => {
 			throw Error(`@supabase/supabase-js: Supabase Client is configured with the accessToken option, accessing supabase.auth.${String(t)} is not possible`);
-		} })) : this.auth = this._initSupabaseAuthClient(o.auth ?? {}, this.headers, o.global.fetch), this.fetch = ca(t, e, this._getSessionToken.bind(this), o.global.fetch, o.tracePropagation), this.functionsFetch = ca(t, e, this._getSessionToken.bind(this), o.global.fetch, o.tracePropagation, { omitApiKeyAsBearer: !0 }), this.realtime = this._initRealtimeClient(K({
+		} })) : this.auth = this._initSupabaseAuthClient(o.auth ?? {}, this.headers, o.global.fetch), this.fetch = la(t, e, this._getSessionToken.bind(this), o.global.fetch, o.tracePropagation), this.functionsFetch = la(t, e, this._getSessionToken.bind(this), o.global.fetch, o.tracePropagation, { omitApiKeyAsBearer: !0 }), this.realtime = this._initRealtimeClient(G({
 			headers: this.headers,
 			accessToken: this._getAccessToken.bind(this),
 			fetch: this.fetch
 		}, o.realtime)), this.accessToken && Promise.resolve(this.accessToken()).then((e) => this.realtime.setAuth(e)).catch((e) => console.warn("Failed to set initial Realtime auth token:", e)), this.rest = new de(new URL("rest/v1", r).href, {
 			headers: this.headers,
 			schema: o.db.schema,
-			fetch: na(o.global.fetch),
-			wrapFetch: (n) => ca(t, e, this._getSessionToken.bind(this), n, o.tracePropagation),
+			fetch: ra(o.global.fetch),
+			wrapFetch: (n) => la(t, e, this._getSessionToken.bind(this), n, o.tracePropagation),
 			timeout: o.db.timeout,
 			urlLengthLimit: o.db.urlLengthLimit,
 			retry: o.db.retry
@@ -8095,9 +8095,9 @@ var Ca = class extends Pi {
 			Authorization: `Bearer ${this.supabaseKey}`,
 			apikey: `${this.supabaseKey}`
 		};
-		return new Ca({
+		return new wa({
 			url: this.authUrl.href,
-			headers: K(K({}, h), p),
+			headers: G(G({}, h), p),
 			storageKey: a,
 			autoRefreshToken: e,
 			persistSession: t,
@@ -8116,7 +8116,7 @@ var Ca = class extends Pi {
 		});
 	}
 	_initRealtimeClient(e) {
-		return new Tt(this.realtimeUrl.href, K(K({}, e), {}, { params: K(K({}, { apikey: this.supabaseKey }), e?.params) }));
+		return new Tt(this.realtimeUrl.href, G(G({}, e), {}, { params: G(G({}, { apikey: this.supabaseKey }), e?.params) }));
 	}
 	_listenForAuthEvents() {
 		return this.auth.onAuthStateChange((e, t) => {
@@ -8126,8 +8126,8 @@ var Ca = class extends Pi {
 	_handleTokenChanged(e, t, n) {
 		(e === "TOKEN_REFRESHED" || e === "SIGNED_IN" || e === "INITIAL_SESSION") && this.changedAccessToken !== n ? (this.changedAccessToken = n, this.realtime.setAuth(n)) : e === "SIGNED_OUT" && (this.realtime.setAuth(), t == "STORAGE" && this.auth.signOut(), this.changedAccessToken = void 0);
 	}
-}, Ta = (e, t, n) => new wa(e, t, n);
-function Ea() {
+}, Ea = (e, t, n) => new Ta(e, t, n);
+function Da() {
 	if (typeof window < "u" || globalThis.Deno !== void 0) return !1;
 	let e = globalThis.process;
 	if (!e) return !1;
@@ -8136,9 +8136,9 @@ function Ea() {
 	let n = t.match(/^v(\d+)\./);
 	return n ? parseInt(n[1], 10) <= 20 : !1;
 }
-Ea() && console.warn("⚠️  Node.js 20 and below are deprecated and will no longer be supported in future versions of @supabase/supabase-js. Please upgrade to Node.js 22 or later. For more information, visit: https://github.com/orgs/supabase/discussions/45715");
+Da() && console.warn("⚠️  Node.js 20 and below are deprecated and will no longer be supported in future versions of @supabase/supabase-js. Please upgrade to Node.js 22 or later. For more information, visit: https://github.com/orgs/supabase/discussions/45715");
 // live/participants.ts
-var Da = {
+var K = {
 	patient: "חולי סוכרת",
 	parent: "הורה",
 	child: "ילד",
@@ -8163,6 +8163,7 @@ var Da = {
 	only_synthetic_while_locked: "במצב הנוכחי אפשר ליצור רק משתתפי ניסיון סינתטיים: דוא״ל ‎@example.invalid או טלפון ‎+97200… (אנשי קשר שלא יכולים לקבל הודעה). דוא״ל או טלפון אמיתיים ייפתחו רק אחרי ההפרדה.",
 	contact_exists: "איש הקשר (דוא״ל / טלפון) כבר רשום במערכת. משתמש קיים של אורין קר / דליה לא מצורף אוטומטית.",
 	bad_contact: "יש להזין דוא״ל או מספר טלפון תקין",
+	email_required_for_link: "לשליחת הזמנה נדרשת כתובת דוא״ל (כניסה עם טלפון תתאפשר אחרי חיבור ספק SMS)",
 	email_exists: "כתובת הדוא״ל כבר רשומה במערכת. משתמש קיים של אורין קר / דליה לא מצורף אוטומטית.",
 	not_gb_only_account: "זהו חשבון אורין קר / דליה. קישור GlucoBuddy ניתן רק לחשבונות משתתפים של GlucoBuddy.",
 	bad_email: "כתובת דוא״ל לא תקינה",
@@ -8249,14 +8250,14 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
 		let n = i.map((t) => {
 			let n = Oa[t.status] || [t.status, "p-gray"], i = t.label === "child" ? (t.children || []).map((t) => `${e.esc(t.name)}${t.personal ? " <span class=\"pill p-blue\">מחיצה אישית</span>" : ""}`).join(", ") : "", a = t.label === "child" ? i || "—" : t.label === "patient" ? (t.children || []).map((t, n) => `${e.esc(t.name)}${n === 0 ? " <span class=\"pill p-blue\">מחיצה אישית</span>" : ""}`).join(", ") || "—" : t.label === "parent" ? (t.children || []).map((t) => e.esc(t.name)).join(", ") || "—" : (t.children || []).map((n) => `${e.esc(n.name)} <span class="small muted">(${(n.grants || []).length} הרשאות, עד ${String(n.expires_at || "").slice(0, 10).split("-").reverse().join("/")})</span> <button class="btn danger" data-revg="${t.user_id}|${n.id}" title="ביטול השיוך">✕</button>`).join("<br>") || "—", o = t.user_id === r(), s = (e) => new Date(e).toLocaleDateString("he-IL"), c = t.gb_only ? [
 				t.synthetic ? "<span class=\"pill p-blue\">ניסיון סינתטי</span>" : "",
-				t.signin_blocked ? "<span class=\"pill p-gray\">🔒 כניסה חסומה</span>" : t.has_password ? "סיסמה הוגדרה" : "טרם התחבר",
-				t.invite_prepared_at ? `<br>📨 הזמנה מוכנה ${s(t.invite_prepared_at)} · לא נשלחה` : "",
-				t.link_issued_at ? `<br>🔗 קישור הופק ${s(t.link_issued_at)}` : ""
+				t.signin_blocked ? "<span class=\"pill p-gray\">🔒 כניסה חסומה (חשבון ניסיון)</span>" : t.last_sign_in_at ? "<span class=\"pill p-ok\">✅ נכנס/ה</span>" : t.link_issued_at ? "<span class=\"pill p-warn\">📨 הוזמן/ה · ממתין לכניסה ראשונה</span>" : "<span class=\"pill p-gray\">טרם נשלחה הזמנה</span>",
+				t.link_issued_at && !t.signin_blocked ? `<br>קישור אחרון הופק ${s(t.link_issued_at)}` : "",
+				t.invite_prepared_at && t.signin_blocked ? `<br>📨 הזמנה מוכנה ${s(t.invite_prepared_at)} · לא נשלחה` : ""
 			].join(" ") : "חשבון אורין קר";
 			return `<tr><td><b>${e.esc(t.display_name)}</b>${t.is_admin ? " <span class=\"pill p-blue\">מנהל</span>" : ""}<div class="small muted" dir="ltr" style="text-align:right">${e.esc(t.email || t.phone || "")}</div>${t.invited_by ? `<div class="small muted">הוזמן ע״י ${e.esc(t.invited_by)}</div>` : ""}</td>
-        <td>${Da[t.label] || t.label}</td><td class="small">${a}</td><td><span class="pill ${n[1]}">${n[0]}</span></td>
+        <td>${K[t.label] || t.label}</td><td class="small">${a}</td><td><span class="pill ${n[1]}">${n[0]}</span></td>
         <td class="small">${c}${t.last_sign_in_at ? `<br>כניסה אחרונה ${s(t.last_sign_in_at)}` : ""}</td>
-        <td><div class="row">${t.label === "patient" ? `<button class="btn" data-manage="${t.user_id}">ניהול חשבון</button>` : ""}${t.gb_only ? l ? `<button class="btn ghost" data-invite="${t.user_id}">📨 הכנת הזמנה</button>` : `<button class="btn ghost" data-link="${t.user_id}">🔗 קישור התחברות</button>` : ""}
+        <td><div class="row">${t.label === "patient" ? `<button class="btn" data-manage="${t.user_id}">ניהול חשבון</button>` : ""}${t.gb_only ? l ? `<button class="btn ghost" data-invite="${t.user_id}">📨 הכנת הזמנה</button>` : t.signin_blocked ? "" : `<button class="btn ghost" data-link="${t.user_id}">${t.last_sign_in_at ? "🔗 קישור כניסה חדש" : "📨 שליחת הזמנה"}</button>` : ""}
         ${o ? "" : t.status === "active" ? `<button class="btn ghost" data-st="${t.user_id}|suspended">השהיה</button><button class="btn danger" data-st="${t.user_id}|revoked">ביטול גישה</button>` : `<button class="btn" data-st="${t.user_id}|active">הפעלה</button>`}</div></td></tr>`;
 		}).join(""), p = a.map((t) => `<tr><td><b>${e.esc(t.name)}</b></td><td class="small">${(t.guardians || []).map(e.esc).join(", ") || "—"}</td><td>${t.has_login ? "<span class=\"pill p-ok\">יש</span>" : "<span class=\"pill p-gray\">אין</span>"}</td>
       <td class="small">${t.synthetic_readings} סינתטיים${t.other_readings ? ` · <span class="pill p-warn">${t.other_readings} אחרים</span>` : ""}</td>
@@ -8271,23 +8272,26 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
       <table><tr><th>חשבון</th><td dir="ltr" style="text-align:right">${e.esc(u.email)}</td></tr><tr><th>תפקיד</th><td>${e.esc(u.label)}</td></tr><tr><th>מחיצה / שיוך</th><td>${e.esc(u.family)}</td></tr>
       <tr><th>מצב</th><td><span class="pill p-gray">לא נשלחה</span> <span class="pill p-gray">🔒 כניסה חסומה עד ההפרדה</span></td></tr></table>
       <div class="small muted" style="margin-top:6px">אחרי המעבר לפרויקט עצמאי: לחיצה על "קישור התחברות" תפיק קישור אישי חד-פעמי, והמשתתף יבחר סיסמה בכניסה הראשונה.</div></div>` : ""}
-    ${o ? `<div class="card" style="margin-bottom:14px;border-color:var(--navy)"><h3>קישור התחברות אישי — ${e.esc(o.name)}</h3>
+    ${!l && !o ? "<div class=\"card\" style=\"margin-bottom:14px\"><h3>איך פותחים משתמש ושולחים הזמנה</h3>\n      <ol class=\"small\" style=\"margin:0;padding-inline-start:18px\"><li>לחצו <b>🩸 פתיחת משתמש חדש: חולי סוכרת</b>, הזינו שם וכתובת דוא״ל, ולחצו <b>יצירה והפקת קישור</b>.</li>\n      <li>נפתח חשבון GlucoBuddy אישי עם מחיצה נפרדת, ומופיע <b>קישור הזמנה אישי</b>: שלחו אותו בדוא״ל או בוואטסאפ בלחיצה, או העתיקו.</li>\n      <li>המשתמש פותח את הקישור, בוחר סיסמה ונכנס. מאז הוא נכנס בכתובת האתר עם דוא״ל וסיסמה.</li>\n      <li>מעקב בטבלת המשתתפים: <span class=\"pill p-warn\">📨 הוזמן/ה · ממתין לכניסה ראשונה</span> ← <span class=\"pill p-ok\">✅ נכנס/ה</span>. קישור שפג או אבד: <b>📨 שליחת הזמנה</b> מפיק קישור חדש.</li></ol></div>" : ""}
+    ${o ? `<div class="card" style="margin-bottom:14px;border-color:var(--navy)"><h3>📨 הזמנה אישית מוכנה — ${e.esc(o.name)}</h3>
       <div class="row"><input type="text" id="gb-linkbox" readonly value="${e.esc(o.url)}" style="flex:1;min-width:0" dir="ltr"><button class="btn" id="gb-copy">העתקה</button></div>
-      <div class="small muted" style="margin-top:6px">חד-פעמי, בתוקף לשעה. שלחו אותו למשתתף בערוץ פרטי. בכניסה הראשונה המשתתף בוחר סיסמה, ומאז נכנס עם דוא״ל וסיסמה. אפשר להפיק קישור חדש בכל עת (גם לאיפוס סיסמה).</div></div>` : ""}
+      <div class="row" style="margin-top:8px">${o.email ? `<a class="btn" href="mailto:${encodeURIComponent(o.email)}?subject=%D7%94%D7%96%D7%9E%D7%A0%D7%94%20%D7%9C-GlucoBuddy%20AI&body=${encodeURIComponent(b(o))}">✉️ שליחה בדוא״ל</a>` : ""}
+        <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(b(o))}">💬 שליחה בוואטסאפ</a></div>
+      <div class="small muted" style="margin-top:6px">הקישור חד-פעמי ובתוקף לזמן מוגבל. השליחה נעשית מהדוא״ל או מהוואטסאפ שלכם (המערכת לא שולחת בעצמה). בכניסה הראשונה המשתמש בוחר סיסמה. אם הקישור פג, לחצו שוב "📨 שליחת הזמנה" בטבלה.</div></div>` : ""}
     <div class="grid g2">
       <div class="card"><h3>➕ הוספת משתתף</h3>
         <button class="report-btn" type="button" id="gb-new-patient" style="margin-bottom:10px">🩸 פתיחת משתמש חדש: חולי סוכרת</button>
         <form id="gb-new" class="grid" style="gap:8px">
         <label>שם מלא<br><input type="text" id="n-name" style="width:100%" maxlength="80" required></label>
-        <label>דוא״ל או טלפון<br><input type="text" inputmode="email" id="n-email" style="width:100%" dir="ltr" required ${l ? "placeholder=\"name@example.invalid / +97200…\"" : "placeholder=\"name@mail.com / 050-0000000\""}></label>
-        <label>תפקיד<br><select id="n-label">${Object.entries(Da).map(([e, t]) => `<option value="${e}">${t}</option>`).join("")}</select></label>
+        <label>דוא״ל או טלפון<br><input type="text" inputmode="email" id="n-email" style="width:100%" dir="ltr" required ${l ? "placeholder=\"name@example.invalid / +97200…\"" : "placeholder=\"name@mail.com\""}></label>
+        <label>תפקיד<br><select id="n-label">${Object.entries(K).map(([e, t]) => `<option value="${e}">${t}</option>`).join("")}</select></label>
         <div id="n-extra"></div>
         <div class="row"><button class="btn" type="submit" ${s ? "disabled" : ""}>${l ? "יצירה והכנת הזמנה" : "יצירה והפקת קישור"}</button></div>
         <div class="small muted">נוצר משתמש GlucoBuddy בלבד: בלי פרופיל, תפקיד או הרשאה בדליה / אורין קר. נתוני ניסיון סינתטיים בלבד.</div></form></div>
       <div class="card"><h3>🔗 שיוכים</h3>
         <div class="small muted">איש מקצוע רואה רק ילד שהוגדר לו כאן במפורש, ורק את התחומים שסומנו, עד תאריך התפוגה.</div>
         <div class="grid" style="gap:8px;margin-top:8px">
-          <label>איש מקצוע<br><select id="a-pro"><option value="">— בחירה —</option>${m.map((t) => `<option value="${t.user_id}">${e.esc(t.display_name)} · ${Da[t.label]}</option>`).join("")}</select></label>
+          <label>איש מקצוע<br><select id="a-pro"><option value="">— בחירה —</option>${m.map((t) => `<option value="${t.user_id}">${e.esc(t.display_name)} · ${K[t.label]}</option>`).join("")}</select></label>
           <label>ילד<br><select id="a-kid">${_()}</select></label>${ee("ag")}
           <div class="row"><button class="btn" id="a-save">שיוך / עדכון הרשאות</button></div>
           <hr style="border:0;border-top:1px solid var(--line);width:100%">
@@ -8298,9 +8302,9 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
     </div>
     <div class="card" style="margin-top:14px"><h3>משתתפים (${i.length})</h3><div style="overflow-x:auto"><table><tr><th>משתתף</th><th>תפקיד</th><th>משפחה / מטופלים</th><th>גישה</th><th>התחברות</th><th></th></tr>${n}</table></div></div>
     <div class="card" style="margin-top:14px"><h3>משפחות (${a.length})</h3><div style="overflow-x:auto"><table><tr><th>ילד</th><th>הורים</th><th>כניסת ילד</th><th>נתונים</th><th></th></tr>${p}</table></div>
-      <div class="small muted" style="margin-top:6px">כל משפחה מופרדת במסד הנתונים: הורה רואה רק את ילדיו, ילד רק את עצמו ורק מה שהותר לו, אנשי מקצוע רק מטופלים ששויכו במפורש. הבדיקה נעשית בשרת (RLS), גם בגישה ישירה ל-API.</div></div>`, ie();
+      <div class="small muted" style="margin-top:6px">כל משפחה מופרדת במסד הנתונים: הורה רואה רק את ילדיו, ילד רק את עצמו ורק מה שהותר לו, אנשי מקצוע רק מטופלים ששויכו במפורש. הבדיקה נעשית בשרת (RLS), גם בגישה ישירה ל-API.</div></div>`, ae();
 	}
-	function b() {
+	function ne() {
 		let e = q("n-label").value, t = q("n-extra");
 		t.innerHTML = e === "patient" ? "<div class=\"card\" style=\"background:var(--sky-l)\"><b>חשבון אישי של חולה סוכרת</b><div class=\"small\" style=\"margin-top:4px\">נוצרת מחיצה אישית ונפרדת עם הנתונים וההגדרות שלו. המשתתף הוא מנהל החשבון: יוכל להוסיף ילד / מטופל, להזמין הורה נוסף ואנשי מקצוע (רופא, דיאטנית, אחות), ולקבוע מה כל אחד רואה: מדידות סוכר, יומן אכילה, דפוסים, דוחות ופעילות גופנית.</div></div>\n        <label class=\"small\"><input type=\"checkbox\" id=\"n-seed\" checked> מלא 14 ימי נתוני ניסיון סינתטיים במחיצה האישית</label>" : e === "parent" ? `<div class="row small"><label><input type="radio" name="n-mode" value="new" checked> משפחה חדשה (מחיצה נפרדת)</label><label><input type="radio" name="n-mode" value="join"> הצטרפות למשפחה קיימת</label></div>
         <div id="n-new"><label>שם הילד במשפחה החדשה (נתוני ניסיון)<br><input type="text" id="n-child" style="width:100%" maxlength="80" placeholder="למשל: דני (ניסיון)"></label><label class="small"><input type="checkbox" id="n-seed" checked> מלא 14 ימי נתוני ניסיון סינתטיים</label></div>
@@ -8308,21 +8312,21 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
         <div id="n-join"><label>הילד במשפחה<br><select id="n-kid">${_()}</select></label></div>
         <div id="n-new" style="display:none"><label class="small"><input type="checkbox" id="n-seed" checked> מלא 14 ימי נתוני ניסיון סינתטיים</label></div>` : `<label>מטופל ראשון (אפשר גם אחר כך)<br><select id="n-kid">${_()}</select></label>${ee("ng")}`;
 	}
-	let ne = () => document.querySelector("input[name=\"n-mode\"]:checked")?.value || "";
-	function re() {
+	let re = () => document.querySelector("input[name=\"n-mode\"]:checked")?.value || "";
+	function ie() {
 		document.querySelectorAll("input[name=\"n-mode\"]").forEach((e) => e.onchange = () => {
-			let e = ne();
+			let e = re();
 			q("n-new") && (q("n-new").style.display = e === "new" ? "" : "none"), q("n-join") && (q("n-join").style.display = e === "join" ? "" : "none");
 		});
 	}
-	function ie() {
-		b(), re(), q("n-label").onchange = () => {
-			b(), re();
+	function ae() {
+		ne(), ie(), q("n-label").onchange = () => {
+			ne(), ie();
 		};
 		let t = q("gb-top-patient");
 		t && (t.onclick = () => q("gb-new-patient").onclick()), q("gb-new-patient").onclick = () => {
-			q("n-label").value = "patient", b(), re(), q("n-name").focus(), q("gb-new").scrollIntoView({ block: "nearest" });
-		}, document.querySelectorAll("[data-manage]").forEach((e) => e.onclick = () => ae(e.dataset.manage));
+			q("n-label").value = "patient", ne(), ie(), q("n-name").focus(), q("gb-new").scrollIntoView({ block: "nearest" });
+		}, document.querySelectorAll("[data-manage]").forEach((e) => e.onclick = () => oe(e.dataset.manage));
 		let n = q("gb-manage-close");
 		n && (n.onclick = () => {
 			d = "", y();
@@ -8346,7 +8350,7 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
 				label: n
 			};
 			i.email = i.contact;
-			let a = ne(), c = "";
+			let a = re(), c = "";
 			if (n === "patient" ? c = "מחיצה אישית (מנהל/ת החשבון)" : n === "parent" && a === "new" ? (i.new_child_name = (q("n-child")?.value || "").trim(), c = i.new_child_name ? `משפחה חדשה: ${i.new_child_name}` : "ללא ילד עדיין") : n === "child" && a === "new" ? (i.personal = !0, c = "מחיצה אישית") : (i.child_id = q("n-kid")?.value || null, c = i.child_id ? g(i.child_id) : "—", n !== "parent" && n !== "child" && (i.grants = v("ng"), i.days = Number(q("ng-days")?.value || 30), i.child_id && (c = `מטופל: ${c} (${i.grants.length} הרשאות, ${i.days} ימים)`))), (n === "parent" && a === "join" || n === "child" && a === "join") && !i.child_id) return s = !1, e.toast("בחרו משפחה");
 			try {
 				let t = await p(i);
@@ -8364,9 +8368,9 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
 				}), o = null, u = {
 					name: r,
 					email: i.email,
-					label: Da[n],
+					label: K[n],
 					family: c
-				}) : (u = null, await oe(t.user_id, r)), e.toast("המשתתף נוצר");
+				}) : (u = null, await se(t.user_id, r), o && String(i.contact).includes("@") && (o.email = String(i.contact).trim())), e.toast("המשתתף נוצר");
 			} catch (e) {
 				h(e);
 			}
@@ -8374,7 +8378,7 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
 		}, document.querySelectorAll("[data-link]").forEach((e) => e.onclick = async () => {
 			let t = i.find((t) => t.user_id === e.dataset.link);
 			try {
-				await oe(e.dataset.link, t?.display_name || ""), y();
+				await se(e.dataset.link, t?.display_name || ""), y();
 			} catch (e) {
 				h(e);
 			}
@@ -8387,7 +8391,7 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
 				}), o = null, u = {
 					name: n?.display_name || "",
 					email: n?.email || "",
-					label: Da[n?.label] || "",
+					label: K[n?.label] || "",
 					family: (n?.children || []).map((e) => e.name).join(", ") || "—"
 				}, e.toast("ההזמנה הוכנה (לא נשלחה)");
 			} catch (e) {
@@ -8463,7 +8467,7 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
 		};
 		q("g-add").onclick = () => a(!0), q("g-del").onclick = () => a(!1);
 	}
-	async function ae(t) {
+	async function oe(t) {
 		let n = i.find((e) => e.user_id === t);
 		if (!n) return;
 		let r = (e) => new Date(e).toLocaleDateString("he-IL"), o = [];
@@ -8477,27 +8481,31 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
 			} catch {}
 			let i = a.find((e) => e.id === t.id);
 			o.push(`<tr><td><b>${e.esc(t.name)}</b>${t === n.children[0] ? " <span class=\"pill p-blue\">מחיצה אישית</span>" : ""}<div class="small muted">${i ? i.synthetic_readings + " מדידות סינתטיות" : ""}</div></td>
-        <td class="small">${(r.guardians || []).map((t) => `${e.esc(t.name)}${t.is_self ? " (מנהל/ת)" : " · " + (Da[t.label] || "")}`).join("<br>") || "—"}</td>
-        <td class="small">${(r.professionals || []).map((t) => `${e.esc(t.name)} · ${Da[t.label] || ""} ${t.revoked ? "<span class=\"pill p-bad\">בוטל</span>" : `<span class="pill p-ok">${(t.grants || []).length} תחומים</span>`}`).join("<br>") || "—"}</td></tr>`);
+        <td class="small">${(r.guardians || []).map((t) => `${e.esc(t.name)}${t.is_self ? " (מנהל/ת)" : " · " + (K[t.label] || "")}`).join("<br>") || "—"}</td>
+        <td class="small">${(r.professionals || []).map((t) => `${e.esc(t.name)} · ${K[t.label] || ""} ${t.revoked ? "<span class=\"pill p-bad\">בוטל</span>" : `<span class="pill p-ok">${(t.grants || []).length} תחומים</span>`}`).join("<br>") || "—"}</td></tr>`);
 		}
 		d = t, f = `<div class="card" style="margin-bottom:14px;border-color:var(--navy)"><div class="row space"><h3 style="margin:0">ניהול חשבון — ${e.esc(n.display_name)} · חולי סוכרת</h3><button class="btn ghost" id="gb-manage-close">סגירה</button></div>
       <table style="margin-top:8px"><tr><th>איש קשר</th><td dir="ltr" style="text-align:right">${e.esc(n.email || n.phone || "")}</td></tr>
-      <tr><th>הזמנה</th><td>${n.invite_prepared_at ? `📨 מוכנה ${r(n.invite_prepared_at)} · <span class="pill p-gray">לא נשלחה</span>` : "<span class=\"pill p-gray\">טרם הוכנה</span>"}</td></tr>
-      <tr><th>הרשמה וכניסה</th><td>${n.signin_blocked ? "<span class=\"pill p-gray\">🔒 חסומה עד המעבר לתשתית מבודדת</span>" : n.last_sign_in_at ? "נכנס/ה " + r(n.last_sign_in_at) : "טרם נכנס/ה"}</td></tr>
+      <tr><th>הזמנה</th><td>${n.link_issued_at ? `📨 קישור הופק ${r(n.link_issued_at)}` : n.invite_prepared_at ? `📨 מוכנה ${r(n.invite_prepared_at)} · <span class="pill p-gray">לא נשלחה</span>` : "<span class=\"pill p-gray\">טרם נשלחה</span>"}</td></tr>
+      <tr><th>הרשמה וכניסה</th><td>${n.signin_blocked ? "<span class=\"pill p-gray\">🔒 חשבון ניסיון חסום לכניסה</span>" : n.last_sign_in_at ? "<span class=\"pill p-ok\">✅ נכנס/ה</span> " + r(n.last_sign_in_at) : "<span class=\"pill p-warn\">ממתין לכניסה ראשונה</span>"}</td></tr>
       <tr><th>גישה</th><td><span class="pill ${(Oa[n.status] || ["", "p-gray"])[1]}">${(Oa[n.status] || [n.status])[0]}</span></td></tr></table>
       <h3 style="margin-top:12px">המחיצה והצוות שהמשתתף מנהל</h3>
       <div style="overflow-x:auto"><table><tr><th>רשומה</th><th>מנהלים / הורים</th><th>אנשי מקצוע והרשאות</th></tr>${o.join("")}</table></div>
       <div class="small muted" style="margin-top:6px">המשתתף מנהל את הצוות בעצמו, בלשונית "הרשאות ושיתוף" בחשבון שלו: הוספת ילד / מטופל, הזמנת הורה נוסף ואנשי מקצוע, ובחירת מה כל אחד רואה. ההזמנות שלו מוכנות ולא נשלחות כל עוד הכניסה חסומה.</div></div>`, y(), document.getElementById("gb-pm")?.scrollIntoView({ block: "start" });
 	}
-	async function oe(e, t) {
+	async function se(e, t) {
 		let n = await p({
 			action: "link",
 			user_id: e
 		});
 		o = {
 			name: t,
+			email: i.find((t) => t.user_id === e)?.email || "",
 			url: `${location.origin}${location.pathname}?join=${encodeURIComponent(n.token_hash)}`
 		};
+	}
+	function b(e) {
+		return `שלום ${e.name},\nהוזמנת להצטרף ל-GlucoBuddy AI (סביבת ניסיון).\nלכניסה ובחירת סיסמה: ${e.url}\nהקישור אישי, חד-פעמי ובתוקף לזמן מוגבל.`;
 	}
 	async function x() {
 		try {
@@ -8645,9 +8653,10 @@ function Ba({ D: e, sb: t, reboot: n }) {
 					days: Number(t("oi-days").value || 30)
 				});
 				if (r.token_hash) {
-					let n = `${location.origin}${location.pathname}?join=${encodeURIComponent(r.token_hash)}`;
-					t("gb-invite-card").innerHTML = `<h3>קישור הזמנה אישי — ${e.esc(t("oi-name")?.value || "")}</h3><div class="row"><input type="text" id="oi-link" readonly value="${e.esc(n)}" style="flex:1;min-width:0" dir="ltr"><button class="btn" id="oi-copy">העתקה</button></div>
-            <div class="small muted" style="margin-top:6px">חד-פעמי, בתוקף לשעה. שלחו אותו בערוץ פרטי (וואטסאפ / דוא״ל). המוזמן בוחר סיסמה ונכנס ישירות ל-GlucoBuddy.</div>`, t("oi-copy").onclick = async () => {
+					let n = `${location.origin}${location.pathname}?join=${encodeURIComponent(r.token_hash)}`, i = t("oi-name")?.value || "", a = String(t("oi-contact")?.value || "").trim(), o = `שלום ${i},\nהוזמנת להצטרף ל-GlucoBuddy AI (סביבת ניסיון).\nלכניסה ובחירת סיסמה: ${n}\nהקישור אישי, חד-פעמי ובתוקף לזמן מוגבל.`;
+					t("gb-invite-card").innerHTML = `<h3>📨 הזמנה אישית מוכנה — ${e.esc(i)}</h3><div class="row"><input type="text" id="oi-link" readonly value="${e.esc(n)}" style="flex:1;min-width:0" dir="ltr"><button class="btn" id="oi-copy">העתקה</button></div>
+            <div class="row" style="margin-top:8px">${a.includes("@") ? `<a class="btn" href="mailto:${encodeURIComponent(a)}?subject=%D7%94%D7%96%D7%9E%D7%A0%D7%94%20%D7%9C-GlucoBuddy%20AI&body=${encodeURIComponent(o)}">✉️ שליחה בדוא״ל</a>` : ""}<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(o)}">💬 שליחה בוואטסאפ</a></div>
+            <div class="small muted" style="margin-top:6px">חד-פעמי ובתוקף לזמן מוגבל. המוזמן בוחר סיסמה ונכנס ישירות ל-GlucoBuddy, ורואה רק את מה שהגדרתם לו.</div>`, t("oi-copy").onclick = async () => {
 						t("oi-link").select();
 						try {
 							await navigator.clipboard.writeText(n), e.toast("הקישור הועתק");
@@ -8694,7 +8703,7 @@ function Ba({ D: e, sb: t, reboot: n }) {
 	};
 }
 // live/live.ts
-var J = window, Y = J.GB_CONFIG, X = J.__gbDemo, Va = Ta(Y.url, Y.anonKey, {
+var J = window, Y = J.GB_CONFIG, X = J.__gbDemo, Va = Ea(Y.url, Y.anonKey, {
 	db: { schema: "glucobuddy" },
 	auth: {
 		storageKey: "gb-participant-auth",
@@ -8702,7 +8711,7 @@ var J = window, Y = J.GB_CONFIG, X = J.__gbDemo, Va = Ta(Y.url, Y.anonKey, {
 		autoRefreshToken: !0,
 		detectSessionInUrl: !1
 	}
-}), Ha = Ta(Y.url, Y.anonKey, {
+}), Ha = Ea(Y.url, Y.anonKey, {
 	db: { schema: "glucobuddy" },
 	auth: {
 		persistSession: !0,
