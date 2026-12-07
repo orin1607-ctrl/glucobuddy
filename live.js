@@ -9161,29 +9161,38 @@ async function $() {
 			u: String(e.units_delivered)
 		});
 	}
-	J.state.notes = [], J.state.audit = (ee.data || []).map((e) => ({
+	J.state.notes = [];
+	let b = {
+		support_session_started: "מנהל המערכת פתח צפייה לצורך תמיכה (קריאה בלבד)",
+		support_viewed: "צפייה במסך במצב תמיכה",
+		support_session_ended: "צפיית התמיכה הסתיימה",
+		support_consent_granted: "אושרה גישת תמיכה",
+		support_consent_revoked: "בוטלה גישת תמיכה",
+		additional_account_accepted: "נפתח חשבון נוסף (באישורך)"
+	};
+	J.state.audit = (ee.data || []).map((e) => ({
 		at: new Date(e.at).toLocaleString("he-IL"),
-		actor: e.actor_id === Z ? i.data.display_name : "—",
+		actor: e.actor_id === Z ? i.data.display_name : /^support_(session|viewed)/.test(e.what) ? "מנהל המערכת (תמיכה)" : "—",
 		role: "",
 		child: J.CHILDREN[e.child_id]?.name || "—",
-		action: e.what,
+		action: b[e.what] || e.what,
 		result: "הותר"
 	}));
-	let b = c[0]?.id;
+	let x = c[0]?.id;
 	J.state.sport = Object.fromEntries(g.map((e) => [e, {
 		active: !1,
 		since: null
 	}])), J.state.sleep = Object.fromEntries(g.map((e) => [e, {
 		active: !1,
 		since: null
-	}])), b && (J.state.childSettings.showSugar = !!c[0].show_sugar, J.state.childSettings.childCanEdit = !!c[0].child_can_edit);
-	let x = J.PARENT_TABS, te = x.findIndex((e) => e.k === "participants");
-	X && te >= 0 ? x.splice(te, 1) : !X && uo && a.key === "parent" && te < 0 && x.push({
+	}])), x && (J.state.childSettings.showSugar = !!c[0].show_sugar, J.state.childSettings.childCanEdit = !!c[0].child_can_edit);
+	let te = J.PARENT_TABS, ne = te.findIndex((e) => e.k === "participants");
+	X && ne >= 0 ? te.splice(ne, 1) : !X && uo && a.key === "parent" && ne < 0 && te.push({
 		k: "participants",
 		n: "ניהול משתתפים",
 		ic: "👥"
 	}), X && J.state.adultTab.parent === "participants" && (J.state.adultTab.parent = "overview"), po = v.data || [], fo = a.key === "parent" || a.key === "child" ? [] : [...new Set(po.filter((e) => e.user_id === Z && !e.revoked_at && new Date(e.expires_at) > l).map((e) => e.child_id))], fo.length > 1 && mo(fo.includes(J.state.gbPatient) ? J.state.gbPatient : fo[0], po);
-	let ne = c.find((e) => e.user_id === Z)?.id;
+	let re = c.find((e) => e.user_id === Z)?.id;
 	if (J.USERS[a.key] = {
 		id: Z,
 		name: X ? X.name : i.data.display_name,
@@ -9191,14 +9200,14 @@ async function $() {
 		role: a.key === "diet" ? "dietitian" : a.key,
 		icon: a.icon,
 		children: g,
-		childId: ne || b
-	}, J.state.current = a.key, J.state.parentChild = g.includes(J.state.parentChild) ? J.state.parentChild : b, xo = "", a.key !== "parent" && a.key !== "child" && !J.state.grants[Z] && (J.state.grants[Z] = {
-		childId: b,
+		childId: re || x
+	}, J.state.current = a.key, J.state.parentChild = g.includes(J.state.parentChild) ? J.state.parentChild : x, xo = "", a.key !== "parent" && a.key !== "child" && !J.state.grants[Z] && (J.state.grants[Z] = {
+		childId: x,
 		label: i.data.display_name,
 		expires: "1970-01-01",
 		revoked: !0,
 		perms: {}
-	}), !b) return Q("אין עדיין ילדים", "לא נמצאו ילדים המשויכים למשתמש שלך.");
+	}), !x) return Q("אין עדיין ילדים", "לא נמצאו ילדים המשויכים למשתמש שלך.");
 	J.render();
 }
 var bo = {
