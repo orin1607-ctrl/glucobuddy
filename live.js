@@ -8220,7 +8220,8 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
 		if (t.error) {
 			let e = "error";
 			try {
-				e = (await t.error.context.json()).error || e;
+				let n = await t.error.context.json();
+				e = (n.error || e) + (n.detail ? ": " + n.detail : "");
 			} catch {}
 			throw Error(e);
 		}
