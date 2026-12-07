@@ -8821,7 +8821,7 @@ async function ao() {
 	try {
 		let e = (J.__gbBuild || {}).v;
 		if (!e) return !1;
-		let t = (await (await fetch(location.pathname + "?fresh=" + Date.now(), { cache: "no-store" })).text()).match(/live.js?v=([a-f0-9]+)/), n = "gb-reloaded-for";
+		let t = (await (await fetch(location.pathname + "?fresh=" + Date.now(), { cache: "no-store" })).text()).match(/live\.js\?v=([a-f0-9]+)/), n = "gb-reloaded-for";
 		if (t && t[1] !== e && sessionStorage.getItem(n) !== t[1]) return sessionStorage.setItem(n, t[1]), location.reload(), !0;
 	} catch {}
 	return !1;
