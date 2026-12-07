@@ -82,25 +82,25 @@ var u = class {
 				m ||= this.region;
 				let h = new URL(`${this.url}/${e}`);
 				m && m !== "any" && (p["x-region"] = m, h.searchParams.set("forceFunctionRegion", m));
-				let g, ee = !!n && Object.keys(n).some((e) => e.toLowerCase() === "content-type");
-				u && !ee ? typeof Blob < "u" && u instanceof Blob || u instanceof ArrayBuffer ? (p["Content-Type"] = u.type || "application/octet-stream", g = u) : typeof u == "string" ? (p["Content-Type"] = "text/plain", g = u) : typeof FormData < "u" && u instanceof FormData ? g = u : (p["Content-Type"] = "application/json", g = JSON.stringify(u)) : g = u && typeof u != "string" && !(typeof Blob < "u" && u instanceof Blob) && !(u instanceof ArrayBuffer) && !(typeof FormData < "u" && u instanceof FormData) ? JSON.stringify(u) : u;
-				let te = d;
-				f && (i = new AbortController(), r = setTimeout(() => i.abort(), f), d ? (te = i.signal, a = () => i.abort(), d.addEventListener("abort", a)) : te = i.signal);
-				let _ = yield this.fetch(h.toString(), {
+				let g, _ = !!n && Object.keys(n).some((e) => e.toLowerCase() === "content-type");
+				u && !_ ? typeof Blob < "u" && u instanceof Blob || u instanceof ArrayBuffer ? (p["Content-Type"] = u.type || "application/octet-stream", g = u) : typeof u == "string" ? (p["Content-Type"] = "text/plain", g = u) : typeof FormData < "u" && u instanceof FormData ? g = u : (p["Content-Type"] = "application/json", g = JSON.stringify(u)) : g = u && typeof u != "string" && !(typeof Blob < "u" && u instanceof Blob) && !(u instanceof ArrayBuffer) && !(typeof FormData < "u" && u instanceof FormData) ? JSON.stringify(u) : u;
+				let ee = d;
+				f && (i = new AbortController(), r = setTimeout(() => i.abort(), f), d ? (ee = i.signal, a = () => i.abort(), d.addEventListener("abort", a)) : ee = i.signal);
+				let v = yield this.fetch(h.toString(), {
 					method: l || "POST",
 					headers: Object.assign(Object.assign(Object.assign({}, p), this.headers), n),
 					body: g,
-					signal: te
+					signal: ee
 				}).catch((e) => {
 					throw new o(e);
-				}), v = _.headers.get("x-relay-error");
-				if (v && v === "true") throw new s(_);
-				if (!_.ok) throw new c(_);
-				let y = (_.headers.get("Content-Type") ?? "text/plain").split(";")[0].trim().toLowerCase(), ne;
-				return ne = y === "application/json" ? yield _.json() : y === "application/octet-stream" || y === "application/pdf" ? yield _.blob() : y === "text/event-stream" ? _ : y === "multipart/form-data" ? yield _.formData() : yield _.text(), {
-					data: ne,
+				}), te = v.headers.get("x-relay-error");
+				if (te && te === "true") throw new s(v);
+				if (!v.ok) throw new c(v);
+				let y = (v.headers.get("Content-Type") ?? "text/plain").split(";")[0].trim().toLowerCase(), b;
+				return b = y === "application/json" ? yield v.json() : y === "application/octet-stream" || y === "application/pdf" ? yield v.blob() : y === "text/event-stream" ? v : y === "multipart/form-data" ? yield v.formData() : yield v.text(), {
+					data: b,
 					error: null,
-					response: _
+					response: v
 				};
 			} catch (e) {
 				return {
@@ -139,7 +139,7 @@ function g(e) {
 		return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
 	}, g(e);
 }
-function ee(e, t) {
+function _(e, t) {
 	if (g(e) != "object" || !e) return e;
 	var n = e[Symbol.toPrimitive];
 	if (n !== void 0) {
@@ -149,19 +149,19 @@ function ee(e, t) {
 	}
 	return (t === "string" ? String : Number)(e);
 }
-function te(e) {
-	var t = ee(e, "string");
+function ee(e) {
+	var t = _(e, "string");
 	return g(t) == "symbol" ? t : t + "";
 }
-function _(e, t, n) {
-	return (t = te(t)) in e ? Object.defineProperty(e, t, {
+function v(e, t, n) {
+	return (t = ee(t)) in e ? Object.defineProperty(e, t, {
 		value: n,
 		enumerable: !0,
 		configurable: !0,
 		writable: !0
 	}) : e[t] = n, e;
 }
-function v(e, t) {
+function te(e, t) {
 	var n = Object.keys(e);
 	if (Object.getOwnPropertySymbols) {
 		var r = Object.getOwnPropertySymbols(e);
@@ -174,15 +174,15 @@ function v(e, t) {
 function y(e) {
 	for (var t = 1; t < arguments.length; t++) {
 		var n = arguments[t] == null ? {} : arguments[t];
-		t % 2 ? v(Object(n), !0).forEach(function(t) {
-			_(e, t, n[t]);
-		}) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(n)) : v(Object(n)).forEach(function(t) {
+		t % 2 ? te(Object(n), !0).forEach(function(t) {
+			v(e, t, n[t]);
+		}) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(n)) : te(Object(n)).forEach(function(t) {
 			Object.defineProperty(e, t, Object.getOwnPropertyDescriptor(n, t));
 		});
 	}
 	return e;
 }
-function ne(e, t) {
+function b(e, t) {
 	return new Promise((n) => {
 		if (t?.aborted) {
 			n();
@@ -197,10 +197,10 @@ function ne(e, t) {
 		t?.addEventListener("abort", i);
 	});
 }
-function re(e, t, n, r) {
+function ne(e, t, n, r) {
 	return !(!r || n >= f || !h.includes(e) || !m.includes(t));
 }
-async function ie(e, t, n, r) {
+async function re(e, t, n, r) {
 	let i = 0;
 	for (;;) {
 		let a = y({}, n.headers);
@@ -217,18 +217,18 @@ async function ie(e, t, n, r) {
 			if (e?.name === "AbortError" || e?.code === "ABORT_ERR" || e?.name === "TimeoutError" && n.signal?.aborted || !h.includes(n.method)) throw e;
 			if (r && i < f) {
 				let e = p(i);
-				i++, await ne(e, n.signal);
+				i++, await b(e, n.signal);
 				continue;
 			}
 			throw e;
 		}
-		if (re(n.method, o.status, i, r)) {
+		if (ne(n.method, o.status, i, r)) {
 			let e = o.headers?.get("Retry-After") ?? null, t = e === null ? p(i) : Math.max(0, parseInt(e, 10) || 0) * 1e3;
-			await o.text(), i++, await ne(t, n.signal);
+			await o.text(), i++, await b(t, n.signal);
 		} else return o;
 	}
 }
-var b = class {
+var ie = class {
 	constructor(e) {
 		this.shouldThrowOnError = !1, this.retryEnabled = !0, this.method = e.method, this.url = e.url, this.headers = new Headers(e.headers), this.schema = e.schema, this.body = e.body, this.shouldThrowOnError = e.shouldThrowOnError ?? !1, this.signal = e.signal, this.isMaybeSingle = e.isMaybeSingle ?? !1, this.shouldStripNulls = e.shouldStripNulls ?? !1, this.urlLengthLimit = e.urlLengthLimit ?? 8e3, this.retryEnabled = e.retry ?? !0, this.fetch = e.fetch ? e.fetch : fetch;
 	}
@@ -256,7 +256,7 @@ var b = class {
 			n.headers.forEach((t, n) => {
 				e[n] = t;
 			});
-			let t = await ie(r, n.url.toString(), {
+			let t = await re(r, n.url.toString(), {
 				method: n.method,
 				headers: e,
 				body: JSON.stringify(n.body, (e, t) => typeof t == "bigint" ? t.toString() : t),
@@ -343,7 +343,7 @@ var b = class {
 	overrideTypes() {
 		return this;
 	}
-}, ae = class extends b {
+}, ae = class extends ie {
 	throwOnError() {
 		return super.throwOnError();
 	}
@@ -397,7 +397,7 @@ var b = class {
 	maxAffected(e) {
 		return this.headers.append("Prefer", "handling=strict"), this.headers.append("Prefer", `max-affected=${e}`), this;
 	}
-}, oe = /* @__PURE__ */ RegExp("[,()]"), se = class extends ae {
+}, oe = /* @__PURE__ */ RegExp("[,()]"), x = class extends ae {
 	throwOnError() {
 		return super.throwOnError();
 	}
@@ -502,7 +502,7 @@ var b = class {
 	filter(e, t, n) {
 		return this.url.searchParams.append(e, `${t}.${n}`), this;
 	}
-}, ce = class {
+}, se = class {
 	constructor(e, { headers: t = {}, schema: n, fetch: r, urlLengthLimit: i = 8e3, retry: a }) {
 		this.url = e, this.headers = new Headers(t), this.schema = n, this.fetch = r, this.urlLengthLimit = i, this.retry = a;
 	}
@@ -514,7 +514,7 @@ var b = class {
 	}
 	select(e, t) {
 		let { head: n = !1, count: r } = t ?? {}, i = n ? "HEAD" : "GET", a = !1, o = (e ?? "*").split("").map((e) => /\s/.test(e) && !a ? "" : (e === "\"" && (a = !a), e)).join(""), { url: s, headers: c } = this.cloneRequestState();
-		return s.searchParams.set("select", o), r && c.append("Prefer", `count=${r}`), new se({
+		return s.searchParams.set("select", o), r && c.append("Prefer", `count=${r}`), new x({
 			method: i,
 			url: s,
 			headers: c,
@@ -533,7 +533,7 @@ var b = class {
 				r.searchParams.set("columns", e.join(","));
 			}
 		}
-		return new se({
+		return new x({
 			method: "POST",
 			url: r,
 			headers: i,
@@ -553,7 +553,7 @@ var b = class {
 				a.searchParams.set("columns", e.join(","));
 			}
 		}
-		return new se({
+		return new x({
 			method: "POST",
 			url: a,
 			headers: o,
@@ -566,7 +566,7 @@ var b = class {
 	}
 	update(e, { count: t } = {}) {
 		let { url: n, headers: r } = this.cloneRequestState();
-		return t && r.append("Prefer", `count=${t}`), new se({
+		return t && r.append("Prefer", `count=${t}`), new x({
 			method: "PATCH",
 			url: n,
 			headers: r,
@@ -579,7 +579,7 @@ var b = class {
 	}
 	delete({ count: e } = {}) {
 		let { url: t, headers: n } = this.cloneRequestState();
-		return e && n.append("Prefer", `count=${e}`), new se({
+		return e && n.append("Prefer", `count=${e}`), new x({
 			method: "DELETE",
 			url: t,
 			headers: n,
@@ -590,7 +590,7 @@ var b = class {
 		});
 	}
 };
-function le(e, t) {
+function ce(e, t) {
 	try {
 		let t = JSON.parse(e);
 		if (t && typeof t == "object" && !Array.isArray(t)) return new d({
@@ -607,7 +607,7 @@ function le(e, t) {
 		code: ""
 	});
 }
-function ue(e, t, n) {
+function le(e, t, n) {
 	let r = e;
 	return {
 		success: !1,
@@ -623,7 +623,7 @@ function ue(e, t, n) {
 		statusText: n
 	};
 }
-function de(e, t) {
+function ue(e, t) {
 	return t === void 0 || t <= 0 ? e : (n, r) => {
 		let i = new AbortController(), a = setTimeout(() => i.abort(), t), o = r?.signal;
 		if (o) {
@@ -638,16 +638,16 @@ function de(e, t) {
 		return e(n, y(y({}, r), {}, { signal: i.signal })).finally(() => clearTimeout(a));
 	};
 }
-var fe = class e {
+var de = class e {
 	constructor(e, { headers: t = {}, schema: n, fetch: r, timeout: i, urlLengthLimit: a = 8e3, retry: o, wrapFetch: s } = {}) {
 		this.url = e, this.headers = new Headers(t), this.schemaName = n, this.urlLengthLimit = a, this.timeout = i, this.wrapFetch = s, this.baseFetch = r ?? globalThis.fetch, this.fetch = this.baseFetch ? this.decorateFetch(this.baseFetch) : void 0, this.retry = o;
 	}
 	decorateFetch(e) {
-		return de(this.wrapFetch ? this.wrapFetch(e) : e, this.timeout);
+		return ue(this.wrapFetch ? this.wrapFetch(e) : e, this.timeout);
 	}
 	from(e, t) {
 		if (!e || typeof e != "string" || e.trim() === "") throw Error("Invalid relation name: relation must be a non-empty string.");
-		return new ce(new URL(`${this.url}/${e}`), {
+		return new se(new URL(`${this.url}/${e}`), {
 			headers: new Headers(this.headers),
 			schema: this.schemaName,
 			fetch: t?.fetch ? this.decorateFetch(t.fetch) : this.fetch,
@@ -676,18 +676,18 @@ var fe = class e {
 		});
 		let r = e.fetch ?? globalThis.fetch, i;
 		try {
-			i = await ie(r, `${e.url}/`, {
+			i = await re(r, `${e.url}/`, {
 				method: "GET",
 				headers: n
 			}, e.retry ?? !0);
 		} catch (e) {
-			return ue(e, 0, "");
+			return le(e, 0, "");
 		}
 		let a;
 		try {
 			a = await i.text();
 		} catch (e) {
-			return ue(e, i.status, i.statusText);
+			return le(e, i.status, i.statusText);
 		}
 		if (i.ok) try {
 			return {
@@ -701,7 +701,7 @@ var fe = class e {
 		} catch {}
 		return {
 			success: !1,
-			error: le(a, i.statusText),
+			error: ce(a, i.statusText),
 			data: null,
 			count: null,
 			status: i.status,
@@ -714,7 +714,7 @@ var fe = class e {
 			o.searchParams.append(e, t);
 		})) : (a = "POST", s = t);
 		let u = new Headers(this.headers);
-		return l ? u.set("Prefer", i ? `count=${i},return=minimal` : "return=minimal") : i && u.set("Prefer", `count=${i}`), new se({
+		return l ? u.set("Prefer", i ? `count=${i},return=minimal` : "return=minimal") : i && u.set("Prefer", `count=${i}`), new x({
 			method: a,
 			url: o,
 			headers: u,
@@ -725,7 +725,7 @@ var fe = class e {
 			retry: this.retry
 		});
 	}
-}, pe = class {
+}, fe = class {
 	constructor() {}
 	static detectEnvironment() {
 		if (typeof WebSocket < "u") return {
@@ -780,25 +780,25 @@ var fe = class e {
 			return !1;
 		}
 	}
-}, me = "realtime-js/2.120.0", he = "1.0.0", ge = "2.0.0", _e = ge, ve = 1e4, ye = 15e3, be = 1e4, x = {
+}, pe = "realtime-js/2.120.0", me = "1.0.0", he = "2.0.0", ge = he, _e = 1e4, ve = 15e3, ye = 1e4, S = {
 	closed: "closed",
 	errored: "errored",
 	joined: "joined",
 	joining: "joining",
 	leaving: "leaving"
-}, xe = {
+}, be = {
 	close: "phx_close",
 	error: "phx_error",
 	join: "phx_join",
 	reply: "phx_reply",
 	leave: "phx_leave",
 	access_token: "access_token"
-}, Se = {
+}, xe = {
 	connecting: "connecting",
 	open: "open",
 	closing: "closing",
 	closed: "closed"
-}, Ce = class e {
+}, Se = class e {
 	constructor(t) {
 		this.HEADER_LENGTH = 1, this.USER_BROADCAST_PUSH_META_LENGTH = 6, this.KINDS = {
 			userBroadcastPush: 3,
@@ -886,67 +886,67 @@ var fe = class e {
 		return !e || typeof e != "object" ? {} : Object.fromEntries(Object.entries(e).filter(([e]) => t.includes(e)));
 	}
 };
-Ce.DEFAULT_METADATA_KEYS = ["persist"];
+Se.DEFAULT_METADATA_KEYS = ["persist"];
 // node_modules/@supabase/realtime-js/dist/module/lib/transformers.js
-var S;
+var C;
 (function(e) {
 	e.abstime = "abstime", e.bool = "bool", e.date = "date", e.daterange = "daterange", e.float4 = "float4", e.float8 = "float8", e.int2 = "int2", e.int4 = "int4", e.int4range = "int4range", e.int8 = "int8", e.int8range = "int8range", e.json = "json", e.jsonb = "jsonb", e.money = "money", e.numeric = "numeric", e.oid = "oid", e.reltime = "reltime", e.text = "text", e.time = "time", e.timestamp = "timestamp", e.timestamptz = "timestamptz", e.timetz = "timetz", e.tsrange = "tsrange", e.tstzrange = "tstzrange";
-})(S ||= {});
-var we = (e, t, n = {}) => {
+})(C ||= {});
+var Ce = (e, t, n = {}) => {
 	let r = n.skipTypes ?? [];
-	return t ? Object.keys(t).reduce((n, i) => (n[i] = Te(i, e, t, r), n), {}) : {};
-}, Te = (e, t, n, r) => {
+	return t ? Object.keys(t).reduce((n, i) => (n[i] = we(i, e, t, r), n), {}) : {};
+}, we = (e, t, n, r) => {
 	let i = t.find((t) => t.name === e)?.type, a = n[e];
-	return i && !r.includes(i) ? Ee(i, a) : De(a);
-}, Ee = (e, t) => {
-	if (e.charAt(0) === "_") return je(t, e.slice(1, e.length));
+	return i && !r.includes(i) ? Te(i, a) : Ee(a);
+}, Te = (e, t) => {
+	if (e.charAt(0) === "_") return Ae(t, e.slice(1, e.length));
 	switch (e) {
-		case S.bool: return Oe(t);
-		case S.float4:
-		case S.float8:
-		case S.int2:
-		case S.int4:
-		case S.int8:
-		case S.numeric:
-		case S.oid: return ke(t);
-		case S.json:
-		case S.jsonb: return Ae(t);
-		case S.timestamp: return Me(t);
-		case S.abstime:
-		case S.date:
-		case S.daterange:
-		case S.int4range:
-		case S.int8range:
-		case S.money:
-		case S.reltime:
-		case S.text:
-		case S.time:
-		case S.timestamptz:
-		case S.timetz:
-		case S.tsrange:
-		case S.tstzrange:
-		default: return De(t);
+		case C.bool: return De(t);
+		case C.float4:
+		case C.float8:
+		case C.int2:
+		case C.int4:
+		case C.int8:
+		case C.numeric:
+		case C.oid: return Oe(t);
+		case C.json:
+		case C.jsonb: return ke(t);
+		case C.timestamp: return je(t);
+		case C.abstime:
+		case C.date:
+		case C.daterange:
+		case C.int4range:
+		case C.int8range:
+		case C.money:
+		case C.reltime:
+		case C.text:
+		case C.time:
+		case C.timestamptz:
+		case C.timetz:
+		case C.tsrange:
+		case C.tstzrange:
+		default: return Ee(t);
 	}
-}, De = (e) => e, Oe = (e) => {
+}, Ee = (e) => e, De = (e) => {
 	switch (e) {
 		case "t": return !0;
 		case "f": return !1;
 		default: return e;
 	}
-}, ke = (e) => {
+}, Oe = (e) => {
 	if (typeof e == "string") {
 		let t = parseFloat(e);
 		if (!Number.isNaN(t)) return t;
 	}
 	return e;
-}, Ae = (e) => {
+}, ke = (e) => {
 	if (typeof e == "string") try {
 		return JSON.parse(e);
 	} catch {
 		return e;
 	}
 	return e;
-}, je = (e, t) => {
+}, Ae = (e, t) => {
 	if (typeof e != "string") return e;
 	let n = e.length - 1, r = e[n];
 	if (e[0] === "{" && r === "}") {
@@ -956,35 +956,35 @@ var we = (e, t, n = {}) => {
 		} catch {
 			r = i ? i.split(",") : [];
 		}
-		return r.map((e) => Ee(t, e));
+		return r.map((e) => Te(t, e));
 	}
 	return e;
-}, Me = (e) => typeof e == "string" ? e.replace(" ", "T") : e, Ne = (e) => {
+}, je = (e) => typeof e == "string" ? e.replace(" ", "T") : e, Me = (e) => {
 	let t = new URL(e);
 	return t.protocol = t.protocol.replace(/^ws/i, "http"), t.pathname = t.pathname.replace(/\/+$/, "").replace(/\/socket\/websocket$/i, "").replace(/\/socket$/i, "").replace(/\/websocket$/i, ""), t.pathname === "" || t.pathname === "/" ? t.pathname = "/api/broadcast" : t.pathname += "/api/broadcast", t.href;
-}, Pe = (e) => typeof e == "function" ? e : function() {
+}, Ne = (e) => typeof e == "function" ? e : function() {
 	return e;
-}, Fe = typeof self < "u" ? self : null, Ie = typeof window < "u" ? window : null, C = Fe || Ie || globalThis, Le = "2.0.0", Re = 1e4, ze = 1e3, Be = 100, w = {
+}, Pe = typeof self < "u" ? self : null, Fe = typeof window < "u" ? window : null, w = Pe || Fe || globalThis, Ie = "2.0.0", Le = 1e4, Re = 1e3, ze = 100, T = {
 	connecting: 0,
 	open: 1,
 	closing: 2,
 	closed: 3
-}, T = {
+}, E = {
 	closed: "closed",
 	errored: "errored",
 	joined: "joined",
 	joining: "joining",
 	leaving: "leaving"
-}, E = {
+}, D = {
 	close: "phx_close",
 	error: "phx_error",
 	join: "phx_join",
 	reply: "phx_reply",
 	leave: "phx_leave"
-}, Ve = {
+}, Be = {
 	longpoll: "longpoll",
 	websocket: "websocket"
-}, He = { complete: 4 }, Ue = "base64url.bearer.phx.", We = class {
+}, Ve = { complete: 4 }, He = "base64url.bearer.phx.", Ue = class {
 	constructor(e, t, n, r) {
 		this.channel = e, this.event = t, this.payload = n || function() {
 			return {};
@@ -1039,7 +1039,7 @@ var we = (e, t, n = {}) => {
 			response: t
 		});
 	}
-}, Ge = class {
+}, We = class {
 	constructor(e, t) {
 		this.callback = e, this.timerCalc = t, this.timer = void 0, this.tries = 0;
 	}
@@ -1051,23 +1051,23 @@ var we = (e, t, n = {}) => {
 			this.tries += 1, this.callback();
 		}, this.timerCalc(this.tries + 1));
 	}
-}, Ke = class {
+}, Ge = class {
 	constructor(e, t, n) {
-		this.state = T.closed, this.topic = e, this.params = Pe(t || {}), this.socket = n, this.bindings = [], this.bindingRef = 0, this.timeout = this.socket.timeout, this.joinedOnce = !1, this.joinPush = new We(this, E.join, this.params, this.timeout), this.pushBuffer = [], this.stateChangeRefs = [], this.rejoinTimer = new Ge(() => {
+		this.state = E.closed, this.topic = e, this.params = Ne(t || {}), this.socket = n, this.bindings = [], this.bindingRef = 0, this.timeout = this.socket.timeout, this.joinedOnce = !1, this.joinPush = new Ue(this, D.join, this.params, this.timeout), this.pushBuffer = [], this.stateChangeRefs = [], this.rejoinTimer = new We(() => {
 			this.socket.isConnected() && this.rejoin();
 		}, this.socket.rejoinAfterMs), this.stateChangeRefs.push(this.socket.onError(() => this.rejoinTimer.reset())), this.stateChangeRefs.push(this.socket.onOpen(() => {
 			this.rejoinTimer.reset(), this.isErrored() && this.rejoin();
 		})), this.joinPush.receive("ok", () => {
-			this.state = T.joined, this.rejoinTimer.reset(), this.pushBuffer.forEach((e) => e.send()), this.pushBuffer = [];
+			this.state = E.joined, this.rejoinTimer.reset(), this.pushBuffer.forEach((e) => e.send()), this.pushBuffer = [];
 		}), this.joinPush.receive("error", (e) => {
-			this.state = T.errored, this.socket.hasLogger() && this.socket.log("channel", `error ${this.topic}`, e), this.socket.isConnected() && this.rejoinTimer.scheduleTimeout();
+			this.state = E.errored, this.socket.hasLogger() && this.socket.log("channel", `error ${this.topic}`, e), this.socket.isConnected() && this.rejoinTimer.scheduleTimeout();
 		}), this.onClose(() => {
-			this.rejoinTimer.reset(), this.socket.hasLogger() && this.socket.log("channel", `close ${this.topic}`), this.state = T.closed, this.socket.remove(this);
+			this.rejoinTimer.reset(), this.socket.hasLogger() && this.socket.log("channel", `close ${this.topic}`), this.state = E.closed, this.socket.remove(this);
 		}), this.onError((e) => {
-			this.socket.hasLogger() && this.socket.log("channel", `error ${this.topic}`, e), this.isJoining() && this.joinPush.reset(), this.state = T.errored, this.socket.isConnected() && this.rejoinTimer.scheduleTimeout();
+			this.socket.hasLogger() && this.socket.log("channel", `error ${this.topic}`, e), this.isJoining() && this.joinPush.reset(), this.state = E.errored, this.socket.isConnected() && this.rejoinTimer.scheduleTimeout();
 		}), this.joinPush.receive("timeout", () => {
-			this.socket.hasLogger() && this.socket.log("channel", `timeout ${this.topic}`, this.joinPush.timeout), new We(this, E.leave, Pe({}), this.timeout).send(), this.state = T.errored, this.joinPush.reset(), this.socket.isConnected() && this.rejoinTimer.scheduleTimeout();
-		}), this.on(E.reply, (e, t) => {
+			this.socket.hasLogger() && this.socket.log("channel", `timeout ${this.topic}`, this.joinPush.timeout), new Ue(this, D.leave, Ne({}), this.timeout).send(), this.state = E.errored, this.joinPush.reset(), this.socket.isConnected() && this.rejoinTimer.scheduleTimeout();
+		}), this.on(D.reply, (e, t) => {
 			this.trigger(this.replyEventName(t), e);
 		});
 	}
@@ -1076,13 +1076,13 @@ var we = (e, t, n = {}) => {
 		return this.timeout = e, this.joinedOnce = !0, this.rejoin(), this.joinPush;
 	}
 	teardown() {
-		this.pushBuffer.forEach((e) => e.destroy()), this.pushBuffer = [], this.rejoinTimer.reset(), this.joinPush.destroy(), this.state = T.closed, this.bindings = [];
+		this.pushBuffer.forEach((e) => e.destroy()), this.pushBuffer = [], this.rejoinTimer.reset(), this.joinPush.destroy(), this.state = E.closed, this.bindings = [];
 	}
 	onClose(e) {
-		this.on(E.close, e);
+		this.on(D.close, e);
 	}
 	onError(e) {
-		return this.on(E.error, (t) => e(t));
+		return this.on(D.error, (t) => e(t));
 	}
 	on(e, t) {
 		let n = this.bindingRef++;
@@ -1100,16 +1100,16 @@ var we = (e, t, n = {}) => {
 	}
 	push(e, t, n = this.timeout) {
 		if (t ||= {}, !this.joinedOnce) throw Error(`tried to push '${e}' to '${this.topic}' before joining. Use channel.join() before pushing events`);
-		let r = new We(this, e, function() {
+		let r = new Ue(this, e, function() {
 			return t;
 		}, n);
 		return this.canPush() ? r.send() : (r.startTimeout(), this.pushBuffer.push(r)), r;
 	}
 	leave(e = this.timeout) {
-		this.rejoinTimer.reset(), this.joinPush.cancelTimeout(), this.state = T.leaving;
+		this.rejoinTimer.reset(), this.joinPush.cancelTimeout(), this.state = E.leaving;
 		let t = () => {
-			this.socket.hasLogger() && this.socket.log("channel", `leave ${this.topic}`), this.trigger(E.close, "leave");
-		}, n = new We(this, E.leave, Pe({}), e);
+			this.socket.hasLogger() && this.socket.log("channel", `leave ${this.topic}`), this.trigger(D.close, "leave");
+		}, n = new Ue(this, D.leave, Ne({}), e);
 		return n.receive("ok", () => t()).receive("timeout", () => t()), n.send(), this.canPush() || n.trigger("ok", {}), n;
 	}
 	onMessage(e, t, n) {
@@ -1130,7 +1130,7 @@ var we = (e, t, n = {}) => {
 		return this.joinPush.ref;
 	}
 	rejoin(e = this.timeout) {
-		this.isLeaving() || (this.socket.leaveOpenTopic(this.topic), this.state = T.joining, this.joinPush.resend(e));
+		this.isLeaving() || (this.socket.leaveOpenTopic(this.topic), this.state = E.joining, this.joinPush.resend(e));
 	}
 	trigger(e, t, n, r) {
 		let i = this.onMessage(e, t, n, r);
@@ -1142,31 +1142,31 @@ var we = (e, t, n = {}) => {
 		return `chan_reply_${e}`;
 	}
 	isClosed() {
-		return this.state === T.closed;
+		return this.state === E.closed;
 	}
 	isErrored() {
-		return this.state === T.errored;
+		return this.state === E.errored;
 	}
 	isJoined() {
-		return this.state === T.joined;
+		return this.state === E.joined;
 	}
 	isJoining() {
-		return this.state === T.joining;
+		return this.state === E.joining;
 	}
 	isLeaving() {
-		return this.state === T.leaving;
+		return this.state === E.leaving;
 	}
-}, qe = class {
+}, Ke = class {
 	static request(e, t, n, r, i, a, o) {
-		if (C.XDomainRequest) {
-			let n = new C.XDomainRequest();
+		if (w.XDomainRequest) {
+			let n = new w.XDomainRequest();
 			return this.xdomainRequest(n, e, t, r, i, a, o);
 		}
-		if (C.XMLHttpRequest) {
-			let s = new C.XMLHttpRequest();
+		if (w.XMLHttpRequest) {
+			let s = new w.XMLHttpRequest();
 			return this.xhrRequest(s, e, t, n, r, i, a, o);
 		}
-		if (C.fetch && C.AbortController) return this.fetchRequest(e, t, n, r, i, a, o);
+		if (w.fetch && w.AbortController) return this.fetchRequest(e, t, n, r, i, a, o);
 		throw Error("No suitable XMLHttpRequest implementation found");
 	}
 	static fetchRequest(e, t, n, r, i, a, o) {
@@ -1175,7 +1175,7 @@ var we = (e, t, n = {}) => {
 			headers: n,
 			body: r
 		}, c = null;
-		return i && (c = new AbortController(), setTimeout(() => c.abort(), i), s.signal = c.signal), C.fetch(t, s).then((e) => e.text()).then((e) => this.parseJSON(e)).then((e) => o && o(e)).catch((e) => {
+		return i && (c = new AbortController(), setTimeout(() => c.abort(), i), s.signal = c.signal), w.fetch(t, s).then((e) => e.text()).then((e) => this.parseJSON(e)).then((e) => o && o(e)).catch((e) => {
 			e.name === "AbortError" && a ? a() : o && o(null);
 		}), c;
 	}
@@ -1189,7 +1189,7 @@ var we = (e, t, n = {}) => {
 		e.open(t, n, !0), e.timeout = a;
 		for (let [t, n] of Object.entries(r)) e.setRequestHeader(t, n);
 		return e.onerror = () => s && s(null), e.onreadystatechange = () => {
-			e.readyState === He.complete && s && s(this.parseJSON(e.responseText));
+			e.readyState === Ve.complete && s && s(this.parseJSON(e.responseText));
 		}, o && (e.ontimeout = o), e.send(i), e;
 	}
 	static parseJSON(e) {
@@ -1212,28 +1212,28 @@ var we = (e, t, n = {}) => {
 	static appendParams(e, t) {
 		return Object.keys(t).length === 0 ? e : `${e}${e.match(/\?/) ? "&" : "?"}${this.serialize(t)}`;
 	}
-}, Je = (e) => {
+}, qe = (e) => {
 	let t = "", n = new Uint8Array(e), r = n.byteLength;
 	for (let e = 0; e < r; e++) t += String.fromCharCode(n[e]);
 	return btoa(t);
-}, Ye = class {
+}, Je = class {
 	constructor(e, t) {
-		t && t.length === 2 && t[1].startsWith(Ue) && (this.authToken = atob(t[1].slice(Ue.length))), this.endPoint = null, this.token = null, this.skipHeartbeat = !0, this.reqs = /* @__PURE__ */ new Set(), this.awaitingBatchAck = !1, this.currentBatch = null, this.currentBatchTimer = null, this.batchBuffer = [], this.onopen = function() {}, this.onerror = function() {}, this.onmessage = function() {}, this.onclose = function() {}, this.pollEndpoint = this.normalizeEndpoint(e), this.readyState = w.connecting, setTimeout(() => this.poll(), 0);
+		t && t.length === 2 && t[1].startsWith(He) && (this.authToken = atob(t[1].slice(He.length))), this.endPoint = null, this.token = null, this.skipHeartbeat = !0, this.reqs = /* @__PURE__ */ new Set(), this.awaitingBatchAck = !1, this.currentBatch = null, this.currentBatchTimer = null, this.batchBuffer = [], this.onopen = function() {}, this.onerror = function() {}, this.onmessage = function() {}, this.onclose = function() {}, this.pollEndpoint = this.normalizeEndpoint(e), this.readyState = T.connecting, setTimeout(() => this.poll(), 0);
 	}
 	normalizeEndpoint(e) {
-		return e.replace("ws://", "http://").replace("wss://", "https://").replace(RegExp("(.*)/" + Ve.websocket), "$1/" + Ve.longpoll);
+		return e.replace("ws://", "http://").replace("wss://", "https://").replace(RegExp("(.*)/" + Be.websocket), "$1/" + Be.longpoll);
 	}
 	endpointURL() {
-		return qe.appendParams(this.pollEndpoint, { token: this.token });
+		return Ke.appendParams(this.pollEndpoint, { token: this.token });
 	}
 	closeAndRetry(e, t, n) {
-		this.close(e, t, n), this.readyState = w.connecting;
+		this.close(e, t, n), this.readyState = T.connecting;
 	}
 	ontimeout() {
 		this.onerror("timeout"), this.closeAndRetry(1005, "timeout", !1);
 	}
 	isActive() {
-		return this.readyState === w.open || this.readyState === w.connecting;
+		return this.readyState === T.open || this.readyState === T.connecting;
 	}
 	poll() {
 		let e = { Accept: "application/json" };
@@ -1256,7 +1256,7 @@ var we = (e, t, n = {}) => {
 					this.poll();
 					break;
 				case 410:
-					this.readyState = w.open, this.onopen({}), this.poll();
+					this.readyState = T.open, this.onopen({}), this.poll();
 					break;
 				case 403:
 					this.onerror(403), this.close(1008, "forbidden", !1);
@@ -1270,20 +1270,20 @@ var we = (e, t, n = {}) => {
 		});
 	}
 	send(e) {
-		typeof e != "string" && (e = Je(e)), this.currentBatch ? this.currentBatch.push(e) : this.awaitingBatchAck ? this.batchBuffer.push(e) : (this.currentBatch = [e], this.currentBatchTimer = setTimeout(() => {
+		typeof e != "string" && (e = qe(e)), this.currentBatch ? this.currentBatch.push(e) : this.awaitingBatchAck ? this.batchBuffer.push(e) : (this.currentBatch = [e], this.currentBatchTimer = setTimeout(() => {
 			this.batchSend(this.currentBatch), this.currentBatch = null;
 		}, 0));
 	}
 	batchSend(e, t = 0) {
 		this.awaitingBatchAck = !0;
-		let n = t + Be, r = e.slice(t, n);
+		let n = t + ze, r = e.slice(t, n);
 		this.ajax("POST", { "Content-Type": "application/x-ndjson" }, r.join("\n"), () => this.onerror("timeout"), (t) => {
 			!t || t.status !== 200 ? (this.awaitingBatchAck = !1, this.onerror(t && t.status), this.closeAndRetry(1011, "internal server error", !1)) : n < e.length ? this.batchSend(e, n) : this.batchBuffer.length > 0 ? (this.batchSend(this.batchBuffer), this.batchBuffer = []) : this.awaitingBatchAck = !1;
 		});
 	}
 	close(e, t, n) {
 		for (let e of this.reqs) e.abort();
-		this.readyState = w.closed;
+		this.readyState = T.closed;
 		let r = Object.assign({
 			code: 1e3,
 			reason: void 0,
@@ -1297,13 +1297,13 @@ var we = (e, t, n = {}) => {
 	}
 	ajax(e, t, n, r, i) {
 		let a;
-		a = qe.request(e, this.endpointURL(), t, n, this.timeout, () => {
+		a = Ke.request(e, this.endpointURL(), t, n, this.timeout, () => {
 			this.reqs.delete(a), r();
 		}, (e) => {
 			this.reqs.delete(a), this.isActive() && i(e);
 		}), this.reqs.add(a);
 	}
-}, Xe = class e {
+}, Ye = class e {
 	constructor(t, n = {}) {
 		let r = n.events || {
 			state: "presence_state",
@@ -1390,7 +1390,7 @@ var we = (e, t, n = {}) => {
 	static clone(e) {
 		return JSON.parse(JSON.stringify(e));
 	}
-}, Ze = {
+}, Xe = {
 	HEADER_LENGTH: 1,
 	META_LENGTH: 4,
 	KINDS: {
@@ -1474,7 +1474,7 @@ var we = (e, t, n = {}) => {
 			join_ref: c,
 			ref: l,
 			topic: u,
-			event: E.reply,
+			event: D.reply,
 			payload: f
 		};
 	},
@@ -1490,25 +1490,25 @@ var we = (e, t, n = {}) => {
 			payload: e.slice(a, e.byteLength)
 		};
 	}
-}, Qe = class {
+}, Ze = class {
 	constructor(e, t = {}) {
 		this.stateChangeCallbacks = {
 			open: [],
 			close: [],
 			error: [],
 			message: []
-		}, this.channels = [], this.sendBuffer = [], this.ref = 0, this.fallbackRef = null, this.timeout = t.timeout || Re, this.transport = t.transport || C.WebSocket || Ye, this.conn = void 0, this.primaryPassedHealthCheck = !1, this.longPollFallbackMs = t.longPollFallbackMs, this.fallbackTimer = null;
+		}, this.channels = [], this.sendBuffer = [], this.ref = 0, this.fallbackRef = null, this.timeout = t.timeout || Le, this.transport = t.transport || w.WebSocket || Je, this.conn = void 0, this.primaryPassedHealthCheck = !1, this.longPollFallbackMs = t.longPollFallbackMs, this.fallbackTimer = null;
 		let n = null;
 		try {
-			n = C && C.sessionStorage;
+			n = w && w.sessionStorage;
 		} catch {}
-		this.sessionStore = t.sessionStorage || n, this.establishedConnections = 0, this.defaultEncoder = Ze.encode.bind(Ze), this.defaultDecoder = Ze.decode.bind(Ze), this.closeWasClean = !0, this.disconnecting = !1, this.binaryType = t.binaryType || "arraybuffer", this.connectClock = 1, this.pageHidden = !1, this.encode = void 0, this.decode = void 0, this.transport === Ye ? (this.encode = this.defaultEncoder, this.decode = this.defaultDecoder) : (this.encode = t.encode || this.defaultEncoder, this.decode = t.decode || this.defaultDecoder);
+		this.sessionStore = t.sessionStorage || n, this.establishedConnections = 0, this.defaultEncoder = Xe.encode.bind(Xe), this.defaultDecoder = Xe.decode.bind(Xe), this.closeWasClean = !0, this.disconnecting = !1, this.binaryType = t.binaryType || "arraybuffer", this.connectClock = 1, this.pageHidden = !1, this.encode = void 0, this.decode = void 0, this.transport === Je ? (this.encode = this.defaultEncoder, this.decode = this.defaultDecoder) : (this.encode = t.encode || this.defaultEncoder, this.decode = t.decode || this.defaultDecoder);
 		let r = null;
-		Ie && Ie.addEventListener && (Ie.addEventListener("pagehide", (e) => {
+		Fe && Fe.addEventListener && (Fe.addEventListener("pagehide", (e) => {
 			this.conn && (this.disconnect(), r = this.connectClock);
-		}), Ie.addEventListener("pageshow", (e) => {
+		}), Fe.addEventListener("pageshow", (e) => {
 			r === this.connectClock && (r = null, this.connect());
-		}), Ie.addEventListener("visibilitychange", () => {
+		}), Fe.addEventListener("visibilitychange", () => {
 			document.visibilityState === "hidden" ? this.pageHidden = !0 : (this.pageHidden = !1, !this.isConnected() && !this.closeWasClean && this.teardown(() => this.connect()));
 		})), this.heartbeatIntervalMs = t.heartbeatIntervalMs || 3e4, this.autoSendHeartbeat = t.autoSendHeartbeat ?? !0, this.heartbeatCallback = t.heartbeatCallback ?? (() => {}), this.rejoinAfterMs = (e) => t.rejoinAfterMs ? t.rejoinAfterMs(e) : [
 			1e3,
@@ -1526,14 +1526,14 @@ var we = (e, t, n = {}) => {
 			2e3
 		][e - 1] || 5e3, this.logger = t.logger || null, !this.logger && t.debug && (this.logger = (e, t, n) => {
 			console.log(`${e}: ${t}`, n);
-		}), this.longpollerTimeout = t.longpollerTimeout || 2e4, this.params = Pe(t.params || {}), this.endPoint = `${e}/${Ve.websocket}`, this.vsn = t.vsn || Le, this.heartbeatTimeoutTimer = null, this.heartbeatTimer = null, this.heartbeatSentAt = null, this.pendingHeartbeatRef = null, this.reconnectTimer = new Ge(() => {
+		}), this.longpollerTimeout = t.longpollerTimeout || 2e4, this.params = Ne(t.params || {}), this.endPoint = `${e}/${Be.websocket}`, this.vsn = t.vsn || Ie, this.heartbeatTimeoutTimer = null, this.heartbeatTimer = null, this.heartbeatSentAt = null, this.pendingHeartbeatRef = null, this.reconnectTimer = new We(() => {
 			this.pageHidden ? (this.log("Not reconnecting as page is hidden!"), this.teardown()) : this.teardown(async () => {
 				t.beforeReconnect && await t.beforeReconnect(), this.connect();
 			});
-		}, this.reconnectAfterMs), this.authToken = t.authToken && Pe(t.authToken);
+		}, this.reconnectAfterMs), this.authToken = t.authToken && Ne(t.authToken);
 	}
 	getLongPollTransport() {
-		return Ye;
+		return Je;
 	}
 	replaceTransport(e) {
 		this.connectClock++, this.closeWasClean = !0, clearTimeout(this.fallbackTimer), this.reconnectTimer.reset(), this.conn &&= (this.conn.close(), null), this.transport = e;
@@ -1542,7 +1542,7 @@ var we = (e, t, n = {}) => {
 		return location.protocol.match(/^https/) ? "wss" : "ws";
 	}
 	endPointURL() {
-		let e = qe.appendParams(qe.appendParams(this.endPoint, this.params()), { vsn: this.vsn });
+		let e = Ke.appendParams(Ke.appendParams(this.endPoint, this.params()), { vsn: this.vsn });
 		return e.charAt(0) === "/" ? e.charAt(1) === "/" ? `${this.protocol()}:${e}` : `${this.protocol()}://${location.host}${e}` : e;
 	}
 	disconnect(e, t, n) {
@@ -1551,7 +1551,7 @@ var we = (e, t, n = {}) => {
 		}, t, n);
 	}
 	connect(e) {
-		e && (console && console.log("passing params to connect is deprecated. Instead pass :params to the Socket constructor"), this.params = Pe(e)), (!this.conn || this.disconnecting) && (this.longPollFallbackMs && this.transport !== Ye ? this.connectWithFallback(Ye, this.longPollFallbackMs) : this.transportConnect());
+		e && (console && console.log("passing params to connect is deprecated. Instead pass :params to the Socket constructor"), this.params = Ne(e)), (!this.conn || this.disconnecting) && (this.longPollFallbackMs && this.transport !== Je ? this.connectWithFallback(Je, this.longPollFallbackMs) : this.transportConnect());
 	}
 	log(e, t, n) {
 		this.logger && this.logger(e, t, n);
@@ -1593,12 +1593,12 @@ var we = (e, t, n = {}) => {
 		return !0;
 	}
 	transportName(e) {
-		return e === Ye ? "LongPoll" : e.name;
+		return e === Je ? "LongPoll" : e.name;
 	}
 	transportConnect() {
 		this.connectClock++, this.closeWasClean = !1;
 		let e;
-		this.authToken && (e = ["phoenix", `${Ue}${btoa(this.authToken()).replace(/=/g, "")}`]), this.conn = new this.transport(this.endPointURL(), e), this.conn.binaryType = this.binaryType, this.conn.timeout = this.longpollerTimeout, this.conn.onopen = () => this.onConnOpen(), this.conn.onerror = (e) => this.onConnError(e), this.conn.onmessage = (e) => this.onConnMessage(e), this.conn.onclose = (e) => this.onConnClose(e);
+		this.authToken && (e = ["phoenix", `${He}${btoa(this.authToken()).replace(/=/g, "")}`]), this.conn = new this.transport(this.endPointURL(), e), this.conn.binaryType = this.binaryType, this.conn.timeout = this.longpollerTimeout, this.conn.onopen = () => this.onConnOpen(), this.conn.onerror = (e) => this.onConnError(e), this.conn.onmessage = (e) => this.onConnMessage(e), this.conn.onclose = (e) => this.onConnClose(e);
 	}
 	getSession(e) {
 		return this.sessionStore && this.sessionStore.getItem(e);
@@ -1638,7 +1638,7 @@ var we = (e, t, n = {}) => {
 			} catch (e) {
 				this.log("error", "error in heartbeat callback", e);
 			}
-			this.triggerChanError(/* @__PURE__ */ Error("heartbeat timeout")), this.closeWasClean = !1, this.teardown(() => this.reconnectTimer.scheduleTimeout(), ze, "heartbeat timeout");
+			this.triggerChanError(/* @__PURE__ */ Error("heartbeat timeout")), this.closeWasClean = !1, this.teardown(() => this.reconnectTimer.scheduleTimeout(), Re, "heartbeat timeout");
 		}
 	}
 	resetHeartbeat() {
@@ -1659,7 +1659,7 @@ var we = (e, t, n = {}) => {
 		}, 150 * n);
 	}
 	waitForSocketClosed(e, t, n = 1) {
-		n === 5 || e.readyState === w.closed ? t() : setTimeout(() => {
+		n === 5 || e.readyState === T.closed ? t() : setTimeout(() => {
 			this.waitForSocketClosed(e, t, n + 1);
 		}, 150 * n);
 	}
@@ -1673,14 +1673,14 @@ var we = (e, t, n = {}) => {
 	}
 	triggerChanError(e) {
 		this.channels.forEach((t) => {
-			t.isErrored() || t.isLeaving() || t.isClosed() || t.trigger(E.error, e);
+			t.isErrored() || t.isLeaving() || t.isClosed() || t.trigger(D.error, e);
 		});
 	}
 	connectionState() {
 		switch (this.conn && this.conn.readyState) {
-			case w.connecting: return "connecting";
-			case w.open: return "open";
-			case w.closing: return "closing";
+			case T.connecting: return "connecting";
+			case T.open: return "open";
+			case T.closing: return "closing";
 			default: return "closed";
 		}
 	}
@@ -1694,7 +1694,7 @@ var we = (e, t, n = {}) => {
 		for (let t in this.stateChangeCallbacks) this.stateChangeCallbacks[t] = this.stateChangeCallbacks[t].filter(([t]) => e.indexOf(t) === -1);
 	}
 	channel(e, t = {}) {
-		let n = new Ke(e, t, this);
+		let n = new Ge(e, t, this);
 		return this.channels.push(n), n;
 	}
 	push(e) {
@@ -1771,10 +1771,10 @@ var we = (e, t, n = {}) => {
 		let t = this.channels.find((t) => t.topic === e && (t.isJoined() || t.isJoining()));
 		t && (this.hasLogger() && this.log("transport", `leaving duplicate topic "${e}"`), t.leave());
 	}
-}, $e = class e {
+}, Qe = class e {
 	constructor(t, n) {
-		let r = nt(n);
-		this.presence = new Xe(t.getChannel(), r), this.presence.onJoin((n, r, i) => {
+		let r = tt(n);
+		this.presence = new Ye(t.getChannel(), r), this.presence.onJoin((n, r, i) => {
 			let a = e.onJoinPayload(n, r, i);
 			t.getChannel().trigger("presence", a);
 		}), this.presence.onLeave((n, r, i) => {
@@ -1788,55 +1788,55 @@ var we = (e, t, n = {}) => {
 		return e.transformState(this.presence.state);
 	}
 	static transformState(e) {
-		return e = tt(e), Object.getOwnPropertyNames(e).reduce((t, n) => (t[n] = et(e[n]), t), {});
+		return e = et(e), Object.getOwnPropertyNames(e).reduce((t, n) => (t[n] = $e(e[n]), t), {});
 	}
 	static onJoinPayload(e, t, n) {
 		return {
 			event: "join",
 			key: e,
-			currentPresences: rt(t),
-			newPresences: et(n)
+			currentPresences: nt(t),
+			newPresences: $e(n)
 		};
 	}
 	static onLeavePayload(e, t, n) {
 		return {
 			event: "leave",
 			key: e,
-			currentPresences: rt(t),
-			leftPresences: et(n)
+			currentPresences: nt(t),
+			leftPresences: $e(n)
 		};
 	}
 };
-function et(e) {
+function $e(e) {
 	return e.metas.map((e) => {
 		let t = Object.getOwnPropertyDescriptors(e), n = Object.defineProperties({}, t);
 		return n.presence_ref = n.phx_ref, delete n.phx_ref, delete n.phx_ref_prev, n;
 	});
 }
-function tt(e) {
+function et(e) {
 	return JSON.parse(JSON.stringify(e));
 }
-function nt(e) {
+function tt(e) {
 	return e?.events && { events: e.events };
 }
-function rt(e) {
-	return e?.metas ? et(e) : [];
+function nt(e) {
+	return e?.metas ? $e(e) : [];
 }
 // node_modules/@supabase/realtime-js/dist/module/RealtimePresence.js
-var it;
+var rt;
 (function(e) {
 	e.SYNC = "sync", e.JOIN = "join", e.LEAVE = "leave";
-})(it ||= {});
-var at = class {
+})(rt ||= {});
+var it = class {
 	get state() {
 		return this.presenceAdapter.state;
 	}
 	constructor(e, t) {
-		this.channel = e, this.presenceAdapter = new $e(this.channel.channelAdapter, t);
+		this.channel = e, this.presenceAdapter = new Qe(this.channel.channelAdapter, t);
 	}
 };
 // node_modules/@supabase/realtime-js/dist/module/lib/normalizeChannelError.js
-function ot(e) {
+function at(e) {
 	if (e instanceof Error) return e;
 	if (typeof e == "string") return Error(e);
 	if (e && typeof e == "object") {
@@ -1850,9 +1850,9 @@ function ot(e) {
 	return /* @__PURE__ */ Error("channel error: connection lost");
 }
 // node_modules/@supabase/realtime-js/dist/module/phoenix/channelAdapter.js
-var st = class {
+var ot = class {
 	constructor(e, t, n) {
-		let r = ct(n);
+		let r = st(n);
 		this.channel = e.getSocket().channel(t, r), this.socket = e;
 	}
 	get state() {
@@ -1909,19 +1909,19 @@ var st = class {
 		this.channel.joinPush.payload = () => Object.assign(Object.assign({}, t), e);
 	}
 	canPush() {
-		return this.socket.isConnected() && this.state === x.joined;
+		return this.socket.isConnected() && this.state === S.joined;
 	}
 	isJoined() {
-		return this.state === x.joined;
+		return this.state === S.joined;
 	}
 	isJoining() {
-		return this.state === x.joining;
+		return this.state === S.joining;
 	}
 	isClosed() {
-		return this.state === x.closed;
+		return this.state === S.closed;
 	}
 	isLeaving() {
-		return this.state === x.leaving;
+		return this.state === S.leaving;
 	}
 	updateFilterBindings(e) {
 		this.channel.filterBindings = e;
@@ -1933,7 +1933,7 @@ var st = class {
 		return this.channel;
 	}
 };
-function ct(e) {
+function st(e) {
 	return { config: Object.assign({
 		broadcast: {
 			ack: !1,
@@ -1947,23 +1947,23 @@ function ct(e) {
 	}, e.config) };
 }
 // node_modules/@supabase/realtime-js/dist/module/RealtimePostgresFilterBuilder.js
-var lt = /[,()"\\]/, ut = (e) => lt.test(e) || e !== e.trim(), dt = (e) => `"${e.replace(/\\/g, "\\\\").replace(/"/g, "\\\"")}"`, ft = (e) => {
+var ct = /[,()"\\]/, lt = (e) => ct.test(e) || e !== e.trim(), ut = (e) => `"${e.replace(/\\/g, "\\\\").replace(/"/g, "\\\"")}"`, dt = (e) => {
 	let t = e === null ? "null" : String(e);
-	return ut(t) ? dt(t) : t;
-}, pt = (e) => e === null ? "null" : String(e), mt = (e, t) => {
+	return lt(t) ? ut(t) : t;
+}, ft = (e) => e === null ? "null" : String(e), pt = (e, t) => {
 	if (e === "in") {
 		let e = Array.isArray(t) ? t : [t];
 		if (e.length === 0) throw Error("Realtime `in` filter requires at least one value.");
-		return `in.(${Array.from(new Set(e)).map((e) => ft(e)).join(",")})`;
+		return `in.(${Array.from(new Set(e)).map((e) => dt(e)).join(",")})`;
 	}
-	return e === "is" ? `is.${pt(t)}` : `${e}.${ft(t)}`;
-}, ht = class {
+	return e === "is" ? `is.${ft(t)}` : `${e}.${dt(t)}`;
+}, mt = class {
 	constructor() {
 		this.filters = [];
 	}
 	add(e, t, n, r = !1) {
 		let i = r ? "not." : "";
-		return this.filters.push(`${e}=${i}${mt(t, n)}`), this;
+		return this.filters.push(`${e}=${i}${pt(t, n)}`), this;
 	}
 	eq(e, t) {
 		return this.add(e, "eq", t);
@@ -2013,19 +2013,19 @@ var lt = /[,()"\\]/, ut = (e) => lt.test(e) || e !== e.trim(), dt = (e) => `"${e
 	toString() {
 		return this.build();
 	}
-}, gt;
+}, ht;
 (function(e) {
 	e.ALL = "*", e.INSERT = "INSERT", e.UPDATE = "UPDATE", e.DELETE = "DELETE";
-})(gt ||= {});
-var _t;
+})(ht ||= {});
+var gt;
 (function(e) {
 	e.BROADCAST = "broadcast", e.PRESENCE = "presence", e.POSTGRES_CHANGES = "postgres_changes", e.SYSTEM = "system";
-})(_t ||= {});
-var D;
+})(gt ||= {});
+var O;
 (function(e) {
 	e.SUBSCRIBED = "SUBSCRIBED", e.TIMED_OUT = "TIMED_OUT", e.CLOSED = "CLOSED", e.CHANNEL_ERROR = "CHANNEL_ERROR";
-})(D ||= {});
-var vt = class e {
+})(O ||= {});
+var _t = class e {
 	get state() {
 		return this.channelAdapter.state;
 	}
@@ -2055,30 +2055,30 @@ var vt = class e {
 				enabled: !1
 			},
 			private: !1
-		}, t.config), this.channelAdapter = new st(this.socket.socketAdapter, e, this.params), this.presence = new at(this), this._onClose(() => {
+		}, t.config), this.channelAdapter = new ot(this.socket.socketAdapter, e, this.params), this.presence = new it(this), this._onClose(() => {
 			this.socket._remove(this);
-		}), this._updateFilterTransform(), this.broadcastEndpointURL = Ne(this.socket.socketAdapter.endPointURL()), this.private = this.params.config.private || !1, !this.private && this.params.config?.broadcast?.replay) throw Error(`tried to use replay on public channel '${this.topic}'. It must be a private channel.`);
+		}), this._updateFilterTransform(), this.broadcastEndpointURL = Me(this.socket.socketAdapter.endPointURL()), this.private = this.params.config.private || !1, !this.private && this.params.config?.broadcast?.replay) throw Error(`tried to use replay on public channel '${this.topic}'. It must be a private channel.`);
 	}
 	subscribe(e, t = this.timeout) {
 		if (this.socket.isConnected() || this.socket.connect(), this.channelAdapter.isClosed()) {
-			let { config: { broadcast: n, presence: r, private: i, postgres_changes_options: a } } = this.params, o = this.bindings.postgres_changes?.map((e) => e.filter) ?? [], s = !!this.bindings[_t.PRESENCE] && this.bindings[_t.PRESENCE].length > 0 || this.params.config.presence?.enabled === !0, c = {}, l = Object.assign({
+			let { config: { broadcast: n, presence: r, private: i, postgres_changes_options: a } } = this.params, o = this.bindings.postgres_changes?.map((e) => e.filter) ?? [], s = !!this.bindings[gt.PRESENCE] && this.bindings[gt.PRESENCE].length > 0 || this.params.config.presence?.enabled === !0, c = {}, l = Object.assign({
 				broadcast: n,
 				presence: Object.assign(Object.assign({}, r), { enabled: s }),
 				postgres_changes: o,
 				private: i
 			}, a ? { postgres_changes_options: a } : {});
 			this.socket.accessTokenValue && (c.access_token = this.socket.accessTokenValue), this._onError((t) => {
-				e?.(D.CHANNEL_ERROR, ot(t));
-			}), this._onClose(() => e?.(D.CLOSED)), this.updateJoinPayload(Object.assign({ config: l }, c)), this._updateFilterMessage();
-			let u = a?.wait && o.length > 0 ? Math.max(t, (a.timeout ?? ye) + be) : t;
+				e?.(O.CHANNEL_ERROR, at(t));
+			}), this._onClose(() => e?.(O.CLOSED)), this.updateJoinPayload(Object.assign({ config: l }, c)), this._updateFilterMessage();
+			let u = a?.wait && o.length > 0 ? Math.max(t, (a.timeout ?? ve) + ye) : t;
 			this.channelAdapter.subscribe(u).receive("ok", async ({ postgres_changes: t }) => {
-				this.socket._isManualToken() || this.socket.setAuth(), t === void 0 ? e?.(D.SUBSCRIBED) : this._updatePostgresBindings(t, e);
+				this.socket._isManualToken() || this.socket.setAuth(), t === void 0 ? e?.(O.SUBSCRIBED) : this._updatePostgresBindings(t, e);
 			}).receive("error", (t) => {
-				this.state = x.errored;
+				this.state = S.errored;
 				let n = Object.values(t).join(", ") || "error";
-				e?.(D.CHANNEL_ERROR, Error(n, { cause: t }));
+				e?.(O.CHANNEL_ERROR, Error(n, { cause: t }));
 			}).receive("timeout", () => {
-				e?.(D.TIMED_OUT);
+				e?.(O.TIMED_OUT);
 			});
 		}
 		return this;
@@ -2089,11 +2089,11 @@ var vt = class e {
 			let i = r[o], { filter: { event: s, schema: c, table: l, filter: u } } = i, d = t && t[o];
 			if (d && d.event === s && e.isFilterValueEqual(d.schema, c) && e.isFilterValueEqual(d.table, l) && e.isFilterValueEqual(d.filter, u)) a.push(Object.assign(Object.assign({}, i), { id: d.id }));
 			else {
-				this.unsubscribe(), this.state = x.errored, n?.(D.CHANNEL_ERROR, /* @__PURE__ */ Error("mismatch between server and client bindings for postgres changes"));
+				this.unsubscribe(), this.state = S.errored, n?.(O.CHANNEL_ERROR, /* @__PURE__ */ Error("mismatch between server and client bindings for postgres changes"));
 				return;
 			}
 		}
-		this.bindings.postgres_changes = a, this.state != x.errored && n && n(D.SUBSCRIBED);
+		this.bindings.postgres_changes = a, this.state != S.errored && n && n(O.SUBSCRIBED);
 	}
 	presenceState() {
 		return this.presence.state;
@@ -2112,7 +2112,7 @@ var vt = class e {
 		}, e);
 	}
 	on(e, t, n) {
-		let r = this.channelAdapter.isJoined() || this.channelAdapter.isJoining(), i = e === _t.PRESENCE || e === _t.POSTGRES_CHANGES;
+		let r = this.channelAdapter.isJoined() || this.channelAdapter.isJoining(), i = e === gt.PRESENCE || e === gt.POSTGRES_CHANGES;
 		if (r && i) throw this.socket.log("channel", `cannot add \`${e}\` callbacks for ${this.topic} after \`subscribe()\`.`), Error(`cannot add \`${e}\` callbacks for ${this.topic} after \`subscribe()\`.`);
 		return this._on(e, t, n);
 	}
@@ -2200,7 +2200,7 @@ var vt = class e {
 	}
 	_on(t, n, r) {
 		let i = t.toLocaleLowerCase(), a = n?.filter;
-		if ((a instanceof ht || typeof a == "object" && a && typeof a.build == "function") && (n = Object.assign(Object.assign({}, n), { filter: a.build() })), i === _t.POSTGRES_CHANGES && this.bindings[i]?.find((t) => e.isSamePostgresFilter(t.filter, n))) return this.socket.log("error", `duplicate \`postgres_changes\` binding for ${this.topic} ignored`, n), this;
+		if ((a instanceof mt || typeof a == "object" && a && typeof a.build == "function") && (n = Object.assign(Object.assign({}, n), { filter: a.build() })), i === gt.POSTGRES_CHANGES && this.bindings[i]?.find((t) => e.isSamePostgresFilter(t.filter, n))) return this.socket.log("error", `duplicate \`postgres_changes\` binding for ${this.topic} ignored`, n), this;
 		let o = this.channelAdapter.on(t, r), s = {
 			type: i,
 			filter: n,
@@ -2239,7 +2239,7 @@ var vt = class e {
 		});
 	}
 	_notThisChannelEvent(e, t) {
-		let { close: n, error: r, leave: i, join: a } = xe;
+		let { close: n, error: r, leave: i, join: a } = be;
 		return t && [
 			n,
 			r,
@@ -2280,11 +2280,11 @@ var vt = class e {
 			new: {},
 			old: {}
 		};
-		return (e.type === "INSERT" || e.type === "UPDATE") && (t.new = we(e.columns, e.record)), (e.type === "UPDATE" || e.type === "DELETE") && (t.old = we(e.columns, e.old_record)), t;
+		return (e.type === "INSERT" || e.type === "UPDATE") && (t.new = Ce(e.columns, e.record)), (e.type === "UPDATE" || e.type === "DELETE") && (t.old = Ce(e.columns, e.old_record)), t;
 	}
-}, yt = class {
+}, vt = class {
 	constructor(e, t) {
-		this.socket = new Qe(e, t);
+		this.socket = new Ze(e, t);
 	}
 	get timeout() {
 		return this.socket.timeout;
@@ -2369,10 +2369,10 @@ var vt = class e {
 		return this.socket.isConnected();
 	}
 	isConnecting() {
-		return this.socket.connectionState() == Se.connecting;
+		return this.socket.connectionState() == xe.connecting;
 	}
 	isDisconnecting() {
-		return this.socket.connectionState() == Se.closing;
+		return this.socket.connectionState() == xe.closing;
 	}
 	connectionState() {
 		return this.socket.connectionState();
@@ -2386,17 +2386,17 @@ var vt = class e {
 	getSocket() {
 		return this.socket;
 	}
-}, bt = {
+}, yt = {
 	HEARTBEAT_INTERVAL: 25e3,
 	RECONNECT_DELAY: 10,
 	HEARTBEAT_TIMEOUT_FALLBACK: 100
-}, xt = [
+}, bt = [
 	1e3,
 	2e3,
 	5e3,
 	1e4
-], St = 1e4;
-function Ct() {
+], xt = 1e4;
+function St() {
 	let e = /* @__PURE__ */ new Map();
 	return {
 		get length() {
@@ -2419,13 +2419,13 @@ function Ct() {
 		}
 	};
 }
-function wt() {
+function Ct() {
 	try {
 		if (typeof globalThis < "u" && globalThis.sessionStorage) return globalThis.sessionStorage;
 	} catch {}
-	return Ct();
+	return St();
 }
-var Tt = "\n  addEventListener(\"message\", (e) => {\n    if (e.data.event === \"start\") {\n      setInterval(() => postMessage({ event: \"keepAlive\" }), e.data.interval);\n    }\n  });", Et = class {
+var wt = "\n  addEventListener(\"message\", (e) => {\n    if (e.data.event === \"start\") {\n      setInterval(() => postMessage({ event: \"keepAlive\" }), e.data.interval);\n    }\n  });", Tt = class {
 	get endPoint() {
 		return this.socketAdapter.endPoint;
 	}
@@ -2469,10 +2469,10 @@ var Tt = "\n  addEventListener(\"message\", (e) => {\n    if (e.data.event === \
 		return this.socketAdapter.stateChangeCallbacks;
 	}
 	constructor(e, t) {
-		if (this.channels = [], this.accessTokenValue = null, this.accessToken = null, this.apiKey = null, this.httpEndpoint = "", this.headers = {}, this.params = {}, this.ref = 0, this.serializer = new Ce(), this._manuallySetToken = !1, this._authPromise = null, this._authGeneration = 0, this._workerHeartbeatTimer = void 0, this._pendingWorkerHeartbeatRef = null, this._pendingDisconnectTimer = null, this._disconnectOnEmptyChannelsAfterMs = 0, this._resolveFetch = (e) => e ? (...t) => e(...t) : (...e) => fetch(...e), !t?.params?.apikey) throw Error("API key is required to connect to Realtime");
+		if (this.channels = [], this.accessTokenValue = null, this.accessToken = null, this.apiKey = null, this.httpEndpoint = "", this.headers = {}, this.params = {}, this.ref = 0, this.serializer = new Se(), this._manuallySetToken = !1, this._authPromise = null, this._authGeneration = 0, this._workerHeartbeatTimer = void 0, this._pendingWorkerHeartbeatRef = null, this._pendingDisconnectTimer = null, this._disconnectOnEmptyChannelsAfterMs = 0, this._resolveFetch = (e) => e ? (...t) => e(...t) : (...e) => fetch(...e), !t?.params?.apikey) throw Error("API key is required to connect to Realtime");
 		this.apiKey = t.params.apikey;
 		let n = this._initializeOptions(t);
-		this.socketAdapter = new yt(e, n), this.httpEndpoint = Ne(e), this.fetch = this._resolveFetch(t?.fetch);
+		this.socketAdapter = new vt(e, n), this.httpEndpoint = Me(e), this.fetch = this._resolveFetch(t?.fetch);
 	}
 	connect() {
 		if (!(this.isConnecting() || this.isDisconnecting() || this.isConnected())) {
@@ -2515,7 +2515,7 @@ var Tt = "\n  addEventListener(\"message\", (e) => {\n    if (e.data.event === \
 		return this.socketAdapter.hasLogger();
 	}
 	connectionState() {
-		return this.socketAdapter.connectionState() || Se.closed;
+		return this.socketAdapter.connectionState() || xe.closed;
 	}
 	isConnected() {
 		return this.socketAdapter.isConnected();
@@ -2530,7 +2530,7 @@ var Tt = "\n  addEventListener(\"message\", (e) => {\n    if (e.data.event === \
 		let n = `realtime:${e}`, r = this.getChannels().find((e) => e.topic === n);
 		if (r) return r;
 		{
-			let n = new vt(`realtime:${e}`, t, this);
+			let n = new _t(`realtime:${e}`, t, this);
 			return this._cancelPendingDisconnect(), this.channels.push(n), n;
 		}
 	}
@@ -2581,9 +2581,9 @@ var Tt = "\n  addEventListener(\"message\", (e) => {\n    if (e.data.event === \
 		t === this._authGeneration && (this.accessToken ? this._manuallySetToken = !1 : r && (this._manuallySetToken = !0), this.accessTokenValue != n && (this.accessTokenValue = n, this.channels.forEach((e) => {
 			let t = {
 				access_token: n,
-				version: me
+				version: pe
 			};
-			e.updateJoinPayload(t), e.joinedOnce && e.channelAdapter.isJoined() && e.channelAdapter.push(xe.access_token, { access_token: n });
+			e.updateJoinPayload(t), e.joinedOnce && e.channelAdapter.isJoined() && e.channelAdapter.push(be.access_token, { access_token: n });
 		})));
 	}
 	async _waitForAuthIfNeeded() {
@@ -2632,7 +2632,7 @@ var Tt = "\n  addEventListener(\"message\", (e) => {\n    if (e.data.event === \
 		let t;
 		if (e) t = e;
 		else {
-			let e = new Blob([Tt], { type: "application/javascript" });
+			let e = new Blob([wt], { type: "application/javascript" });
 			t = URL.createObjectURL(e);
 		}
 		return t;
@@ -2640,13 +2640,13 @@ var Tt = "\n  addEventListener(\"message\", (e) => {\n    if (e.data.event === \
 	_initializeOptions(e) {
 		this.worker = e?.worker ?? !1, this.accessToken = e?.accessToken ?? null;
 		let t = {};
-		t.timeout = e?.timeout ?? ve, t.heartbeatIntervalMs = e?.heartbeatIntervalMs ?? bt.HEARTBEAT_INTERVAL, this._disconnectOnEmptyChannelsAfterMs = e?.disconnectOnEmptyChannelsAfterMs ?? 2 * (e?.heartbeatIntervalMs ?? bt.HEARTBEAT_INTERVAL), t.transport = e?.transport ?? pe.getWebSocketConstructor(), t.params = e?.params, t.logger = e?.logger, t.heartbeatCallback = this._wrapHeartbeatCallback(e?.heartbeatCallback), t.sessionStorage = e?.sessionStorage ?? wt(), t.reconnectAfterMs = e?.reconnectAfterMs ?? ((e) => xt[e - 1] || St);
-		let n, r, i = e?.vsn ?? _e;
+		t.timeout = e?.timeout ?? _e, t.heartbeatIntervalMs = e?.heartbeatIntervalMs ?? yt.HEARTBEAT_INTERVAL, this._disconnectOnEmptyChannelsAfterMs = e?.disconnectOnEmptyChannelsAfterMs ?? 2 * (e?.heartbeatIntervalMs ?? yt.HEARTBEAT_INTERVAL), t.transport = e?.transport ?? fe.getWebSocketConstructor(), t.params = e?.params, t.logger = e?.logger, t.heartbeatCallback = this._wrapHeartbeatCallback(e?.heartbeatCallback), t.sessionStorage = e?.sessionStorage ?? Ct(), t.reconnectAfterMs = e?.reconnectAfterMs ?? ((e) => bt[e - 1] || xt);
+		let n, r, i = e?.vsn ?? ge;
 		switch (i) {
-			case he:
+			case me:
 				n = (e, t) => t(JSON.stringify(e)), r = (e, t) => t(JSON.parse(e));
 				break;
-			case ge:
+			case he:
 				n = this.serializer.encode.bind(this.serializer), r = this.serializer.decode.bind(this.serializer);
 				break;
 			default: throw Error(`Unsupported serializer version: ${i}`);
@@ -2660,7 +2660,7 @@ var Tt = "\n  addEventListener(\"message\", (e) => {\n    if (e.data.event === \
 	async _reconnectAuth() {
 		await this._waitForAuthIfNeeded(), this.isConnected() || this.connect();
 	}
-}, Dt = class extends Error {
+}, Et = class extends Error {
 	constructor(e, t) {
 		super(e), this.name = "IcebergError", this.status = t.status, this.icebergType = t.icebergType, this.icebergCode = t.icebergCode, this.details = t.details, this.isCommitStateUnknown = t.icebergType === "CommitStateUnknownException" || [
 			500,
@@ -2678,18 +2678,18 @@ var Tt = "\n  addEventListener(\"message\", (e) => {\n    if (e.data.event === \
 		return this.status === 419;
 	}
 };
-function Ot(e, t, n) {
+function Dt(e, t, n) {
 	let r = new URL(t, e);
 	if (n) for (let [e, t] of Object.entries(n)) t !== void 0 && r.searchParams.set(e, t);
 	return r.toString();
 }
-async function kt(e) {
+async function Ot(e) {
 	return !e || e.type === "none" ? {} : e.type === "bearer" ? { Authorization: `Bearer ${e.token}` } : e.type === "header" ? { [e.name]: e.value } : e.type === "custom" ? await e.getHeaders() : {};
 }
-function At(e) {
+function kt(e) {
 	let t = e.fetchImpl ?? globalThis.fetch;
 	return { async request({ method: n, path: r, query: i, body: a, headers: o }) {
-		let s = Ot(e.baseUrl, r, i), c = await kt(e.auth), l = await t(s, {
+		let s = Dt(e.baseUrl, r, i), c = await Ot(e.auth), l = await t(s, {
 			method: n,
 			headers: {
 				...a ? { "Content-Type": "application/json" } : {},
@@ -2700,7 +2700,7 @@ function At(e) {
 		}), u = await l.text(), d = (l.headers.get("content-type") || "").includes("application/json"), f = d && u ? JSON.parse(u) : u;
 		if (!l.ok) {
 			let e = d ? f : void 0, t = e?.error;
-			throw new Dt(t?.message ?? `Request failed with status ${l.status}`, {
+			throw new Et(t?.message ?? `Request failed with status ${l.status}`, {
 				status: l.status,
 				icebergType: t?.type,
 				icebergCode: t?.code,
@@ -2714,15 +2714,15 @@ function At(e) {
 		};
 	} };
 }
-function jt(e) {
+function At(e) {
 	return e.join("");
 }
-var Mt = class {
+var jt = class {
 	constructor(e, t = "") {
 		this.client = e, this.prefix = t;
 	}
 	async listNamespaces(e) {
-		let t = e ? { parent: jt(e.namespace) } : void 0;
+		let t = e ? { parent: At(e.namespace) } : void 0;
 		return (await this.client.request({
 			method: "GET",
 			path: `${this.prefix}/namespaces`,
@@ -2743,23 +2743,23 @@ var Mt = class {
 	async dropNamespace(e) {
 		await this.client.request({
 			method: "DELETE",
-			path: `${this.prefix}/namespaces/${jt(e.namespace)}`
+			path: `${this.prefix}/namespaces/${At(e.namespace)}`
 		});
 	}
 	async loadNamespaceMetadata(e) {
 		return { properties: (await this.client.request({
 			method: "GET",
-			path: `${this.prefix}/namespaces/${jt(e.namespace)}`
+			path: `${this.prefix}/namespaces/${At(e.namespace)}`
 		})).data.properties };
 	}
 	async namespaceExists(e) {
 		try {
 			return await this.client.request({
 				method: "HEAD",
-				path: `${this.prefix}/namespaces/${jt(e.namespace)}`
+				path: `${this.prefix}/namespaces/${At(e.namespace)}`
 			}), !0;
 		} catch (e) {
-			if (e instanceof Dt && e.status === 404) return !1;
+			if (e instanceof Et && e.status === 404) return !1;
 			throw e;
 		}
 	}
@@ -2767,29 +2767,29 @@ var Mt = class {
 		try {
 			return await this.createNamespace(e, t);
 		} catch (e) {
-			if (e instanceof Dt && e.status === 409) return;
+			if (e instanceof Et && e.status === 409) return;
 			throw e;
 		}
 	}
 };
-function Nt(e) {
+function Mt(e) {
 	return e.join("");
 }
-var Pt = class {
+var Nt = class {
 	constructor(e, t = "", n) {
 		this.client = e, this.prefix = t, this.accessDelegation = n;
 	}
 	async listTables(e) {
 		return (await this.client.request({
 			method: "GET",
-			path: `${this.prefix}/namespaces/${Nt(e.namespace)}/tables`
+			path: `${this.prefix}/namespaces/${Mt(e.namespace)}/tables`
 		})).data.identifiers;
 	}
 	async createTable(e, t) {
 		let n = {};
 		return this.accessDelegation && (n["X-Iceberg-Access-Delegation"] = this.accessDelegation), (await this.client.request({
 			method: "POST",
-			path: `${this.prefix}/namespaces/${Nt(e.namespace)}/tables`,
+			path: `${this.prefix}/namespaces/${Mt(e.namespace)}/tables`,
 			body: t,
 			headers: n
 		})).data.metadata;
@@ -2797,7 +2797,7 @@ var Pt = class {
 	async updateTable(e, t) {
 		let n = await this.client.request({
 			method: "POST",
-			path: `${this.prefix}/namespaces/${Nt(e.namespace)}/tables/${e.name}`,
+			path: `${this.prefix}/namespaces/${Mt(e.namespace)}/tables/${e.name}`,
 			body: t
 		});
 		return {
@@ -2808,7 +2808,7 @@ var Pt = class {
 	async dropTable(e, t) {
 		await this.client.request({
 			method: "DELETE",
-			path: `${this.prefix}/namespaces/${Nt(e.namespace)}/tables/${e.name}`,
+			path: `${this.prefix}/namespaces/${Mt(e.namespace)}/tables/${e.name}`,
 			query: { purgeRequested: String(t?.purge ?? !1) }
 		});
 	}
@@ -2816,7 +2816,7 @@ var Pt = class {
 		let t = {};
 		return this.accessDelegation && (t["X-Iceberg-Access-Delegation"] = this.accessDelegation), (await this.client.request({
 			method: "GET",
-			path: `${this.prefix}/namespaces/${Nt(e.namespace)}/tables/${e.name}`,
+			path: `${this.prefix}/namespaces/${Mt(e.namespace)}/tables/${e.name}`,
 			headers: t
 		})).data.metadata;
 	}
@@ -2826,11 +2826,11 @@ var Pt = class {
 		try {
 			return await this.client.request({
 				method: "HEAD",
-				path: `${this.prefix}/namespaces/${Nt(e.namespace)}/tables/${e.name}`,
+				path: `${this.prefix}/namespaces/${Mt(e.namespace)}/tables/${e.name}`,
 				headers: t
 			}), !0;
 		} catch (e) {
-			if (e instanceof Dt && e.status === 404) return !1;
+			if (e instanceof Et && e.status === 404) return !1;
 			throw e;
 		}
 	}
@@ -2838,23 +2838,23 @@ var Pt = class {
 		try {
 			return await this.createTable(e, t);
 		} catch (n) {
-			if (n instanceof Dt && n.status === 409) return await this.loadTable({
+			if (n instanceof Et && n.status === 409) return await this.loadTable({
 				namespace: e.namespace,
 				name: t.name
 			});
 			throw n;
 		}
 	}
-}, Ft = class {
+}, Pt = class {
 	constructor(e) {
 		let t = "v1";
 		e.catalogName && (t += `/${e.catalogName}`);
 		let n = e.baseUrl.endsWith("/") ? e.baseUrl : `${e.baseUrl}/`;
-		this.client = At({
+		this.client = kt({
 			baseUrl: n,
 			auth: e.auth,
 			fetchImpl: e.fetch
-		}), this.accessDelegation = e.accessDelegation?.join(","), this.namespaceOps = new Mt(this.client, t), this.tableOps = new Pt(this.client, t, this.accessDelegation);
+		}), this.accessDelegation = e.accessDelegation?.join(","), this.namespaceOps = new jt(this.client, t), this.tableOps = new Nt(this.client, t, this.accessDelegation);
 	}
 	async listNamespaces(e) {
 		return this.namespaceOps.listNamespaces(e);
@@ -2897,37 +2897,37 @@ var Pt = class {
 	}
 };
 // node_modules/@supabase/storage-js/dist/index.mjs
-function It(e) {
+function Ft(e) {
 	"@babel/helpers - typeof";
-	return It = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {
+	return Ft = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {
 		return typeof e;
 	} : function(e) {
 		return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
-	}, It(e);
+	}, Ft(e);
 }
-function Lt(e, t) {
-	if (It(e) != "object" || !e) return e;
+function It(e, t) {
+	if (Ft(e) != "object" || !e) return e;
 	var n = e[Symbol.toPrimitive];
 	if (n !== void 0) {
 		var r = n.call(e, t || "default");
-		if (It(r) != "object") return r;
+		if (Ft(r) != "object") return r;
 		throw TypeError("@@toPrimitive must return a primitive value.");
 	}
 	return (t === "string" ? String : Number)(e);
 }
-function Rt(e) {
-	var t = Lt(e, "string");
-	return It(t) == "symbol" ? t : t + "";
+function Lt(e) {
+	var t = It(e, "string");
+	return Ft(t) == "symbol" ? t : t + "";
 }
-function zt(e, t, n) {
-	return (t = Rt(t)) in e ? Object.defineProperty(e, t, {
+function Rt(e, t, n) {
+	return (t = Lt(t)) in e ? Object.defineProperty(e, t, {
 		value: n,
 		enumerable: !0,
 		configurable: !0,
 		writable: !0
 	}) : e[t] = n, e;
 }
-function Bt(e, t) {
+function zt(e, t) {
 	var n = Object.keys(e);
 	if (Object.getOwnPropertySymbols) {
 		var r = Object.getOwnPropertySymbols(e);
@@ -2937,18 +2937,18 @@ function Bt(e, t) {
 	}
 	return n;
 }
-function O(e) {
+function k(e) {
 	for (var t = 1; t < arguments.length; t++) {
 		var n = arguments[t] == null ? {} : arguments[t];
-		t % 2 ? Bt(Object(n), !0).forEach(function(t) {
-			zt(e, t, n[t]);
-		}) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(n)) : Bt(Object(n)).forEach(function(t) {
+		t % 2 ? zt(Object(n), !0).forEach(function(t) {
+			Rt(e, t, n[t]);
+		}) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(n)) : zt(Object(n)).forEach(function(t) {
 			Object.defineProperty(e, t, Object.getOwnPropertyDescriptor(n, t));
 		});
 	}
 	return e;
 }
-var Vt = class extends Error {
+var Bt = class extends Error {
 	constructor(e, t = "storage", n, r) {
 		super(e), this.__isStorageError = !0, this.namespace = t, this.name = t === "vectors" ? "StorageVectorsError" : "StorageError", this.status = n, this.statusCode = r;
 	}
@@ -2961,44 +2961,44 @@ var Vt = class extends Error {
 		};
 	}
 };
-function Ht(e) {
+function Vt(e) {
 	return typeof e == "object" && !!e && "__isStorageError" in e;
 }
-var Ut = class extends Vt {
+var Ht = class extends Bt {
 	constructor(e, t, n, r = "storage", i) {
 		super(e, r, t, n), this.name = r === "vectors" ? "StorageVectorsApiError" : "StorageApiError", this.status = t, this.statusCode = n, this.code = i;
 	}
 	toJSON() {
-		return O(O({}, super.toJSON()), {}, { code: this.code });
+		return k(k({}, super.toJSON()), {}, { code: this.code });
 	}
-}, Wt = class extends Vt {
+}, Ut = class extends Bt {
 	constructor(e, t, n = "storage") {
 		super(e, n), this.name = n === "vectors" ? "StorageVectorsUnknownError" : "StorageUnknownError", this.originalError = t;
 	}
 };
-function Gt(e, t, n) {
-	let r = O({}, e), i = t.toLowerCase();
+function Wt(e, t, n) {
+	let r = k({}, e), i = t.toLowerCase();
 	for (let e of Object.keys(r)) e.toLowerCase() === i && delete r[e];
 	return r[i] = n, r;
 }
-function Kt(e) {
+function Gt(e) {
 	let t = {};
 	for (let [n, r] of Object.entries(e)) t[n.toLowerCase()] = r;
 	return t;
 }
-var qt = (e) => e ? (...t) => e(...t) : (...e) => fetch(...e), Jt = (e) => {
+var Kt = (e) => e ? (...t) => e(...t) : (...e) => fetch(...e), qt = (e) => {
 	if (typeof e != "object" || !e) return !1;
 	let t = Object.getPrototypeOf(e);
 	return (t === null || t === Object.prototype || Object.getPrototypeOf(t) === null) && !(Symbol.toStringTag in e) && !(Symbol.iterator in e);
-}, Yt = (e) => {
-	if (Array.isArray(e)) return e.map((e) => Yt(e));
+}, Jt = (e) => {
+	if (Array.isArray(e)) return e.map((e) => Jt(e));
 	if (typeof e == "function" || e !== Object(e)) return e;
 	let t = {};
 	return Object.entries(e).forEach(([e, n]) => {
 		let r = e.replace(/([-_][a-z])/gi, (e) => e.toUpperCase().replace(/[-_]/g, ""));
-		t[r] = Yt(n);
+		t[r] = Jt(n);
 	}), t;
-}, Xt = (e) => !e || typeof e != "string" || e.length === 0 || e.length > 100 || e.trim() !== e || e.includes("/") || e.includes("\\") ? !1 : /^[\w!.\*'() &$@=;:+,?-]+$/.test(e), Zt = (e) => e.split("/").map(encodeURIComponent).join("/"), Qt = (e) => {
+}, Yt = (e) => !e || typeof e != "string" || e.length === 0 || e.length > 100 || e.trim() !== e || e.includes("/") || e.includes("\\") ? !1 : /^[\w!.\*'() &$@=;:+,?-]+$/.test(e), Xt = (e) => e.split("/").map(encodeURIComponent).join("/"), Zt = (e) => {
 	if (typeof e == "object" && e) {
 		let t = e;
 		if (typeof t.msg == "string") return t.msg;
@@ -3011,33 +3011,33 @@ var qt = (e) => e ? (...t) => e(...t) : (...e) => fetch(...e), Jt = (e) => {
 		}
 	}
 	return JSON.stringify(e);
-}, $t = async (e, t, n, r) => {
+}, Qt = async (e, t, n, r) => {
 	if (typeof e == "object" && e && "json" in e && typeof e.json == "function") {
 		let n = e, i = parseInt(String(n.status), 10);
 		Number.isFinite(i) || (i = 500), n.json().then((e) => {
 			let n = e?.statusCode || e?.code || i + "";
-			t(new Ut(Qt(e), i, n, r, e?.code));
+			t(new Ht(Zt(e), i, n, r, e?.code));
 		}).catch(() => {
 			let e = i + "";
-			t(new Ut(n.statusText || `HTTP ${i} error`, i, e, r));
+			t(new Ht(n.statusText || `HTTP ${i} error`, i, e, r));
 		});
-	} else t(new Wt(Qt(e), e, r));
-}, en = (e, t, n, r) => {
+	} else t(new Ut(Zt(e), e, r));
+}, $t = (e, t, n, r) => {
 	let i = {
 		method: e,
 		headers: t?.headers || {}
 	};
-	if (e === "GET" || e === "HEAD" || !r) return O(O({}, i), n);
-	if (Jt(r)) {
+	if (e === "GET" || e === "HEAD" || !r) return k(k({}, i), n);
+	if (qt(r)) {
 		let e = t?.headers || {}, n;
 		for (let [t, r] of Object.entries(e)) t.toLowerCase() === "content-type" && (n = r);
-		i.headers = Gt(e, "Content-Type", n ?? "application/json"), i.body = JSON.stringify(r);
+		i.headers = Wt(e, "Content-Type", n ?? "application/json"), i.body = JSON.stringify(r);
 	} else i.body = r;
-	return t?.duplex && (i.duplex = t.duplex), O(O({}, i), n);
+	return t?.duplex && (i.duplex = t.duplex), k(k({}, i), n);
 };
-async function tn(e, t, n, r, i, a, o) {
+async function en(e, t, n, r, i, a, o) {
 	return new Promise((s, c) => {
-		e(n, en(t, r, i, a)).then((e) => {
+		e(n, $t(t, r, i, a)).then((e) => {
 			if (!e.ok) throw e;
 			if (r?.noResolveJson) return e;
 			if (o === "vectors") {
@@ -3045,27 +3045,27 @@ async function tn(e, t, n, r, i, a, o) {
 				if (e.headers.get("content-length") === "0" || e.status === 204 || !t || !t.includes("application/json")) return {};
 			}
 			return e.json();
-		}).then((e) => s(e)).catch((e) => $t(e, c, r, o));
+		}).then((e) => s(e)).catch((e) => Qt(e, c, r, o));
 	});
 }
-function nn(e = "storage") {
+function tn(e = "storage") {
 	return {
-		get: async (t, n, r, i) => tn(t, "GET", n, r, i, void 0, e),
-		post: async (t, n, r, i, a) => tn(t, "POST", n, i, a, r, e),
-		put: async (t, n, r, i, a) => tn(t, "PUT", n, i, a, r, e),
-		head: async (t, n, r, i) => tn(t, "HEAD", n, O(O({}, r), {}, { noResolveJson: !0 }), i, void 0, e),
-		remove: async (t, n, r, i, a) => tn(t, "DELETE", n, i, a, r, e)
+		get: async (t, n, r, i) => en(t, "GET", n, r, i, void 0, e),
+		post: async (t, n, r, i, a) => en(t, "POST", n, i, a, r, e),
+		put: async (t, n, r, i, a) => en(t, "PUT", n, i, a, r, e),
+		head: async (t, n, r, i) => en(t, "HEAD", n, k(k({}, r), {}, { noResolveJson: !0 }), i, void 0, e),
+		remove: async (t, n, r, i, a) => en(t, "DELETE", n, i, a, r, e)
 	};
 }
-var { get: rn, post: k, put: an, head: on, remove: sn } = nn("storage"), A = nn("vectors"), cn = class {
+var { get: nn, post: A, put: rn, head: an, remove: on } = tn("storage"), j = tn("vectors"), sn = class {
 	constructor(e, t = {}, n, r = "storage") {
-		this.shouldThrowOnError = !1, this.url = e, this.headers = Kt(t), this.fetch = qt(n), this.namespace = r;
+		this.shouldThrowOnError = !1, this.url = e, this.headers = Gt(t), this.fetch = Kt(n), this.namespace = r;
 	}
 	throwOnError() {
 		return this.shouldThrowOnError = !0, this;
 	}
 	setHeader(e, t) {
-		return this.headers = Gt(this.headers, e, t), this;
+		return this.headers = Wt(this.headers, e, t), this;
 	}
 	async handleOperation(e) {
 		var t = this;
@@ -3076,16 +3076,16 @@ var { get: rn, post: k, put: an, head: on, remove: sn } = nn("storage"), A = nn(
 			};
 		} catch (e) {
 			if (t.shouldThrowOnError) throw e;
-			if (Ht(e)) return {
+			if (Vt(e)) return {
 				data: null,
 				error: e
 			};
 			throw e;
 		}
 	}
-}, ln = Symbol.toStringTag, un = class {
+}, cn = Symbol.toStringTag, ln = class {
 	constructor(e, t) {
-		this.downloadFn = e, this.shouldThrowOnError = t, this[ln] = "StreamDownloadBuilder", this.promise = null;
+		this.downloadFn = e, this.shouldThrowOnError = t, this[cn] = "StreamDownloadBuilder", this.promise = null;
 	}
 	then(e, t) {
 		return this.getPromise().then(e, t);
@@ -3108,19 +3108,19 @@ var { get: rn, post: k, put: an, head: on, remove: sn } = nn("storage"), A = nn(
 			};
 		} catch (t) {
 			if (e.shouldThrowOnError) throw t;
-			if (Ht(t)) return {
+			if (Vt(t)) return {
 				data: null,
 				error: t
 			};
 			throw t;
 		}
 	}
-}, dn = Symbol.toStringTag, fn = class {
+}, un = Symbol.toStringTag, dn = class {
 	constructor(e, t) {
-		this.downloadFn = e, this.shouldThrowOnError = t, this[dn] = "BlobDownloadBuilder", this.promise = null;
+		this.downloadFn = e, this.shouldThrowOnError = t, this[un] = "BlobDownloadBuilder", this.promise = null;
 	}
 	asStream() {
-		return new un(this.downloadFn, this.shouldThrowOnError);
+		return new ln(this.downloadFn, this.shouldThrowOnError);
 	}
 	then(e, t) {
 		return this.getPromise().then(e, t);
@@ -3143,7 +3143,7 @@ var { get: rn, post: k, put: an, head: on, remove: sn } = nn("storage"), A = nn(
 			};
 		} catch (t) {
 			if (e.shouldThrowOnError) throw t;
-			if (Ht(t)) return {
+			if (Vt(t)) return {
 				data: null,
 				error: t
 			};
@@ -3151,37 +3151,37 @@ var { get: rn, post: k, put: an, head: on, remove: sn } = nn("storage"), A = nn(
 		}
 	}
 };
-function pn(e, t) {
+function fn(e, t) {
 	let n = new URL(e), r = t.pathname.endsWith("/") ? t.pathname : `${t.pathname}/`;
-	if (n.origin !== t.origin || !n.pathname.startsWith(r)) throw new Vt("Object path escapes the intended bucket endpoint");
+	if (n.origin !== t.origin || !n.pathname.startsWith(r)) throw new Bt("Object path escapes the intended bucket endpoint");
 	return n.href;
 }
-var mn = {
+var pn = {
 	limit: 100,
 	offset: 0,
 	sortBy: {
 		column: "name",
 		order: "asc"
 	}
-}, hn = {
+}, mn = {
 	cacheControl: "3600",
 	contentType: "text/plain;charset=UTF-8",
 	upsert: !1
 };
-function gn(e) {
+function hn(e) {
 	let t = Object.fromEntries(Object.entries(e ?? {}).filter(([, e]) => e !== void 0));
-	return O(O({}, hn), t);
+	return k(k({}, mn), t);
 }
-var _n = class extends cn {
+var gn = class extends sn {
 	constructor(e, t = {}, n, r) {
 		super(e, t, r, "storage"), this.bucketId = n;
 	}
 	async uploadOrUpdate(e, t, n, r) {
 		var i = this;
 		return i.handleOperation(async () => {
-			let a, o = gn(r), s = O(O({}, i.headers), e === "POST" && { "x-upsert": String(o.upsert) }), c = o.metadata;
-			if (typeof Blob < "u" && n instanceof Blob || typeof FormData < "u" && n instanceof FormData ? a = i.prepareUploadFormData(n, o) : (a = n, s["cache-control"] = `max-age=${o.cacheControl}`, s["content-type"] = o.contentType, o.contentEncoding && (s["content-encoding"] = o.contentEncoding), c && (s["x-metadata"] = i.toBase64(i.encodeMetadata(c))), (typeof ReadableStream < "u" && a instanceof ReadableStream || a && typeof a == "object" && "pipe" in a && typeof a.pipe == "function") && !o.duplex && (o.duplex = "half")), r?.headers) for (let [e, t] of Object.entries(r.headers)) s = Gt(s, e, t);
-			let l = i._removeEmptyFolders(t), u = await (e == "PUT" ? an : k)(i.fetch, i._getRequestUrl("object", l), a, O({ headers: s }, o?.duplex ? { duplex: o.duplex } : {}));
+			let a, o = hn(r), s = k(k({}, i.headers), e === "POST" && { "x-upsert": String(o.upsert) }), c = o.metadata;
+			if (typeof Blob < "u" && n instanceof Blob || typeof FormData < "u" && n instanceof FormData ? a = i.prepareUploadFormData(n, o) : (a = n, s["cache-control"] = `max-age=${o.cacheControl}`, s["content-type"] = o.contentType, o.contentEncoding && (s["content-encoding"] = o.contentEncoding), c && (s["x-metadata"] = i.toBase64(i.encodeMetadata(c))), (typeof ReadableStream < "u" && a instanceof ReadableStream || a && typeof a == "object" && "pipe" in a && typeof a.pipe == "function") && !o.duplex && (o.duplex = "half")), r?.headers) for (let [e, t] of Object.entries(r.headers)) s = Wt(s, e, t);
+			let l = i._removeEmptyFolders(t), u = await (e == "PUT" ? rn : A)(i.fetch, i._getRequestUrl("object", l), a, k({ headers: s }, o?.duplex ? { duplex: o.duplex } : {}));
 			return {
 				path: l,
 				id: u.Id,
@@ -3198,21 +3198,21 @@ var _n = class extends cn {
 		return i.handleOperation(async () => {
 			let e = new URL(i._getRequestUrl("object/upload/sign", a));
 			e.searchParams.set("token", t);
-			let o, s = gn(r), c = O(O({}, i.headers), { "x-upsert": String(s.upsert) }), l = s.metadata;
-			if (typeof Blob < "u" && n instanceof Blob || typeof FormData < "u" && n instanceof FormData ? o = i.prepareUploadFormData(n, s) : (o = n, c["cache-control"] = `max-age=${s.cacheControl}`, c["content-type"] = s.contentType, s.contentEncoding && (c["content-encoding"] = s.contentEncoding), l && (c["x-metadata"] = i.toBase64(i.encodeMetadata(l))), (typeof ReadableStream < "u" && o instanceof ReadableStream || o && typeof o == "object" && "pipe" in o && typeof o.pipe == "function") && !s.duplex && (s.duplex = "half")), r?.headers) for (let [e, t] of Object.entries(r.headers)) c = Gt(c, e, t);
+			let o, s = hn(r), c = k(k({}, i.headers), { "x-upsert": String(s.upsert) }), l = s.metadata;
+			if (typeof Blob < "u" && n instanceof Blob || typeof FormData < "u" && n instanceof FormData ? o = i.prepareUploadFormData(n, s) : (o = n, c["cache-control"] = `max-age=${s.cacheControl}`, c["content-type"] = s.contentType, s.contentEncoding && (c["content-encoding"] = s.contentEncoding), l && (c["x-metadata"] = i.toBase64(i.encodeMetadata(l))), (typeof ReadableStream < "u" && o instanceof ReadableStream || o && typeof o == "object" && "pipe" in o && typeof o.pipe == "function") && !s.duplex && (s.duplex = "half")), r?.headers) for (let [e, t] of Object.entries(r.headers)) c = Wt(c, e, t);
 			return {
 				path: a,
-				fullPath: (await an(i.fetch, e.toString(), o, O({ headers: c }, s?.duplex ? { duplex: s.duplex } : {}))).Key
+				fullPath: (await rn(i.fetch, e.toString(), o, k({ headers: c }, s?.duplex ? { duplex: s.duplex } : {}))).Key
 			};
 		});
 	}
 	async createSignedUploadUrl(e, t) {
 		var n = this;
 		return n.handleOperation(async () => {
-			let r = O({}, n.headers);
+			let r = k({}, n.headers);
 			t?.upsert && (r["x-upsert"] = "true");
-			let i = await k(n.fetch, n._getRequestUrl("object/upload/sign", e), {}, { headers: r }), a = new URL(n.url + i.url), o = a.searchParams.get("token");
-			if (!o) throw new Vt("No token returned by API");
+			let i = await A(n.fetch, n._getRequestUrl("object/upload/sign", e), {}, { headers: r }), a = new URL(n.url + i.url), o = a.searchParams.get("token");
+			if (!o) throw new Bt("No token returned by API");
 			return {
 				signedUrl: a.toString(),
 				path: e,
@@ -3225,7 +3225,7 @@ var _n = class extends cn {
 	}
 	async move(e, t, n) {
 		var r = this;
-		return r.handleOperation(async () => await k(r.fetch, `${r.url}/object/move`, {
+		return r.handleOperation(async () => await A(r.fetch, `${r.url}/object/move`, {
 			bucketId: r.bucketId,
 			sourceKey: e,
 			destinationKey: t,
@@ -3237,7 +3237,7 @@ var _n = class extends cn {
 		var r = this;
 		return r.handleOperation(async () => {
 			let i = n;
-			return { path: (await k(r.fetch, `${r.url}/object/copy`, {
+			return { path: (await A(r.fetch, `${r.url}/object/copy`, {
 				bucketId: r.bucketId,
 				sourceKey: e,
 				destinationKey: t,
@@ -3251,7 +3251,7 @@ var _n = class extends cn {
 	async createSignedUrl(e, t, n) {
 		var r = this;
 		return r.handleOperation(async () => {
-			let i = typeof n?.transform == "object" && n.transform !== null && Object.keys(n.transform).length > 0, a = await k(r.fetch, r._getRequestUrl("object/sign", e), O(O({ expiresIn: t }, i ? { transform: n.transform } : {}), n?.versionId == null ? {} : { versionId: n.versionId }), { headers: r.headers }), o = new URLSearchParams();
+			let i = typeof n?.transform == "object" && n.transform !== null && Object.keys(n.transform).length > 0, a = await A(r.fetch, r._getRequestUrl("object/sign", e), k(k({ expiresIn: t }, i ? { transform: n.transform } : {}), n?.versionId == null ? {} : { versionId: n.versionId }), { headers: r.headers }), o = new URLSearchParams();
 			n?.download && o.set("download", n.download === !0 ? "" : n.download), n?.cacheNonce != null && o.set("cacheNonce", String(n.cacheNonce));
 			let s = o.toString();
 			return { signedUrl: encodeURI(`${r.url}${a.signedURL}${s ? `&${s}` : ""}`) };
@@ -3260,20 +3260,20 @@ var _n = class extends cn {
 	async createSignedUrls(e, t, n) {
 		var r = this;
 		return r.handleOperation(async () => {
-			let i = await k(r.fetch, `${r.url}/object/sign/${r.bucketId}`, {
+			let i = await A(r.fetch, `${r.url}/object/sign/${r.bucketId}`, {
 				expiresIn: t,
 				paths: e
 			}, { headers: r.headers }), a = new URLSearchParams();
 			n?.download && a.set("download", n.download === !0 ? "" : n.download), n?.cacheNonce != null && a.set("cacheNonce", String(n.cacheNonce));
 			let o = a.toString();
-			return i.map((e) => O(O({}, e), {}, { signedUrl: e.signedURL ? encodeURI(`${r.url}${e.signedURL}${o ? `&${o}` : ""}`) : null }));
+			return i.map((e) => k(k({}, e), {}, { signedUrl: e.signedURL ? encodeURI(`${r.url}${e.signedURL}${o ? `&${o}` : ""}`) : null }));
 		});
 	}
 	download(e, t, n) {
 		let r = typeof t?.transform == "object" && t.transform !== null && Object.keys(t.transform).length > 0 ? "render/image/authenticated" : "object", i = new URLSearchParams();
 		t?.transform && this.applyTransformOptsToQuery(i, t.transform), t?.cacheNonce != null && i.set("cacheNonce", String(t.cacheNonce)), t?.versionId != null && i.set("versionId", String(t.versionId));
 		let a = i.toString();
-		return new fn(() => rn(this.fetch, this._getRequestUrl(r, e, { queryString: a }), {
+		return new dn(() => nn(this.fetch, this._getRequestUrl(r, e, { queryString: a }), {
 			headers: this.headers,
 			noResolveJson: !0
 		}, n), this.shouldThrowOnError);
@@ -3283,7 +3283,7 @@ var _n = class extends cn {
 		let r = new URLSearchParams();
 		t?.versionId != null && r.set("versionId", String(t.versionId));
 		let i = r.toString();
-		return n.handleOperation(async () => Yt(await rn(n.fetch, n._getRequestUrl("object/info", e, { queryString: i }), { headers: n.headers })));
+		return n.handleOperation(async () => Jt(await nn(n.fetch, n._getRequestUrl("object/info", e, { queryString: i }), { headers: n.headers })));
 	}
 	async exists(e) {
 		let { error: t } = await this.info(e);
@@ -3291,7 +3291,7 @@ var _n = class extends cn {
 			data: !0,
 			error: null
 		};
-		if (t instanceof Ut && (t.code === "NoSuchKey" || t.status === 404 && t.code === void 0)) return {
+		if (t instanceof Ht && (t.code === "NoSuchKey" || t.status === 404 && t.code === void 0)) return {
 			data: !1,
 			error: t
 		};
@@ -3305,7 +3305,7 @@ var _n = class extends cn {
 	}
 	async remove(e) {
 		var t = this;
-		return t.handleOperation(async () => await sn(t.fetch, `${t.url}/object/${t.bucketId}`, { prefixes: e }, { headers: t.headers }));
+		return t.handleOperation(async () => await on(t.fetch, `${t.url}/object/${t.bucketId}`, { prefixes: e }, { headers: t.headers }));
 	}
 	async purgeCache(e, t, n) {
 		var r = this;
@@ -3313,7 +3313,7 @@ var _n = class extends cn {
 			let i = new URLSearchParams();
 			t?.transformations && i.set("transformations", "true");
 			let a = i.toString();
-			return await sn(r.fetch, r._getRequestUrl("cdn", e, {
+			return await on(r.fetch, r._getRequestUrl("cdn", e, {
 				encodePath: !0,
 				queryString: a
 			}), {}, { headers: r.headers }, n);
@@ -3322,18 +3322,18 @@ var _n = class extends cn {
 	async list(e, t, n) {
 		var r = this;
 		return r.handleOperation(async () => {
-			let i = t?.sortBy ? O(O({}, mn.sortBy), t.sortBy) : mn.sortBy, a = O(O(O({}, mn), t), {}, {
+			let i = t?.sortBy ? k(k({}, pn.sortBy), t.sortBy) : pn.sortBy, a = k(k(k({}, pn), t), {}, {
 				sortBy: i,
 				prefix: e || ""
 			});
-			return await k(r.fetch, `${r.url}/object/list/${r.bucketId}`, a, { headers: r.headers }, n);
+			return await A(r.fetch, `${r.url}/object/list/${r.bucketId}`, a, { headers: r.headers }, n);
 		});
 	}
 	async listV2(e, t) {
 		var n = this;
 		return n.handleOperation(async () => {
-			let r = O({}, e);
-			return await k(n.fetch, `${n.url}/object/list-v2/${n.bucketId}`, r, { headers: n.headers }, t);
+			let r = k({}, e);
+			return await A(n.fetch, `${n.url}/object/list-v2/${n.bucketId}`, r, { headers: n.headers }, t);
 		});
 	}
 	prepareUploadFormData(e, t) {
@@ -3351,12 +3351,12 @@ var _n = class extends cn {
 		return typeof Buffer < "u" ? Buffer.from(e).toString("base64") : btoa(e);
 	}
 	_getRequestUrl(e, t, { encodePath: n = !1, queryString: r = "" } = {}) {
-		let i = this._getFinalPath(t), a = n ? Zt(String(this.bucketId)) : this.bucketId, o = `${this.url}/${e}/${n ? Zt(i) : i}${r ? `?${r}` : ""}`, s = new URL(`${this.url}/${e}/`), c = pn(o, s), l = new URL(`${this.url}/${e}/${a}/`);
+		let i = this._getFinalPath(t), a = n ? Xt(String(this.bucketId)) : this.bucketId, o = `${this.url}/${e}/${n ? Xt(i) : i}${r ? `?${r}` : ""}`, s = new URL(`${this.url}/${e}/`), c = fn(o, s), l = new URL(`${this.url}/${e}/${a}/`);
 		if (l.pathname.startsWith(s.pathname)) {
 			let e = l.pathname.slice(s.pathname.length).split("/")[0];
 			e && (l.pathname = `${s.pathname}${e}/`);
 		}
-		return pn(c, l);
+		return fn(c, l);
 	}
 	_getFinalPath(e) {
 		return `${this.bucketId}/${e.replace(/^\/+/, "")}`;
@@ -3367,27 +3367,27 @@ var _n = class extends cn {
 	applyTransformOptsToQuery(e, t) {
 		return t.width && e.set("width", t.width.toString()), t.height && e.set("height", t.height.toString()), t.resize && e.set("resize", t.resize), t.format && e.set("format", t.format), t.quality && e.set("quality", t.quality.toString()), e;
 	}
-}, vn = { "X-Client-Info": "storage-js/2.120.0" }, yn = class extends cn {
+}, _n = { "X-Client-Info": "storage-js/2.120.0" }, vn = class extends sn {
 	constructor(e, t = {}, n, r) {
 		let i = new URL(e);
 		r?.useNewHostname && /supabase\.(co|in|red)$/.test(i.hostname) && !i.hostname.includes("storage.supabase.") && (i.hostname = i.hostname.replace("supabase.", "storage.supabase."));
-		let a = i.href.replace(/\/$/, ""), o = O(O({}, vn), t);
+		let a = i.href.replace(/\/$/, ""), o = k(k({}, _n), t);
 		super(a, o, n, "storage");
 	}
 	async listBuckets(e) {
 		var t = this;
 		return t.handleOperation(async () => {
 			let n = t.listBucketOptionsToQueryString(e);
-			return await rn(t.fetch, `${t.url}/bucket${n}`, { headers: t.headers });
+			return await nn(t.fetch, `${t.url}/bucket${n}`, { headers: t.headers });
 		});
 	}
 	async getBucket(e) {
 		var t = this;
-		return t.handleOperation(async () => await rn(t.fetch, `${t.url}/bucket/${e}`, { headers: t.headers }));
+		return t.handleOperation(async () => await nn(t.fetch, `${t.url}/bucket/${e}`, { headers: t.headers }));
 	}
 	async createBucket(e, t = { public: !1 }) {
 		var n = this;
-		return n.handleOperation(async () => await k(n.fetch, `${n.url}/bucket`, {
+		return n.handleOperation(async () => await A(n.fetch, `${n.url}/bucket`, {
 			id: e,
 			name: e,
 			type: t.type,
@@ -3399,7 +3399,7 @@ var _n = class extends cn {
 	}
 	async updateBucket(e, t) {
 		var n = this;
-		return n.handleOperation(async () => await an(n.fetch, `${n.url}/bucket/${e}`, {
+		return n.handleOperation(async () => await rn(n.fetch, `${n.url}/bucket/${e}`, {
 			id: e,
 			name: e,
 			public: t.public,
@@ -3410,23 +3410,23 @@ var _n = class extends cn {
 	}
 	async emptyBucket(e) {
 		var t = this;
-		return t.handleOperation(async () => await k(t.fetch, `${t.url}/bucket/${e}/empty`, {}, { headers: t.headers }));
+		return t.handleOperation(async () => await A(t.fetch, `${t.url}/bucket/${e}/empty`, {}, { headers: t.headers }));
 	}
 	async deleteBucket(e) {
 		var t = this;
-		return t.handleOperation(async () => await sn(t.fetch, `${t.url}/bucket/${e}`, {}, { headers: t.headers }));
+		return t.handleOperation(async () => await on(t.fetch, `${t.url}/bucket/${e}`, {}, { headers: t.headers }));
 	}
 	async getBucketLifecycle(e) {
 		var t = this;
-		return t.handleOperation(async () => await rn(t.fetch, t.bucketLifecycleUrl(e), { headers: t.headers }));
+		return t.handleOperation(async () => await nn(t.fetch, t.bucketLifecycleUrl(e), { headers: t.headers }));
 	}
 	async updateBucketLifecycle(e, t) {
 		var n = this;
-		return n.handleOperation(async () => await an(n.fetch, n.bucketLifecycleUrl(e), t, { headers: n.headers }));
+		return n.handleOperation(async () => await rn(n.fetch, n.bucketLifecycleUrl(e), t, { headers: n.headers }));
 	}
 	async deleteBucketLifecycle(e) {
 		var t = this;
-		return t.handleOperation(async () => await sn(t.fetch, t.bucketLifecycleUrl(e), {}, { headers: t.headers }));
+		return t.handleOperation(async () => await on(t.fetch, t.bucketLifecycleUrl(e), {}, { headers: t.headers }));
 	}
 	async purgeBucketCache(e, t, n) {
 		var r = this;
@@ -3434,24 +3434,24 @@ var _n = class extends cn {
 			let i = new URLSearchParams();
 			t?.transformations && i.set("transformations", "true");
 			let a = i.toString();
-			return await sn(r.fetch, `${r.url}/cdn/${Zt(e)}${a ? `?${a}` : ""}`, {}, { headers: r.headers }, n);
+			return await on(r.fetch, `${r.url}/cdn/${Xt(e)}${a ? `?${a}` : ""}`, {}, { headers: r.headers }, n);
 		});
 	}
 	bucketLifecycleUrl(e) {
-		return `${this.url}/bucket/${Zt(e)}/lifecycle`;
+		return `${this.url}/bucket/${Xt(e)}/lifecycle`;
 	}
 	listBucketOptionsToQueryString(e) {
 		let t = {};
 		return e && ("limit" in e && (t.limit = String(e.limit)), "offset" in e && (t.offset = String(e.offset)), e.search && (t.search = e.search), e.sortColumn && (t.sortColumn = e.sortColumn), e.sortOrder && (t.sortOrder = e.sortOrder)), Object.keys(t).length > 0 ? "?" + new URLSearchParams(t).toString() : "";
 	}
-}, bn = class extends cn {
+}, yn = class extends sn {
 	constructor(e, t = {}, n) {
-		let r = e.replace(/\/$/, ""), i = O(O({}, vn), t);
+		let r = e.replace(/\/$/, ""), i = k(k({}, _n), t);
 		super(r, i, n, "storage");
 	}
 	async createBucket(e) {
 		var t = this;
-		return t.handleOperation(async () => await k(t.fetch, `${t.url}/bucket`, { name: e }, { headers: t.headers }));
+		return t.handleOperation(async () => await A(t.fetch, `${t.url}/bucket`, { name: e }, { headers: t.headers }));
 	}
 	async listBuckets(e) {
 		var t = this;
@@ -3459,17 +3459,17 @@ var _n = class extends cn {
 			let n = new URLSearchParams();
 			e?.limit !== void 0 && n.set("limit", e.limit.toString()), e?.offset !== void 0 && n.set("offset", e.offset.toString()), e?.sortColumn && n.set("sortColumn", e.sortColumn), e?.sortOrder && n.set("sortOrder", e.sortOrder), e?.search && n.set("search", e.search);
 			let r = n.toString(), i = r ? `${t.url}/bucket?${r}` : `${t.url}/bucket`;
-			return await rn(t.fetch, i, { headers: t.headers });
+			return await nn(t.fetch, i, { headers: t.headers });
 		});
 	}
 	async deleteBucket(e) {
 		var t = this;
-		return t.handleOperation(async () => await sn(t.fetch, `${t.url}/bucket/${e}`, {}, { headers: t.headers }));
+		return t.handleOperation(async () => await on(t.fetch, `${t.url}/bucket/${e}`, {}, { headers: t.headers }));
 	}
 	from(e) {
 		var t = this;
-		if (!Xt(e)) throw new Vt("Invalid bucket name: File, folder, and bucket names must follow AWS object key naming guidelines and should avoid the use of any other characters.");
-		let n = new Ft({
+		if (!Yt(e)) throw new Bt("Invalid bucket name: File, folder, and bucket names must follow AWS object key naming guidelines and should avoid the use of any other characters.");
+		let n = new Pt({
 			baseUrl: this.url,
 			catalogName: e,
 			auth: {
@@ -3496,46 +3496,46 @@ var _n = class extends cn {
 			} : n;
 		} });
 	}
-}, xn = class extends cn {
+}, bn = class extends sn {
 	constructor(e, t = {}, n) {
-		let r = e.replace(/\/$/, ""), i = O(O({}, vn), {}, { "Content-Type": "application/json" }, t);
+		let r = e.replace(/\/$/, ""), i = k(k({}, _n), {}, { "Content-Type": "application/json" }, t);
 		super(r, i, n, "vectors");
 	}
 	async createIndex(e) {
 		var t = this;
-		return t.handleOperation(async () => await A.post(t.fetch, `${t.url}/CreateIndex`, e, { headers: t.headers }) || {});
+		return t.handleOperation(async () => await j.post(t.fetch, `${t.url}/CreateIndex`, e, { headers: t.headers }) || {});
 	}
 	async getIndex(e, t) {
 		var n = this;
-		return n.handleOperation(async () => await A.post(n.fetch, `${n.url}/GetIndex`, {
+		return n.handleOperation(async () => await j.post(n.fetch, `${n.url}/GetIndex`, {
 			vectorBucketName: e,
 			indexName: t
 		}, { headers: n.headers }));
 	}
 	async listIndexes(e) {
 		var t = this;
-		return t.handleOperation(async () => await A.post(t.fetch, `${t.url}/ListIndexes`, e, { headers: t.headers }));
+		return t.handleOperation(async () => await j.post(t.fetch, `${t.url}/ListIndexes`, e, { headers: t.headers }));
 	}
 	async deleteIndex(e, t) {
 		var n = this;
-		return n.handleOperation(async () => await A.post(n.fetch, `${n.url}/DeleteIndex`, {
+		return n.handleOperation(async () => await j.post(n.fetch, `${n.url}/DeleteIndex`, {
 			vectorBucketName: e,
 			indexName: t
 		}, { headers: n.headers }) || {});
 	}
-}, Sn = class extends cn {
+}, xn = class extends sn {
 	constructor(e, t = {}, n) {
-		let r = e.replace(/\/$/, ""), i = O(O({}, vn), {}, { "Content-Type": "application/json" }, t);
+		let r = e.replace(/\/$/, ""), i = k(k({}, _n), {}, { "Content-Type": "application/json" }, t);
 		super(r, i, n, "vectors");
 	}
 	async putVectors(e) {
 		var t = this;
 		if (e.vectors.length < 1 || e.vectors.length > 500) throw Error("Vector batch size must be between 1 and 500 items");
-		return t.handleOperation(async () => await A.post(t.fetch, `${t.url}/PutVectors`, e, { headers: t.headers }) || {});
+		return t.handleOperation(async () => await j.post(t.fetch, `${t.url}/PutVectors`, e, { headers: t.headers }) || {});
 	}
 	async getVectors(e) {
 		var t = this;
-		return t.handleOperation(async () => await A.post(t.fetch, `${t.url}/GetVectors`, e, { headers: t.headers }));
+		return t.handleOperation(async () => await j.post(t.fetch, `${t.url}/GetVectors`, e, { headers: t.headers }));
 	}
 	async listVectors(e) {
 		var t = this;
@@ -3543,44 +3543,44 @@ var _n = class extends cn {
 			if (e.segmentCount < 1 || e.segmentCount > 16) throw Error("segmentCount must be between 1 and 16");
 			if (e.segmentIndex !== void 0 && (e.segmentIndex < 0 || e.segmentIndex >= e.segmentCount)) throw Error(`segmentIndex must be between 0 and ${e.segmentCount - 1}`);
 		}
-		return t.handleOperation(async () => await A.post(t.fetch, `${t.url}/ListVectors`, e, { headers: t.headers }));
+		return t.handleOperation(async () => await j.post(t.fetch, `${t.url}/ListVectors`, e, { headers: t.headers }));
 	}
 	async queryVectors(e) {
 		var t = this;
-		return t.handleOperation(async () => await A.post(t.fetch, `${t.url}/QueryVectors`, e, { headers: t.headers }));
+		return t.handleOperation(async () => await j.post(t.fetch, `${t.url}/QueryVectors`, e, { headers: t.headers }));
 	}
 	async deleteVectors(e) {
 		var t = this;
 		if (e.keys.length < 1 || e.keys.length > 500) throw Error("Keys batch size must be between 1 and 500 items");
-		return t.handleOperation(async () => await A.post(t.fetch, `${t.url}/DeleteVectors`, e, { headers: t.headers }) || {});
+		return t.handleOperation(async () => await j.post(t.fetch, `${t.url}/DeleteVectors`, e, { headers: t.headers }) || {});
 	}
-}, Cn = class extends cn {
+}, Sn = class extends sn {
 	constructor(e, t = {}, n) {
-		let r = e.replace(/\/$/, ""), i = O(O({}, vn), {}, { "Content-Type": "application/json" }, t);
+		let r = e.replace(/\/$/, ""), i = k(k({}, _n), {}, { "Content-Type": "application/json" }, t);
 		super(r, i, n, "vectors");
 	}
 	async createBucket(e) {
 		var t = this;
-		return t.handleOperation(async () => await A.post(t.fetch, `${t.url}/CreateVectorBucket`, { vectorBucketName: e }, { headers: t.headers }) || {});
+		return t.handleOperation(async () => await j.post(t.fetch, `${t.url}/CreateVectorBucket`, { vectorBucketName: e }, { headers: t.headers }) || {});
 	}
 	async getBucket(e) {
 		var t = this;
-		return t.handleOperation(async () => await A.post(t.fetch, `${t.url}/GetVectorBucket`, { vectorBucketName: e }, { headers: t.headers }));
+		return t.handleOperation(async () => await j.post(t.fetch, `${t.url}/GetVectorBucket`, { vectorBucketName: e }, { headers: t.headers }));
 	}
 	async listBuckets(e = {}) {
 		var t = this;
-		return t.handleOperation(async () => await A.post(t.fetch, `${t.url}/ListVectorBuckets`, e, { headers: t.headers }));
+		return t.handleOperation(async () => await j.post(t.fetch, `${t.url}/ListVectorBuckets`, e, { headers: t.headers }));
 	}
 	async deleteBucket(e) {
 		var t = this;
-		return t.handleOperation(async () => await A.post(t.fetch, `${t.url}/DeleteVectorBucket`, { vectorBucketName: e }, { headers: t.headers }) || {});
+		return t.handleOperation(async () => await j.post(t.fetch, `${t.url}/DeleteVectorBucket`, { vectorBucketName: e }, { headers: t.headers }) || {});
 	}
-}, wn = class extends Cn {
+}, Cn = class extends Sn {
 	constructor(e, t = {}) {
 		super(e, t.headers || {}, t.fetch);
 	}
 	from(e) {
-		return new Tn(this.url, this.headers, e, this.fetch);
+		return new wn(this.url, this.headers, e, this.fetch);
 	}
 	async createBucket(e) {
 		var t = () => super.createBucket, n = this;
@@ -3598,17 +3598,17 @@ var _n = class extends cn {
 		var t = () => super.deleteBucket, n = this;
 		return t().call(n, e);
 	}
-}, Tn = class extends xn {
+}, wn = class extends bn {
 	constructor(e, t, n, r) {
 		super(e, t, r), this.vectorBucketName = n;
 	}
 	async createIndex(e) {
 		var t = () => super.createIndex, n = this;
-		return t().call(n, O(O({}, e), {}, { vectorBucketName: n.vectorBucketName }));
+		return t().call(n, k(k({}, e), {}, { vectorBucketName: n.vectorBucketName }));
 	}
 	async listIndexes(e = {}) {
 		var t = () => super.listIndexes, n = this;
-		return t().call(n, O(O({}, e), {}, { vectorBucketName: n.vectorBucketName }));
+		return t().call(n, k(k({}, e), {}, { vectorBucketName: n.vectorBucketName }));
 	}
 	async getIndex(e) {
 		var t = () => super.getIndex, n = this;
@@ -3619,67 +3619,67 @@ var _n = class extends cn {
 		return t().call(n, n.vectorBucketName, e);
 	}
 	index(e) {
-		return new En(this.url, this.headers, this.vectorBucketName, e, this.fetch);
+		return new Tn(this.url, this.headers, this.vectorBucketName, e, this.fetch);
 	}
-}, En = class extends Sn {
+}, Tn = class extends xn {
 	constructor(e, t, n, r, i) {
 		super(e, t, i), this.vectorBucketName = n, this.indexName = r;
 	}
 	async putVectors(e) {
 		var t = () => super.putVectors, n = this;
-		return t().call(n, O(O({}, e), {}, {
+		return t().call(n, k(k({}, e), {}, {
 			vectorBucketName: n.vectorBucketName,
 			indexName: n.indexName
 		}));
 	}
 	async getVectors(e) {
 		var t = () => super.getVectors, n = this;
-		return t().call(n, O(O({}, e), {}, {
+		return t().call(n, k(k({}, e), {}, {
 			vectorBucketName: n.vectorBucketName,
 			indexName: n.indexName
 		}));
 	}
 	async listVectors(e = {}) {
 		var t = () => super.listVectors, n = this;
-		return t().call(n, O(O({}, e), {}, {
+		return t().call(n, k(k({}, e), {}, {
 			vectorBucketName: n.vectorBucketName,
 			indexName: n.indexName
 		}));
 	}
 	async queryVectors(e) {
 		var t = () => super.queryVectors, n = this;
-		return t().call(n, O(O({}, e), {}, {
+		return t().call(n, k(k({}, e), {}, {
 			vectorBucketName: n.vectorBucketName,
 			indexName: n.indexName
 		}));
 	}
 	async deleteVectors(e) {
 		var t = () => super.deleteVectors, n = this;
-		return t().call(n, O(O({}, e), {}, {
+		return t().call(n, k(k({}, e), {}, {
 			vectorBucketName: n.vectorBucketName,
 			indexName: n.indexName
 		}));
 	}
-}, Dn = class extends yn {
+}, En = class extends vn {
 	constructor(e, t = {}, n, r) {
 		super(e, t, n, r);
 	}
 	from(e) {
-		return new _n(this.url, this.headers, e, this.fetch);
+		return new gn(this.url, this.headers, e, this.fetch);
 	}
 	get vectors() {
-		return new wn(this.url + "/vector", {
+		return new Cn(this.url + "/vector", {
 			headers: this.headers,
 			fetch: this.fetch
 		});
 	}
 	get analytics() {
-		return new bn(this.url + "/iceberg", this.headers, this.fetch);
+		return new yn(this.url + "/iceberg", this.headers, this.fetch);
 	}
-}, On = "2.120.0", j = 3e4, kn = 3 * j, An = 2 * j, jn = "http://localhost:9999", Mn = "supabase.auth.token", Nn = { "X-Client-Info": `gotrue-js/${On}` }, Pn = "X-Supabase-Api-Version", Fn = { "2024-01-01": {
+}, Dn = "2.120.0", M = 3e4, On = 3 * M, kn = 2 * M, An = "http://localhost:9999", jn = "supabase.auth.token", Mn = { "X-Client-Info": `gotrue-js/${Dn}` }, Nn = "X-Supabase-Api-Version", Pn = { "2024-01-01": {
 	timestamp: Date.parse("2024-01-01T00:00:00.0Z"),
 	name: "2024-01-01"
-} }, In = /^([a-z0-9_-]{4})*($|[a-z0-9_-]{3}$|[a-z0-9_-]{2}$)$/i, Ln = "sb_flow_id", Rn = class extends Error {
+} }, Fn = /^([a-z0-9_-]{4})*($|[a-z0-9_-]{3}$|[a-z0-9_-]{2}$)$/i, In = "sb_flow_id", Ln = class extends Error {
 	constructor(e, t, n) {
 		super(e), this.__isAuthError = !0, this.name = "AuthError", this.status = t, this.code = n;
 	}
@@ -3692,42 +3692,42 @@ var _n = class extends cn {
 		};
 	}
 };
-function M(e) {
+function N(e) {
 	return typeof e == "object" && !!e && "__isAuthError" in e;
 }
-var zn = class extends Rn {
+var Rn = class extends Ln {
 	constructor(e, t, n) {
 		super(e, t, n), this.name = "AuthApiError", this.status = t, this.code = n;
 	}
 };
-function Bn(e) {
-	return M(e) && e.name === "AuthApiError";
+function zn(e) {
+	return N(e) && e.name === "AuthApiError";
 }
-var N = class extends Rn {
+var P = class extends Ln {
 	constructor(e, t) {
 		super(e), this.name = "AuthUnknownError", this.originalError = t;
 	}
-}, P = class extends Rn {
+}, F = class extends Ln {
 	constructor(e, t, n, r) {
 		super(e, n, r), this.name = t, this.status = n;
 	}
-}, F = class extends P {
+}, I = class extends F {
 	constructor() {
 		super("Auth session missing!", "AuthSessionMissingError", 400, void 0);
 	}
 };
-function Vn(e) {
-	return M(e) && e.name === "AuthSessionMissingError";
+function Bn(e) {
+	return N(e) && e.name === "AuthSessionMissingError";
 }
-var Hn = class extends P {
+var Vn = class extends F {
 	constructor() {
 		super("Auth session or user missing", "AuthInvalidTokenResponseError", 500, void 0);
 	}
-}, Un = class extends P {
+}, Hn = class extends F {
 	constructor(e) {
 		super(e, "AuthInvalidCredentialsError", 400, void 0);
 	}
-}, Wn = class extends P {
+}, Un = class extends F {
 	constructor(e, t = null) {
 		super(e, "AuthImplicitGrantRedirectError", 500, void 0), this.details = null, this.details = t;
 	}
@@ -3735,65 +3735,65 @@ var Hn = class extends P {
 		return Object.assign(Object.assign({}, super.toJSON()), { details: this.details });
 	}
 };
-function Gn(e) {
-	return M(e) && e.name === "AuthImplicitGrantRedirectError";
+function Wn(e) {
+	return N(e) && e.name === "AuthImplicitGrantRedirectError";
 }
-var Kn = class extends P {
+var Gn = class extends F {
 	constructor(e, t = null) {
 		super(e, "AuthPKCEGrantCodeExchangeError", 500, void 0), this.details = null, this.details = t;
 	}
 	toJSON() {
 		return Object.assign(Object.assign({}, super.toJSON()), { details: this.details });
 	}
-}, qn = class extends P {
+}, Kn = class extends F {
 	constructor() {
 		super("PKCE code verifier not found in storage. This can happen if the auth flow was initiated in a different browser or device, or if the storage was cleared. For SSR frameworks (Next.js, SvelteKit, etc.), use @supabase/ssr on both the server and client to store the code verifier in cookies.", "AuthPKCECodeVerifierMissingError", 400, "pkce_code_verifier_not_found");
 	}
-}, Jn = class extends P {
+}, qn = class extends F {
 	constructor(e, t) {
 		super(e, "AuthRetryableFetchError", t, void 0);
 	}
 };
-function Yn(e) {
-	return M(e) && e.name === "AuthRetryableFetchError";
+function Jn(e) {
+	return N(e) && e.name === "AuthRetryableFetchError";
 }
-var Xn = class extends P {
+var Yn = class extends F {
 	constructor(e = "Refresh result discarded: session state changed mid-flight (e.g., concurrent signOut)") {
 		super(e, "AuthRefreshDiscardedError", 409, void 0);
 	}
 };
-function Zn(e) {
-	return M(e) && e.name === "AuthRefreshDiscardedError";
+function Xn(e) {
+	return N(e) && e.name === "AuthRefreshDiscardedError";
 }
-var Qn = class extends P {
+var Zn = class extends F {
 	constructor(e, t, n) {
 		super(e, "AuthWeakPasswordError", t, "weak_password"), this.reasons = n;
 	}
 	toJSON() {
 		return Object.assign(Object.assign({}, super.toJSON()), { reasons: this.reasons });
 	}
-}, $n = class extends P {
+}, Qn = class extends F {
 	constructor(e) {
 		super(e, "AuthInvalidJwtError", 400, "invalid_jwt");
 	}
-}, er = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".split(""), tr = " 	\n\r=".split(""), nr = (() => {
+}, $n = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".split(""), er = " 	\n\r=".split(""), tr = (() => {
 	let e = Array(128);
 	for (let t = 0; t < e.length; t += 1) e[t] = -1;
-	for (let t = 0; t < tr.length; t += 1) e[tr[t].charCodeAt(0)] = -2;
-	for (let t = 0; t < er.length; t += 1) e[er[t].charCodeAt(0)] = t;
+	for (let t = 0; t < er.length; t += 1) e[er[t].charCodeAt(0)] = -2;
+	for (let t = 0; t < $n.length; t += 1) e[$n[t].charCodeAt(0)] = t;
 	return e;
 })();
-function rr(e, t, n) {
-	if (e !== null) for (t.queue = t.queue << 8 | e, t.queuedBits += 8; t.queuedBits >= 6;) n(er[t.queue >> t.queuedBits - 6 & 63]), t.queuedBits -= 6;
-	else if (t.queuedBits > 0) for (t.queue <<= 6 - t.queuedBits, t.queuedBits = 6; t.queuedBits >= 6;) n(er[t.queue >> t.queuedBits - 6 & 63]), t.queuedBits -= 6;
+function nr(e, t, n) {
+	if (e !== null) for (t.queue = t.queue << 8 | e, t.queuedBits += 8; t.queuedBits >= 6;) n($n[t.queue >> t.queuedBits - 6 & 63]), t.queuedBits -= 6;
+	else if (t.queuedBits > 0) for (t.queue <<= 6 - t.queuedBits, t.queuedBits = 6; t.queuedBits >= 6;) n($n[t.queue >> t.queuedBits - 6 & 63]), t.queuedBits -= 6;
 }
-function ir(e, t, n) {
-	let r = nr[e];
+function rr(e, t, n) {
+	let r = tr[e];
 	if (r > -1) for (t.queue = t.queue << 6 | r, t.queuedBits += 6; t.queuedBits >= 8;) n(t.queue >> t.queuedBits - 8 & 255), t.queuedBits -= 8;
 	else if (r === -2) return;
 	else throw Error(`Invalid Base64-URL character "${String.fromCharCode(e)}"`);
 }
-function ar(e) {
+function ir(e) {
 	let t = [], n = (e) => {
 		t.push(String.fromCodePoint(e));
 	}, r = {
@@ -3803,29 +3803,29 @@ function ar(e) {
 		queue: 0,
 		queuedBits: 0
 	}, a = (e) => {
-		cr(e, r, n);
+		sr(e, r, n);
 	};
-	for (let t = 0; t < e.length; t += 1) ir(e.charCodeAt(t), i, a);
+	for (let t = 0; t < e.length; t += 1) rr(e.charCodeAt(t), i, a);
 	return t.join("");
 }
-function or(e, t) {
+function ar(e, t) {
 	if (e <= 127) t(e);
 	else if (e <= 2047) t(192 | e >> 6), t(128 | e & 63);
 	else if (e <= 65535) t(224 | e >> 12), t(128 | e >> 6 & 63), t(128 | e & 63);
 	else if (e <= 1114111) t(240 | e >> 18), t(128 | e >> 12 & 63), t(128 | e >> 6 & 63), t(128 | e & 63);
 	else throw Error(`Unrecognized Unicode codepoint: ${e.toString(16)}`);
 }
-function sr(e, t) {
+function or(e, t) {
 	for (let n = 0; n < e.length; n += 1) {
 		let r = e.charCodeAt(n);
 		if (r > 55295 && r <= 56319) {
 			let t = (r - 55296) * 1024 & 65535;
 			r = (e.charCodeAt(n + 1) - 56320 & 65535 | t) + 65536, n += 1;
 		}
-		or(r, t);
+		ar(r, t);
 	}
 }
-function cr(e, t, n) {
+function sr(e, t, n) {
 	if (t.utf8seq === 0) {
 		if (e <= 127) {
 			n(e);
@@ -3845,28 +3845,28 @@ function cr(e, t, n) {
 		t.codepoint = t.codepoint << 6 | e & 63, --t.utf8seq, t.utf8seq === 0 && n(t.codepoint);
 	}
 }
-function lr(e) {
+function cr(e) {
 	let t = [], n = {
 		queue: 0,
 		queuedBits: 0
 	}, r = (e) => {
 		t.push(e);
 	};
-	for (let t = 0; t < e.length; t += 1) ir(e.charCodeAt(t), n, r);
+	for (let t = 0; t < e.length; t += 1) rr(e.charCodeAt(t), n, r);
 	return new Uint8Array(t);
 }
-function ur(e) {
+function lr(e) {
 	let t = [];
-	return sr(e, (e) => t.push(e)), new Uint8Array(t);
+	return or(e, (e) => t.push(e)), new Uint8Array(t);
 }
-function I(e) {
+function ur(e) {
 	let t = [], n = {
 		queue: 0,
 		queuedBits: 0
 	}, r = (e) => {
 		t.push(e);
 	};
-	return e.forEach((e) => rr(e, n, r)), rr(null, n, r), t.join("");
+	return e.forEach((e) => nr(e, n, r)), nr(null, n, r), t.join("");
 }
 // node_modules/@supabase/auth-js/dist/module/lib/helpers.js
 function dr(e) {
@@ -3927,12 +3927,12 @@ var gr = (e) => e ? (...t) => e(...t) : (...e) => fetch(...e), _r = (e) => typeo
 vr.promiseConstructor = Promise;
 function yr(e) {
 	let t = e.split(".");
-	if (t.length !== 3) throw new $n("Invalid JWT structure");
-	for (let e = 0; e < t.length; e++) if (!In.test(t[e])) throw new $n("JWT not in base64url format");
+	if (t.length !== 3) throw new Qn("Invalid JWT structure");
+	for (let e = 0; e < t.length; e++) if (!Fn.test(t[e])) throw new Qn("JWT not in base64url format");
 	return {
-		header: JSON.parse(ar(t[0])),
-		payload: JSON.parse(ar(t[1])),
-		signature: lr(t[2]),
+		header: JSON.parse(ir(t[0])),
+		payload: JSON.parse(ir(t[1])),
+		signature: cr(t[2]),
 		raw: {
 			header: t[0],
 			payload: t[1]
@@ -4047,7 +4047,7 @@ function Fr(e, t) {
 		r = t.length > 0 ? `${e}?${t.join("&")}` : e;
 	}
 	let o = r.includes("?") ? "&" : "?";
-	return `${r}${o}${Ln}=${encodeURIComponent(t)}${i}`;
+	return `${r}${o}${In}=${encodeURIComponent(t)}${i}`;
 }
 async function Ir(e, t, n = !1, r) {
 	let i = Cr(), a = i;
@@ -4063,7 +4063,7 @@ async function Ir(e, t, n = !1, r) {
 }
 var Lr = /^2[0-9]{3}-(0[1-9]|1[0-2])-(0[1-9]|1[0-9]|2[0-9]|3[0-1])$/i;
 function Rr(e) {
-	let t = e.headers.get(Pn);
+	let t = e.headers.get(Nn);
 	if (!t || !t.match(Lr)) return null;
 	try {
 		return /* @__PURE__ */ new Date(`${t}T00:00:00.0Z`);
@@ -4156,20 +4156,20 @@ var Kr = (e) => {
 	530
 ];
 async function Jr(e) {
-	if (!_r(e)) throw new Jn(Kr(e), 0);
+	if (!_r(e)) throw new qn(Kr(e), 0);
 	let t;
 	try {
 		t = await e.json();
 	} catch (t) {
-		throw qr.includes(e.status) ? new Jn(e.statusText || `HTTP ${e.status}`, e.status) : new N(Kr(t), t);
+		throw qr.includes(e.status) ? new qn(e.statusText || `HTTP ${e.status}`, e.status) : new P(Kr(t), t);
 	}
-	if (qr.includes(e.status)) throw new Jn(Kr(t), e.status);
+	if (qr.includes(e.status)) throw new qn(Kr(t), e.status);
 	let n, r = Rr(e);
-	if (r && r.getTime() >= Fn["2024-01-01"].timestamp && typeof t == "object" && t && typeof t.code == "string" ? n = t.code : typeof t == "object" && t && typeof t.error_code == "string" && (n = t.error_code), !n) {
-		if (typeof t == "object" && t && typeof t.weak_password == "object" && t.weak_password && Array.isArray(t.weak_password.reasons) && t.weak_password.reasons.length && t.weak_password.reasons.reduce((e, t) => e && typeof t == "string", !0)) throw new Qn(Kr(t), e.status, t.weak_password.reasons);
-	} else if (n === "weak_password") throw new Qn(Kr(t), e.status, t.weak_password?.reasons || []);
-	else if (n === "session_not_found") throw new F();
-	throw new zn(Kr(t), e.status || 500, n);
+	if (r && r.getTime() >= Pn["2024-01-01"].timestamp && typeof t == "object" && t && typeof t.code == "string" ? n = t.code : typeof t == "object" && t && typeof t.error_code == "string" && (n = t.error_code), !n) {
+		if (typeof t == "object" && t && typeof t.weak_password == "object" && t.weak_password && Array.isArray(t.weak_password.reasons) && t.weak_password.reasons.length && t.weak_password.reasons.reduce((e, t) => e && typeof t == "string", !0)) throw new Zn(Kr(t), e.status, t.weak_password.reasons);
+	} else if (n === "weak_password") throw new Zn(Kr(t), e.status, t.weak_password?.reasons || []);
+	else if (n === "session_not_found") throw new I();
+	throw new Rn(Kr(t), e.status || 500, n);
 }
 var Yr = (e, t, n, r) => {
 	let i = {
@@ -4180,7 +4180,7 @@ var Yr = (e, t, n, r) => {
 };
 async function U(e, t, n, r) {
 	let i = Object.assign({}, r?.headers);
-	i["X-Supabase-Api-Version"] || (i[Pn] = Fn["2024-01-01"].name), r?.jwt && (i.Authorization = `Bearer ${r.jwt}`);
+	i["X-Supabase-Api-Version"] || (i[Nn] = Pn["2024-01-01"].name), r?.jwt && (i.Authorization = `Bearer ${r.jwt}`);
 	let a = r?.query ?? {};
 	r?.redirectTo && (a.redirect_to = r.redirectTo);
 	let o = await Xr(e, t, n + (Object.keys(a).length ? "?" + new URLSearchParams(a).toString() : ""), {
@@ -4197,7 +4197,7 @@ async function Xr(e, t, n, r, i, a) {
 	try {
 		s = await e(n, Object.assign({}, o));
 	} catch (e) {
-		throw new Jn(Kr(e), 0);
+		throw new qn(Kr(e), 0);
 	}
 	if (s.ok || await Jr(s), r?.noResolveJson) return s;
 	try {
@@ -4302,7 +4302,7 @@ var ri = [
 				error: null
 			};
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: null,
 				error: e
 			};
@@ -4321,7 +4321,7 @@ var ri = [
 				xform: Qr
 			});
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: { user: null },
 				error: e
 			};
@@ -4338,7 +4338,7 @@ var ri = [
 				redirectTo: t?.redirectTo
 			});
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: {
 					properties: null,
 					user: null
@@ -4356,7 +4356,7 @@ var ri = [
 				xform: Qr
 			});
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: { user: null },
 				error: e
 			};
@@ -4388,7 +4388,7 @@ var ri = [
 				error: null
 			};
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: { users: [] },
 				error: e
 			};
@@ -4403,7 +4403,7 @@ var ri = [
 				xform: Qr
 			});
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: { user: null },
 				error: e
 			};
@@ -4419,7 +4419,7 @@ var ri = [
 				xform: Qr
 			});
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: { user: null },
 				error: e
 			};
@@ -4442,7 +4442,7 @@ var ri = [
 				error: null
 			});
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: { user: null },
 				error: e
 			};
@@ -4464,7 +4464,7 @@ var ri = [
 				error: n
 			};
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: null,
 				error: e
 			};
@@ -4479,7 +4479,7 @@ var ri = [
 				error: null
 			};
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: null,
 				error: e
 			};
@@ -4511,7 +4511,7 @@ var ri = [
 				error: null
 			};
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: { clients: [] },
 				error: e
 			};
@@ -4529,7 +4529,7 @@ var ri = [
 				})
 			});
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: null,
 				error: e
 			};
@@ -4546,7 +4546,7 @@ var ri = [
 				})
 			});
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: null,
 				error: e
 			};
@@ -4564,7 +4564,7 @@ var ri = [
 				})
 			});
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: null,
 				error: e
 			};
@@ -4581,7 +4581,7 @@ var ri = [
 				error: null
 			};
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: null,
 				error: e
 			};
@@ -4598,7 +4598,7 @@ var ri = [
 				})
 			});
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: null,
 				error: e
 			};
@@ -4617,7 +4617,7 @@ var ri = [
 				})
 			});
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: { providers: [] },
 				error: e
 			};
@@ -4635,7 +4635,7 @@ var ri = [
 				})
 			});
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: null,
 				error: e
 			};
@@ -4652,7 +4652,7 @@ var ri = [
 				})
 			});
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: null,
 				error: e
 			};
@@ -4670,7 +4670,7 @@ var ri = [
 				})
 			});
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: null,
 				error: e
 			};
@@ -4687,7 +4687,7 @@ var ri = [
 				error: null
 			};
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: null,
 				error: e
 			};
@@ -4705,7 +4705,7 @@ var ri = [
 				})
 			});
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: null,
 				error: e
 			};
@@ -4723,7 +4723,7 @@ var ri = [
 				error: null
 			};
 		} catch (e) {
-			if (M(e)) return {
+			if (N(e)) return {
 				data: null,
 				error: e
 			};
@@ -4947,7 +4947,7 @@ function gi(e) {
 		"challenge",
 		"user",
 		"excludeCredentials"
-	]), o = lr(t).buffer, s = Object.assign(Object.assign({}, r), { id: lr(r.id).buffer }), c = Object.assign(Object.assign({}, a), {
+	]), o = cr(t).buffer, s = Object.assign(Object.assign({}, r), { id: cr(r.id).buffer }), c = Object.assign(Object.assign({}, a), {
 		challenge: o,
 		user: s
 	});
@@ -4956,7 +4956,7 @@ function gi(e) {
 		for (let e = 0; e < i.length; e++) {
 			let t = i[e];
 			c.excludeCredentials[e] = Object.assign(Object.assign({}, t), {
-				id: lr(t.id).buffer,
+				id: cr(t.id).buffer,
 				type: t.type || "public-key",
 				transports: t.transports
 			});
@@ -4967,13 +4967,13 @@ function gi(e) {
 function _i(e) {
 	if (!e) throw Error("Credential request options are required");
 	if (typeof PublicKeyCredential < "u" && "parseRequestOptionsFromJSON" in PublicKeyCredential && typeof PublicKeyCredential.parseRequestOptionsFromJSON == "function") return PublicKeyCredential.parseRequestOptionsFromJSON(e);
-	let { challenge: t, allowCredentials: r } = e, i = n(e, ["challenge", "allowCredentials"]), a = lr(t).buffer, o = Object.assign(Object.assign({}, i), { challenge: a });
+	let { challenge: t, allowCredentials: r } = e, i = n(e, ["challenge", "allowCredentials"]), a = cr(t).buffer, o = Object.assign(Object.assign({}, i), { challenge: a });
 	if (r && r.length > 0) {
 		o.allowCredentials = Array(r.length);
 		for (let e = 0; e < r.length; e++) {
 			let t = r[e];
 			o.allowCredentials[e] = Object.assign(Object.assign({}, t), {
-				id: lr(t.id).buffer,
+				id: cr(t.id).buffer,
 				type: t.type || "public-key",
 				transports: t.transports
 			});
@@ -4988,8 +4988,8 @@ function vi(e) {
 		id: e.id,
 		rawId: e.id,
 		response: {
-			attestationObject: I(new Uint8Array(e.response.attestationObject)),
-			clientDataJSON: I(new Uint8Array(e.response.clientDataJSON))
+			attestationObject: ur(new Uint8Array(e.response.attestationObject)),
+			clientDataJSON: ur(new Uint8Array(e.response.clientDataJSON))
 		},
 		type: "public-key",
 		clientExtensionResults: e.getClientExtensionResults(),
@@ -5003,10 +5003,10 @@ function yi(e) {
 		id: e.id,
 		rawId: e.id,
 		response: {
-			authenticatorData: I(new Uint8Array(r.authenticatorData)),
-			clientDataJSON: I(new Uint8Array(r.clientDataJSON)),
-			signature: I(new Uint8Array(r.signature)),
-			userHandle: r.userHandle ? I(new Uint8Array(r.userHandle)) : void 0
+			authenticatorData: ur(new Uint8Array(r.authenticatorData)),
+			clientDataJSON: ur(new Uint8Array(r.clientDataJSON)),
+			signature: ur(new Uint8Array(r.signature)),
+			userHandle: r.userHandle ? ur(new Uint8Array(r.userHandle)) : void 0
 		},
 		type: "public-key",
 		clientExtensionResults: n,
@@ -5173,12 +5173,12 @@ var ki = class {
 				}
 			}
 		} catch (e) {
-			return M(e) ? {
+			return N(e) ? {
 				data: null,
 				error: e
 			} : {
 				data: null,
-				error: new N("Unexpected error in challenge", e)
+				error: new P("Unexpected error in challenge", e)
 			};
 		}
 	}
@@ -5192,12 +5192,12 @@ var ki = class {
 	async _authenticate({ factorId: e, webauthn: { rpId: t = typeof window < "u" ? window.location.hostname : void 0, rpOrigins: n = typeof window < "u" ? [window.location.origin] : void 0, signal: r } = {} }, i) {
 		if (!t) return {
 			data: null,
-			error: new Rn("rpId is required for WebAuthn authentication")
+			error: new Ln("rpId is required for WebAuthn authentication")
 		};
 		try {
 			if (!xi()) return {
 				data: null,
-				error: new N("Browser does not support WebAuthn", null)
+				error: new P("Browser does not support WebAuthn", null)
 			};
 			let { data: a, error: o } = await this.challenge({
 				factorId: e,
@@ -5223,24 +5223,24 @@ var ki = class {
 				}
 			});
 		} catch (e) {
-			return M(e) ? {
+			return N(e) ? {
 				data: null,
 				error: e
 			} : {
 				data: null,
-				error: new N("Unexpected error in authenticate", e)
+				error: new P("Unexpected error in authenticate", e)
 			};
 		}
 	}
 	async _register({ friendlyName: e, webauthn: { rpId: t = typeof window < "u" ? window.location.hostname : void 0, rpOrigins: n = typeof window < "u" ? [window.location.origin] : void 0, signal: r } = {} }, i) {
 		if (!t) return {
 			data: null,
-			error: new Rn("rpId is required for WebAuthn registration")
+			error: new Ln("rpId is required for WebAuthn registration")
 		};
 		try {
 			if (!xi()) return {
 				data: null,
-				error: new N("Browser does not support WebAuthn", null)
+				error: new P("Browser does not support WebAuthn", null)
 			};
 			let { data: a, error: o } = await this._enroll({ friendlyName: e });
 			if (!a) return await this.client.mfa.listFactors().then((t) => t.data?.all.find((t) => t.factor_type === "webauthn" && t.friendly_name === e && t.status === "unverified")).then((e) => e ? this.client.mfa.unenroll({ factorId: e?.id }) : void 0), {
@@ -5270,12 +5270,12 @@ var ki = class {
 				error: c
 			};
 		} catch (e) {
-			return M(e) ? {
+			return N(e) ? {
 				data: null,
 				error: e
 			} : {
 				data: null,
-				error: new N("Unexpected error in register", e)
+				error: new P("Unexpected error in register", e)
 			};
 		}
 	}
@@ -5283,12 +5283,12 @@ var ki = class {
 // node_modules/@supabase/auth-js/dist/module/GoTrueClient.js
 si();
 var Ai = {
-	url: jn,
-	storageKey: Mn,
+	url: An,
+	storageKey: jn,
 	autoRefreshToken: !0,
 	persistSession: !0,
 	detectSessionInUrl: !0,
-	headers: Nn,
+	headers: Mn,
 	flowType: "implicit",
 	debug: !1,
 	hasCustomAuthorizationHeader: !1,
@@ -5379,7 +5379,7 @@ var Ai = {
 		return e;
 	}
 	_logPrefix() {
-		return `GoTrueClient@${this.storageKey}:${this.instanceID} (${On}) ${(/* @__PURE__ */ new Date()).toISOString()}`;
+		return `GoTrueClient@${this.storageKey}:${this.instanceID} (${Dn}) ${(/* @__PURE__ */ new Date()).toISOString()}`;
 	}
 	_debug(...e) {
 		return this.logDebugMessages && this.logger(this._logPrefix(), ...e), this;
@@ -5398,7 +5398,7 @@ var Ai = {
 			if (L() && (e = hr(window.location.href), this._isImplicitGrantCallback(e) ? t = "implicit" : await this._isPKCECallback(e) && (t = "pkce")), L() && this.detectSessionInUrl && t !== "none") {
 				let { data: n, error: r } = await this._getSessionFromURL(e, t);
 				if (r) {
-					if (this._debug("#_initialize()", "error detecting session from URL", r), Gn(r)) {
+					if (this._debug("#_initialize()", "error detecting session from URL", r), Wn(r)) {
 						let e = r.details?.code;
 						if (e === "identity_already_exists" || e === "identity_not_found" || e === "single_identity_not_deletable") return { error: r };
 					}
@@ -5411,7 +5411,7 @@ var Ai = {
 			}
 			return await this._recoverAndRefresh(), { error: null };
 		} catch (e) {
-			return M(e) ? this._returnResult({ error: e }) : this._returnResult({ error: new N("Unexpected error during initialization", e) });
+			return N(e) ? this._returnResult({ error: e }) : this._returnResult({ error: new P("Unexpected error during initialization", e) });
 		} finally {
 			await this._handleVisibilityChange(), this._debug("#_initialize()", "end");
 		}
@@ -5442,7 +5442,7 @@ var Ai = {
 				error: null
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -5484,7 +5484,7 @@ var Ai = {
 					},
 					xform: W
 				});
-			} else throw new Un("You must provide either an email or phone number and a password");
+			} else throw new Hn("You must provide either an email or phone number and a password");
 			let { data: r, error: i } = n;
 			if (i || !r) return await V(this.storage, this.storageKey, t), this._returnResult({
 				data: {
@@ -5502,7 +5502,7 @@ var Ai = {
 				error: null
 			});
 		} catch (e) {
-			if (await V(this.storage, this.storageKey, t), M(e)) return this._returnResult({
+			if (await V(this.storage, this.storageKey, t), N(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -5537,7 +5537,7 @@ var Ai = {
 					},
 					xform: Zr
 				});
-			} else throw new Un("You must provide either an email or phone number and a password");
+			} else throw new Hn("You must provide either an email or phone number and a password");
 			let { data: n, error: r } = t;
 			if (r) return this._returnResult({
 				data: {
@@ -5547,7 +5547,7 @@ var Ai = {
 				error: r
 			});
 			if (!n || !n.session || !n.user) {
-				let e = new Hn();
+				let e = new Vn();
 				return this._returnResult({
 					data: {
 						user: null,
@@ -5564,7 +5564,7 @@ var Ai = {
 				error: r
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -5642,7 +5642,7 @@ var Ai = {
 			});
 			if (i) throw i;
 			if (!r || !r.session || !r.user) {
-				let e = new Hn();
+				let e = new Vn();
 				return this._returnResult({
 					data: {
 						user: null,
@@ -5656,7 +5656,7 @@ var Ai = {
 				error: i
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -5723,13 +5723,13 @@ var Ai = {
 				body: Object.assign({
 					chain: "solana",
 					message: t,
-					signature: I(n)
+					signature: ur(n)
 				}, e.options?.captchaToken ? { gotrue_meta_security: { captcha_token: e.options?.captchaToken } } : null),
 				xform: W
 			});
 			if (i) throw i;
 			if (!r || !r.session || !r.user) {
-				let e = new Hn();
+				let e = new Vn();
 				return this._returnResult({
 					data: {
 						user: null,
@@ -5743,7 +5743,7 @@ var Ai = {
 				error: i
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -5754,14 +5754,14 @@ var Ai = {
 		}
 	}
 	async _exchangeCodeForSession(e, t) {
-		let n = t?.flowId != null, r = n ? Dr(t?.flowId) : L() ? Dr(hr(window.location.href)[Ln]) : null;
+		let n = t?.flowId != null, r = n ? Dr(t?.flowId) : L() ? Dr(hr(window.location.href)[In]) : null;
 		n && !r && this._debug("#_exchangeCodeForSession()", "provided flowId is not a valid flow id", t?.flowId);
 		let { verifier: i, flowId: a } = n && !r ? {
 			verifier: null,
 			flowId: null
 		} : await Nr(this.storage, this.storageKey, r), [o, s] = (i ?? "").split("/");
 		try {
-			if (!o && this.flowType === "pkce") throw new qn();
+			if (!o && this.flowType === "pkce") throw new Kn();
 			let { data: t, error: n } = await U(this.fetch, "POST", `${this.url}/token?grant_type=pkce`, {
 				headers: this.headers,
 				body: {
@@ -5772,7 +5772,7 @@ var Ai = {
 			});
 			if (await V(this.storage, this.storageKey, a), n) throw n;
 			if (!t || !t.session || !t.user) {
-				let e = new Hn();
+				let e = new Vn();
 				return this._returnResult({
 					data: {
 						user: null,
@@ -5787,7 +5787,7 @@ var Ai = {
 				error: n
 			});
 		} catch (e) {
-			if (await V(this.storage, this.storageKey, a), M(e)) return this._returnResult({
+			if (await V(this.storage, this.storageKey, a), N(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null,
@@ -5819,7 +5819,7 @@ var Ai = {
 				error: s
 			});
 			if (!o || !o.session || !o.user) {
-				let e = new Hn();
+				let e = new Vn();
 				return this._returnResult({
 					data: {
 						user: null,
@@ -5833,7 +5833,7 @@ var Ai = {
 				error: s
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -5889,9 +5889,9 @@ var Ai = {
 					error: i
 				});
 			}
-			throw new Un("You must provide either an email or phone number.");
+			throw new Hn("You must provide either an email or phone number.");
 		} catch (e) {
-			if (await V(this.storage, this.storageKey, t), M(e)) return this._returnResult({
+			if (await V(this.storage, this.storageKey, t), N(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -5922,7 +5922,7 @@ var Ai = {
 				error: null
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -5948,7 +5948,7 @@ var Ai = {
 			});
 			return i.data?.url && L() && !e.options?.skipBrowserRedirect && window.location.assign(i.data.url), this._returnResult(i);
 		} catch (e) {
-			if (await V(this.storage, this.storageKey, t), M(e)) return this._returnResult({
+			if (await V(this.storage, this.storageKey, t), N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -5963,7 +5963,7 @@ var Ai = {
 			return await this._useSession(async (e) => {
 				let { data: { session: t }, error: n } = e;
 				if (n) throw n;
-				if (!t) throw new F();
+				if (!t) throw new I();
 				let { error: r } = await U(this.fetch, "GET", `${this.url}/reauthenticate`, {
 					headers: this.headers,
 					jwt: t.access_token
@@ -5977,7 +5977,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -6031,9 +6031,9 @@ var Ai = {
 					error: o
 				});
 			}
-			throw new Un("You must provide either an email or phone number and a type");
+			throw new Hn("You must provide either an email or phone number and a type");
 		} catch (e) {
-			if (await V(this.storage, this.storageKey, t), M(e)) return this._returnResult({
+			if (await V(this.storage, this.storageKey, t), N(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -6095,7 +6095,7 @@ var Ai = {
 				data: { session: null },
 				error: null
 			};
-			let n = e.expires_at ? e.expires_at * 1e3 - Date.now() < kn : !1;
+			let n = e.expires_at ? e.expires_at * 1e3 - Date.now() < On : !1;
 			if (this._debug("#__loadSession()", `session has${n ? "" : " not"} expired`, "expires_at", e.expires_at), !n) return {
 				data: { session: await this._hydrateSessionUser(e) },
 				error: null
@@ -6147,7 +6147,7 @@ var Ai = {
 				if (n) throw n;
 				return !t.session?.access_token && !this.hasCustomAuthorizationHeader ? {
 					data: { user: null },
-					error: new F()
+					error: new I()
 				} : await U(this.fetch, "GET", `${this.url}/user`, {
 					headers: this.headers,
 					jwt: t.session?.access_token ?? void 0,
@@ -6155,7 +6155,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (M(e)) return Vn(e) && await this._removeSession(), this._returnResult({
+			if (N(e)) return Bn(e) && await this._removeSession(), this._returnResult({
 				data: { user: null },
 				error: e
 			});
@@ -6171,7 +6171,7 @@ var Ai = {
 			return await this._useSession(async (r) => {
 				let { data: i, error: a } = r;
 				if (a) throw a;
-				if (!i.session) throw new F();
+				if (!i.session) throw new I();
 				let o = i.session, s = null, c = null;
 				this.flowType === "pkce" && e.email != null && ([s, c, n] = await this._getCodeChallengeAndMethod());
 				let { data: l, error: u } = await U(this.fetch, "PUT", `${this.url}/user`, {
@@ -6191,7 +6191,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (await V(this.storage, this.storageKey, n), M(e)) return this._returnResult({
+			if (await V(this.storage, this.storageKey, n), N(e)) return this._returnResult({
 				data: { user: null },
 				error: e
 			});
@@ -6203,7 +6203,7 @@ var Ai = {
 	}
 	async _setSession(e) {
 		try {
-			if (!e.access_token || !e.refresh_token) throw new F();
+			if (!e.access_token || !e.refresh_token) throw new I();
 			let t = Date.now() / 1e3, n = t, r = !0, i = null, { payload: a } = yr(e.access_token);
 			if (a.exp && (n = a.exp, r = n <= t), r) {
 				let { data: t, error: n } = await this._callRefreshToken(e.refresh_token);
@@ -6248,7 +6248,7 @@ var Ai = {
 				error: null
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: {
 					session: null,
 					user: null
@@ -6269,7 +6269,7 @@ var Ai = {
 					if (r) throw r;
 					e = n.session ?? void 0;
 				}
-				if (!e?.refresh_token) throw new F();
+				if (!e?.refresh_token) throw new I();
 				let { data: n, error: r } = await this._callRefreshToken(e.refresh_token);
 				return r ? this._returnResult({
 					data: {
@@ -6292,7 +6292,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: {
 					user: null,
 					session: null
@@ -6304,23 +6304,23 @@ var Ai = {
 	}
 	async _getSessionFromURL(e, t) {
 		try {
-			if (!L()) throw new Wn("No browser detected.");
-			if (e.error || e.error_description || e.error_code) throw new Wn(e.error_description || "Error in URL with unspecified error_description", {
+			if (!L()) throw new Un("No browser detected.");
+			if (e.error || e.error_description || e.error_code) throw new Un(e.error_description || "Error in URL with unspecified error_description", {
 				error: e.error || "unspecified_error",
 				code: e.error_code || "unspecified_code"
 			});
 			switch (t) {
 				case "implicit":
-					if (this.flowType === "pkce") throw new Kn("Not a valid PKCE flow url.");
+					if (this.flowType === "pkce") throw new Gn("Not a valid PKCE flow url.");
 					break;
-				case "pkce": if (this.flowType === "implicit") throw new Wn("Not a valid implicit grant flow url.");
+				case "pkce": if (this.flowType === "implicit") throw new Un("Not a valid implicit grant flow url.");
 			}
 			if (t === "pkce") {
-				if (this._debug("#_initialize()", "begin", "is PKCE flow", !0), !e.code) throw new Kn("No code detected.");
-				let { data: t, error: n } = await this._exchangeCodeForSession(e.code, { flowId: e[Ln] });
+				if (this._debug("#_initialize()", "begin", "is PKCE flow", !0), !e.code) throw new Gn("No code detected.");
+				let { data: t, error: n } = await this._exchangeCodeForSession(e.code, { flowId: e[In] });
 				if (n) throw n;
 				let r = new URL(window.location.href);
-				return r.searchParams.delete("code"), r.searchParams.delete(Ln), window.history.replaceState(window.history.state, "", r.toString()), {
+				return r.searchParams.delete("code"), r.searchParams.delete(In), window.history.replaceState(window.history.state, "", r.toString()), {
 					data: {
 						session: t.session,
 						redirectType: t.redirectType ?? null
@@ -6329,7 +6329,7 @@ var Ai = {
 				};
 			}
 			let { provider_token: n, provider_refresh_token: r, access_token: i, refresh_token: a, expires_in: o, expires_at: s, token_type: c } = e;
-			if (!i || !o || !a || !c) throw new Wn("No session defined in URL");
+			if (!i || !o || !a || !c) throw new Un("No session defined in URL");
 			let l = Math.round(Date.now() / 1e3), u = parseInt(o), d = l + u;
 			s && (d = parseInt(s));
 			let f = d - l;
@@ -6356,7 +6356,7 @@ var Ai = {
 				error: null
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: {
 					session: null,
 					redirectType: null
@@ -6371,7 +6371,7 @@ var Ai = {
 	}
 	async _isPKCECallback(e) {
 		if (!e.code) return !1;
-		let t = Dr(e[Ln]);
+		let t = Dr(e[In]);
 		return t && await z(this.storage, kr(this.storageKey, t)) ? !0 : !!await z(this.storage, `${this.storageKey}-code-verifier`);
 	}
 	async signOut(e = { scope: "global" }) {
@@ -6382,7 +6382,7 @@ var Ai = {
 			let n = async () => {
 				await this._removeSession();
 			}, { data: r, error: i } = t;
-			if (i && !Vn(i)) return e === "local" && Yn(i) && await n(), this._returnResult({ error: i });
+			if (i && !Bn(i)) return e === "local" && Jn(i) && await n(), this._returnResult({ error: i });
 			let a = r.session?.access_token, o = null, s = (e) => {
 				if (o) throw o.thrown;
 				return e;
@@ -6394,7 +6394,7 @@ var Ai = {
 			}
 			if (a) {
 				let { error: t } = await this.admin.signOut(a, e);
-				if (t && !(Bn(t) && (t.status === 404 || t.status === 401 || t.status === 403) || Vn(t))) return s(this._returnResult({ error: t }));
+				if (t && !(zn(t) && (t.status === 404 || t.status === 401 || t.status === 403) || Bn(t))) return s(this._returnResult({ error: t }));
 			}
 			return e === "global" && await n(), s(this._returnResult({ error: null }));
 		});
@@ -6420,8 +6420,8 @@ var Ai = {
 				if (r) throw r;
 				await this.stateChangeEmitters.get(e)?.callback("INITIAL_SESSION", n), this._debug("INITIAL_SESSION", "callback id", e, "session", n);
 			} catch (t) {
-				if (await this.stateChangeEmitters.get(e)?.callback("INITIAL_SESSION", null), this._debug("INITIAL_SESSION", "callback id", e, "error", t), Zn(t)) return;
-				Vn(t) || Yn(t) || Bn(t) && (t.code === "refresh_token_not_found" || t.code === "refresh_token_already_used" || t.code === "session_expired") ? console.warn(t) : console.error(t);
+				if (await this.stateChangeEmitters.get(e)?.callback("INITIAL_SESSION", null), this._debug("INITIAL_SESSION", "callback id", e, "error", t), Xn(t)) return;
+				Bn(t) || Jn(t) || zn(t) && (t.code === "refresh_token_not_found" || t.code === "refresh_token_already_used" || t.code === "session_expired") ? console.warn(t) : console.error(t);
 			}
 		});
 	}
@@ -6440,7 +6440,7 @@ var Ai = {
 				redirectTo: this._maybeAppendFlowIdToRedirect(t.redirectTo, i)
 			});
 		} catch (e) {
-			if (await V(this.storage, this.storageKey, i), M(e)) return this._returnResult({
+			if (await V(this.storage, this.storageKey, i), N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -6456,7 +6456,7 @@ var Ai = {
 				error: null
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -6493,7 +6493,7 @@ var Ai = {
 				error: null
 			});
 		} catch (n) {
-			if (M(n)) return this._returnResult({
+			if (N(n)) return this._returnResult({
 				data: {
 					provider: e.provider,
 					url: null,
@@ -6533,13 +6533,13 @@ var Ai = {
 						user: null,
 						session: null
 					},
-					error: new Hn()
+					error: new Vn()
 				}) : (l.session && (await this._saveSession(l.session), await this._notifyAllSubscribers("USER_UPDATED", l.session)), this._returnResult({
 					data: l,
 					error: u
 				}));
 			} catch (e) {
-				if (await V(this.storage, this.storageKey, null), M(e)) return this._returnResult({
+				if (await V(this.storage, this.storageKey, null), N(e)) return this._returnResult({
 					data: {
 						user: null,
 						session: null
@@ -6561,7 +6561,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -6579,10 +6579,10 @@ var Ai = {
 				xform: W
 			})), (e, t) => {
 				let r = 200 * 2 ** e;
-				return t && Yn(t) && Date.now() + r - n < 3e4;
+				return t && Jn(t) && Date.now() + r - n < 3e4;
 			});
 		} catch (e) {
-			if (this._debug(t, "error", e), M(e)) return this._returnResult({
+			if (this._debug(t, "error", e), N(e)) return this._returnResult({
 				data: {
 					session: null,
 					user: null
@@ -6628,11 +6628,11 @@ var Ai = {
 				this._debug(e, "session is not valid"), t !== null && await this._removeSession();
 				return;
 			}
-			let n = (t.expires_at ?? 1e400) * 1e3 - Date.now() < kn;
-			if (this._debug(e, `session has${n ? "" : " not"} expired with margin of ${kn}s`), n) {
+			let n = (t.expires_at ?? 1e400) * 1e3 - Date.now() < On;
+			if (this._debug(e, `session has${n ? "" : " not"} expired with margin of ${On}s`), n) {
 				if (this.autoRefreshToken && t.refresh_token) {
 					let { error: n } = await this._callRefreshToken(t.refresh_token);
-					n && (Zn(n) ? this._debug(e, "refresh discarded by commit guard", n) : this._debug(e, "refresh failed", n));
+					n && (Xn(n) ? this._debug(e, "refresh discarded by commit guard", n) : this._debug(e, "refresh failed", n));
 				}
 			} else if (t.user && t.user.__isUserNotAvailableProxy === !0) try {
 				let { data: n, error: r } = await this._getUser(t.access_token);
@@ -6642,7 +6642,7 @@ var Ai = {
 			}
 			else await this._notifyAllSubscribers("SIGNED_IN", t);
 		} catch (t) {
-			this._debug(e, "error", t), Yn(t) ? console.warn(t) : console.error(t);
+			this._debug(e, "error", t), Jn(t) ? console.warn(t) : console.error(t);
 			return;
 		} finally {
 			this._debug(e, "end");
@@ -6650,7 +6650,7 @@ var Ai = {
 	}
 	async _callRefreshToken(e) {
 		var t, n;
-		if (!e) throw new F();
+		if (!e) throw new I();
 		if (this.refreshingDeferred) return this.refreshingDeferred.promise;
 		if (this.lastRefreshFailure && this.lastRefreshFailure.refreshToken === e && Date.now() < this.lastRefreshFailure.expiresAt) return this._debug("#_callRefreshToken()", "returning cached failure (cooldown active)"), this.lastRefreshFailure.result;
 		let r = "#_callRefreshToken()";
@@ -6659,7 +6659,7 @@ var Ai = {
 			this.refreshingDeferred = new vr(), this.refreshingDeferred.promise.then(void 0, () => {});
 			let t = await z(this.storage, this.storageKey), { data: n, error: i } = await this._refreshAccessToken(e);
 			if (i) throw i;
-			if (!n.session) throw new F();
+			if (!n.session) throw new I();
 			let a = await z(this.storage, this.storageKey);
 			if (t !== null && (a === null || a.refresh_token !== t.refresh_token)) {
 				this._debug(r, "commit guard: storage changed since refresh started, discarding rotated tokens", {
@@ -6668,7 +6668,7 @@ var Ai = {
 				});
 				let e = {
 					data: null,
-					error: new Xn()
+					error: new Yn()
 				};
 				return this.refreshingDeferred.resolve(e), e;
 			}
@@ -6677,7 +6677,7 @@ var Ai = {
 				this._debug(r, "commit guard (post-save): _removeSession ran during _saveSession, undoing write"), await B(this.storage, this.storageKey), this.userStorage && await B(this.userStorage, this.storageKey + "-user");
 				let e = {
 					data: null,
-					error: new Xn()
+					error: new Yn()
 				};
 				return this.refreshingDeferred.resolve(e), e;
 			}
@@ -6688,19 +6688,19 @@ var Ai = {
 			};
 			return this.lastRefreshFailure = null, this.refreshingDeferred.resolve(s), s;
 		} catch (i) {
-			if (this._debug(r, "error", i), M(i)) {
+			if (this._debug(r, "error", i), N(i)) {
 				let n = {
 					data: null,
 					error: i
 				};
-				if (!Yn(i)) {
+				if (!Jn(i)) {
 					let e = await z(this.storage, this.storageKey);
 					e?.expires_at && e.expires_at * 1e3 > Date.now() ? this._debug(r, "proactive refresh failed, access token still valid — preserving session") : await this._removeSession();
 				}
 				return this.lastRefreshFailure = {
 					refreshToken: e,
 					result: n,
-					expiresAt: Date.now() + An
+					expiresAt: Date.now() + kn
 				}, (t = this.refreshingDeferred) == null || t.resolve(n), n;
 			}
 			throw (n = this.refreshingDeferred) == null || n.reject(i), i;
@@ -6768,7 +6768,7 @@ var Ai = {
 	}
 	async _startAutoRefresh() {
 		await this._stopAutoRefresh(), this._debug("#_startAutoRefresh()");
-		let e = setInterval(() => this._autoRefreshTokenTick(), j);
+		let e = setInterval(() => this._autoRefreshTokenTick(), M);
 		this.autoRefreshTicker = e, e && typeof e == "object" && typeof e.unref == "function" ? e.unref() : typeof Deno < "u" && typeof Deno.unrefTimer == "function" && Deno.unrefTimer(e);
 		let t = setTimeout(async () => {
 			await this.initializePromise, await this._autoRefreshTokenTick();
@@ -6804,8 +6804,8 @@ var Ai = {
 								this._debug("#_autoRefreshTokenTick()", "no session");
 								return;
 							}
-							let r = Math.floor((n.expires_at * 1e3 - e) / j);
-							this._debug("#_autoRefreshTokenTick()", `access token expires in ${r} ticks, a tick lasts ${j}ms, refresh threshold is 3 ticks`), r <= 3 && await this._callRefreshToken(n.refresh_token);
+							let r = Math.floor((n.expires_at * 1e3 - e) / M);
+							this._debug("#_autoRefreshTokenTick()", `access token expires in ${r} ticks, a tick lasts ${M}ms, refresh threshold is 3 ticks`), r <= 3 && await this._callRefreshToken(n.refresh_token);
 						});
 					} catch (e) {
 						console.error("Auto refresh tick failed with error. This is likely a transient error.", e);
@@ -6828,8 +6828,8 @@ var Ai = {
 						this._debug("#_autoRefreshTokenTick()", "no session");
 						return;
 					}
-					let r = Math.floor((n.expires_at * 1e3 - e) / j);
-					this._debug("#_autoRefreshTokenTick()", `access token expires in ${r} ticks, a tick lasts ${j}ms, refresh threshold is 3 ticks`), r <= 3 && await this._callRefreshToken(n.refresh_token);
+					let r = Math.floor((n.expires_at * 1e3 - e) / M);
+					this._debug("#_autoRefreshTokenTick()", `access token expires in ${r} ticks, a tick lasts ${M}ms, refresh threshold is 3 ticks`), r <= 3 && await this._callRefreshToken(n.refresh_token);
 				});
 			} catch (e) {
 				console.error("Auto refresh tick failed with error. This is likely a transient error.", e);
@@ -6908,7 +6908,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -6940,7 +6940,7 @@ var Ai = {
 				}));
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -6970,7 +6970,7 @@ var Ai = {
 					}));
 				});
 			} catch (e) {
-				if (M(e)) return this._returnResult({
+				if (N(e)) return this._returnResult({
 					data: null,
 					error: e
 				});
@@ -7011,7 +7011,7 @@ var Ai = {
 					}
 				});
 			} catch (e) {
-				if (M(e)) return this._returnResult({
+				if (N(e)) return this._returnResult({
 					data: null,
 					error: e
 				});
@@ -7070,7 +7070,7 @@ var Ai = {
 				error: null
 			};
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7125,7 +7125,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7155,7 +7155,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7188,7 +7188,7 @@ var Ai = {
 					});
 				});
 			} catch (e) {
-				if (M(e)) return this._returnResult({
+				if (N(e)) return this._returnResult({
 					data: null,
 					error: e
 				});
@@ -7219,7 +7219,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7248,7 +7248,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7271,11 +7271,11 @@ var Ai = {
 					})
 				}) : this._returnResult({
 					data: null,
-					error: new F()
+					error: new I()
 				});
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7292,7 +7292,7 @@ var Ai = {
 				});
 				if (!r) return this._returnResult({
 					data: null,
-					error: new F()
+					error: new I()
 				});
 				let a = await U(this.fetch, "POST", `${this.url}/oauth/authorizations/${e}/consent`, {
 					headers: this.headers,
@@ -7306,7 +7306,7 @@ var Ai = {
 				return a.data && a.data.redirect_url && L() && !t?.skipBrowserRedirect && window.location.assign(a.data.redirect_url), a;
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7323,7 +7323,7 @@ var Ai = {
 				});
 				if (!r) return this._returnResult({
 					data: null,
-					error: new F()
+					error: new I()
 				});
 				let a = await U(this.fetch, "POST", `${this.url}/oauth/authorizations/${e}/consent`, {
 					headers: this.headers,
@@ -7337,7 +7337,7 @@ var Ai = {
 				return a.data && a.data.redirect_url && L() && !t?.skipBrowserRedirect && window.location.assign(a.data.redirect_url), a;
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7360,11 +7360,11 @@ var Ai = {
 					})
 				}) : this._returnResult({
 					data: null,
-					error: new F()
+					error: new I()
 				});
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7388,11 +7388,11 @@ var Ai = {
 					error: null
 				}) : this._returnResult({
 					data: null,
-					error: new F()
+					error: new I()
 				});
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7423,7 +7423,7 @@ var Ai = {
 			if (!t?.allowExpired) try {
 				zr(i.exp);
 			} catch (e) {
-				throw new $n(e instanceof Error ? e.message : "JWT validation failed");
+				throw new Qn(e instanceof Error ? e.message : "JWT validation failed");
 			}
 			let c = !r.alg || r.alg.startsWith("HS") || !r.kid || !("crypto" in globalThis && "subtle" in globalThis.crypto) ? null : await this.fetchJwk(r.kid, t?.keys ? { keys: t.keys } : t?.jwks);
 			if (!c) {
@@ -7439,7 +7439,7 @@ var Ai = {
 				};
 			}
 			let l = Br(r.alg), u = await crypto.subtle.importKey("jwk", c, l, !0, ["verify"]);
-			if (!await crypto.subtle.verify(l, u, a, ur(`${o}.${s}`))) throw new $n("Invalid JWT signature");
+			if (!await crypto.subtle.verify(l, u, a, lr(`${o}.${s}`))) throw new Qn("Invalid JWT signature");
 			return {
 				data: {
 					claims: i,
@@ -7449,7 +7449,7 @@ var Ai = {
 				error: null
 			};
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7460,7 +7460,7 @@ var Ai = {
 		try {
 			if (!xi()) return this._returnResult({
 				data: null,
-				error: new N("Browser does not support WebAuthn", null)
+				error: new P("Browser does not support WebAuthn", null)
 			});
 			let { data: t, error: n } = await this._startPasskeyAuthentication({ options: { captchaToken: e?.options?.captchaToken } });
 			if (n || !t) return this._returnResult({
@@ -7474,7 +7474,7 @@ var Ai = {
 			});
 			if (i || !r) return this._returnResult({
 				data: null,
-				error: i ?? new N("WebAuthn ceremony failed", null)
+				error: i ?? new P("WebAuthn ceremony failed", null)
 			});
 			let a = yi(r);
 			return this._verifyPasskeyAuthentication({
@@ -7482,7 +7482,7 @@ var Ai = {
 				credential: a
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7493,7 +7493,7 @@ var Ai = {
 		try {
 			if (!xi()) return this._returnResult({
 				data: null,
-				error: new N("Browser does not support WebAuthn", null)
+				error: new P("Browser does not support WebAuthn", null)
 			});
 			let { data: t, error: n } = await this._startPasskeyRegistration();
 			if (n || !t) return this._returnResult({
@@ -7506,7 +7506,7 @@ var Ai = {
 			});
 			if (i || !r) return this._returnResult({
 				data: null,
-				error: i ?? new N("WebAuthn ceremony failed", null)
+				error: i ?? new P("WebAuthn ceremony failed", null)
 			});
 			let a = vi(r);
 			return this._verifyPasskeyRegistration({
@@ -7514,7 +7514,7 @@ var Ai = {
 				credential: a
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7531,7 +7531,7 @@ var Ai = {
 				});
 				if (!t) return this._returnResult({
 					data: null,
-					error: new F()
+					error: new I()
 				});
 				let { data: r, error: i } = await U(this.fetch, "POST", `${this.url}/passkeys/registration/options`, {
 					headers: this.headers,
@@ -7547,7 +7547,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7564,7 +7564,7 @@ var Ai = {
 				});
 				if (!n) return this._returnResult({
 					data: null,
-					error: new F()
+					error: new I()
 				});
 				let { data: i, error: a } = await U(this.fetch, "POST", `${this.url}/passkeys/registration/verify`, {
 					headers: this.headers,
@@ -7583,7 +7583,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7604,7 +7604,7 @@ var Ai = {
 				error: null
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7629,7 +7629,7 @@ var Ai = {
 				error: null
 			}));
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7646,7 +7646,7 @@ var Ai = {
 				});
 				if (!t) return this._returnResult({
 					data: null,
-					error: new F()
+					error: new I()
 				});
 				let { data: r, error: i } = await U(this.fetch, "GET", `${this.url}/passkeys`, {
 					headers: this.headers,
@@ -7665,7 +7665,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7682,7 +7682,7 @@ var Ai = {
 				});
 				if (!n) return this._returnResult({
 					data: null,
-					error: new F()
+					error: new I()
 				});
 				let { data: i, error: a } = await U(this.fetch, "PATCH", `${this.url}/passkeys/${e.passkeyId}`, {
 					headers: this.headers,
@@ -7698,7 +7698,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -7715,7 +7715,7 @@ var Ai = {
 				});
 				if (!n) return this._returnResult({
 					data: null,
-					error: new F()
+					error: new I()
 				});
 				let { error: i } = await U(this.fetch, "DELETE", `${this.url}/passkeys/${e.passkeyId}`, {
 					headers: this.headers,
@@ -7731,7 +7731,7 @@ var Ai = {
 				});
 			});
 		} catch (e) {
-			if (M(e)) return this._returnResult({
+			if (N(e)) return this._returnResult({
 				data: null,
 				error: e
 			});
@@ -8036,7 +8036,7 @@ var Ca = class extends Pi {
 			headers: this.headers,
 			accessToken: this._getAccessToken.bind(this),
 			fetch: this.fetch
-		}, o.realtime)), this.accessToken && Promise.resolve(this.accessToken()).then((e) => this.realtime.setAuth(e)).catch((e) => console.warn("Failed to set initial Realtime auth token:", e)), this.rest = new fe(new URL("rest/v1", r).href, {
+		}, o.realtime)), this.accessToken && Promise.resolve(this.accessToken()).then((e) => this.realtime.setAuth(e)).catch((e) => console.warn("Failed to set initial Realtime auth token:", e)), this.rest = new de(new URL("rest/v1", r).href, {
 			headers: this.headers,
 			schema: o.db.schema,
 			fetch: na(o.global.fetch),
@@ -8044,7 +8044,7 @@ var Ca = class extends Pi {
 			timeout: o.db.timeout,
 			urlLengthLimit: o.db.urlLengthLimit,
 			retry: o.db.retry
-		}), this.storage = new Dn(this.storageUrl.href, this.headers, this.fetch, n?.storage), o.accessToken || this._listenForAuthEvents();
+		}), this.storage = new En(this.storageUrl.href, this.headers, this.fetch, n?.storage), o.accessToken || this._listenForAuthEvents();
 	}
 	get functions() {
 		return new u(this.functionsUrl.href, {
@@ -8116,7 +8116,7 @@ var Ca = class extends Pi {
 		});
 	}
 	_initRealtimeClient(e) {
-		return new Et(this.realtimeUrl.href, K(K({}, e), {}, { params: K(K({}, { apikey: this.supabaseKey }), e?.params) }));
+		return new Tt(this.realtimeUrl.href, K(K({}, e), {}, { params: K(K({}, { apikey: this.supabaseKey }), e?.params) }));
 	}
 	_listenForAuthEvents() {
 		return this.auth.onAuthStateChange((e, t) => {
@@ -8139,6 +8139,7 @@ function Ea() {
 Ea() && console.warn("⚠️  Node.js 20 and below are deprecated and will no longer be supported in future versions of @supabase/supabase-js. Please upgrade to Node.js 22 or later. For more information, visit: https://github.com/orgs/supabase/discussions/45715");
 // live/participants.ts
 var Da = {
+	patient: "חולי סוכרת",
 	parent: "הורה",
 	child: "ילד",
 	doctor: "רופא",
@@ -8160,6 +8161,8 @@ var Da = {
 ], Aa = {
 	participants_blocked_shared_project: "יצירת משתתפים וקישורי התחברות נעולה בשרת: GlucoBuddy חולקת כרגע פרויקט Supabase עם דליה, ובבדיקת ההפרדה נמצא שמשתמש GlucoBuddy יכול לקרוא ולכתוב בחלק מטבלאות דליה. נדרשת החלטת בעלים (ראו PLAN-SEPARATE-PROJECT.md).",
 	only_synthetic_while_locked: "במצב הנוכחי אפשר ליצור רק משתתפי ניסיון סינתטיים עם כתובת ‎@example.invalid (כתובת שמורה שלא יכולה לקבל דואר).",
+	contact_exists: "איש הקשר (דוא״ל / טלפון) כבר רשום במערכת. משתמש קיים של אורין קר / דליה לא מצורף אוטומטית.",
+	bad_contact: "יש להזין דוא״ל או מספר טלפון תקין",
 	email_exists: "כתובת הדוא״ל כבר רשומה במערכת. משתמש קיים של אורין קר / דליה לא מצורף אוטומטית.",
 	not_gb_only_account: "זהו חשבון אורין קר / דליה. קישור GlucoBuddy ניתן רק לחשבונות משתתפים של GlucoBuddy.",
 	bad_email: "כתובת דוא״ל לא תקינה",
@@ -8215,7 +8218,7 @@ async function Pa({ D: e, gbAuth: t, hash: n, onDone: r }) {
 	});
 }
 function Fa({ D: e, cfg: t, sb: n, meId: r }) {
-	let i = [], a = [], o = null, s = !1, c = "", l = !0, u = null, d = async (e) => {
+	let i = [], a = [], o = null, s = !1, c = "", l = !0, u = null, d = "", f = "", p = async (e) => {
 		let t = await n().functions.invoke("gb-participant", { body: e });
 		if (t.error) {
 			let e = "error";
@@ -8226,42 +8229,42 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
 			throw Error(e);
 		}
 		return t.data;
-	}, f = async (e, t = {}) => {
+	}, m = async (e, t = {}) => {
 		let r = await n().rpc(e, t);
 		if (r.error) throw Error(r.error.message);
 		return r.data;
-	}, p = (t) => {
+	}, h = (t) => {
 		let n = String(t?.message || t);
 		e.toast(Aa[n] || "שגיאה: " + n);
-	}, m = (e) => a.find((t) => t.id === e)?.name || "—", h = (t = "") => `<option value="">— בחירת ילד —</option>${a.map((n) => `<option value="${n.id}" ${n.id === t ? "selected" : ""}>${e.esc(n.name)}</option>`).join("")}`, g = (e) => `<div class="row small">${ka.map(([t, n]) => `<label><input type="checkbox" data-${e}="${t}:view" ${["glucose", "meals"].includes(t) ? "checked" : ""}> ${n}</label>`).join("")}</div>
+	}, g = (e) => a.find((t) => t.id === e)?.name || "—", _ = (t = "") => `<option value="">— בחירת ילד —</option>${a.map((n) => `<option value="${n.id}" ${n.id === t ? "selected" : ""}>${e.esc(n.name)}</option>`).join("")}`, ee = (e) => `<div class="row small">${ka.map(([t, n]) => `<label><input type="checkbox" data-${e}="${t}:view" ${["glucose", "meals"].includes(t) ? "checked" : ""}> ${n}</label>`).join("")}</div>
     <div class="row small"><label><input type="checkbox" data-${e}x="meals:approve"> אישור ארוחות</label><label><input type="checkbox" data-${e}x="reports:export"> ייצוא דוחות</label><label><input type="checkbox" data-${e}x="notes:add"> הוספת הערות</label>
-    <label>תוקף <input type="number" id="${e}-days" value="30" min="1" max="365" style="width:70px"> ימים</label></div>`, ee = (e) => [...document.querySelectorAll(`[data-${e}]:checked,[data-${e}x]:checked`)].map((t) => t.dataset[e] || t.dataset[e + "x"]);
+    <label>תוקף <input type="number" id="${e}-days" value="30" min="1" max="365" style="width:70px"> ימים</label></div>`, v = (e) => [...document.querySelectorAll(`[data-${e}]:checked,[data-${e}x]:checked`)].map((t) => t.dataset[e] || t.dataset[e + "x"]);
 	function te() {
 		return "<h2>ניהול משתתפים</h2><div id=\"gb-pm\"><div class=\"card\">טוען…</div></div>";
 	}
-	function _() {
+	function y() {
 		let t = document.getElementById("gb-pm");
 		if (!t) return;
 		let n = i.map((t) => {
-			let n = Oa[t.status] || [t.status, "p-gray"], i = t.label === "child" ? (t.children || []).map((t) => `${e.esc(t.name)}${t.personal ? " <span class=\"pill p-blue\">מחיצה אישית</span>" : ""}`).join(", ") : "", a = t.label === "child" ? i || "—" : t.label === "parent" ? (t.children || []).map((t) => e.esc(t.name)).join(", ") || "—" : (t.children || []).map((n) => `${e.esc(n.name)} <span class="small muted">(${(n.grants || []).length} הרשאות, עד ${String(n.expires_at || "").slice(0, 10).split("-").reverse().join("/")})</span> <button class="btn danger" data-revg="${t.user_id}|${n.id}" title="ביטול השיוך">✕</button>`).join("<br>") || "—", o = t.user_id === r(), s = (e) => new Date(e).toLocaleDateString("he-IL"), c = t.gb_only ? [
+			let n = Oa[t.status] || [t.status, "p-gray"], i = t.label === "child" ? (t.children || []).map((t) => `${e.esc(t.name)}${t.personal ? " <span class=\"pill p-blue\">מחיצה אישית</span>" : ""}`).join(", ") : "", a = t.label === "child" ? i || "—" : t.label === "patient" ? (t.children || []).map((t, n) => `${e.esc(t.name)}${n === 0 ? " <span class=\"pill p-blue\">מחיצה אישית</span>" : ""}`).join(", ") || "—" : t.label === "parent" ? (t.children || []).map((t) => e.esc(t.name)).join(", ") || "—" : (t.children || []).map((n) => `${e.esc(n.name)} <span class="small muted">(${(n.grants || []).length} הרשאות, עד ${String(n.expires_at || "").slice(0, 10).split("-").reverse().join("/")})</span> <button class="btn danger" data-revg="${t.user_id}|${n.id}" title="ביטול השיוך">✕</button>`).join("<br>") || "—", o = t.user_id === r(), s = (e) => new Date(e).toLocaleDateString("he-IL"), c = t.gb_only ? [
 				t.synthetic ? "<span class=\"pill p-blue\">ניסיון סינתטי</span>" : "",
 				t.signin_blocked ? "<span class=\"pill p-gray\">🔒 כניסה חסומה</span>" : t.has_password ? "סיסמה הוגדרה" : "טרם התחבר",
 				t.invite_prepared_at ? `<br>📨 הזמנה מוכנה ${s(t.invite_prepared_at)} · לא נשלחה` : "",
 				t.link_issued_at ? `<br>🔗 קישור הופק ${s(t.link_issued_at)}` : ""
 			].join(" ") : "חשבון אורין קר";
-			return `<tr><td><b>${e.esc(t.display_name)}</b>${t.is_admin ? " <span class=\"pill p-blue\">מנהל</span>" : ""}<div class="small muted" dir="ltr" style="text-align:right">${e.esc(t.email || "")}</div></td>
+			return `<tr><td><b>${e.esc(t.display_name)}</b>${t.is_admin ? " <span class=\"pill p-blue\">מנהל</span>" : ""}<div class="small muted" dir="ltr" style="text-align:right">${e.esc(t.email || t.phone || "")}</div>${t.invited_by ? `<div class="small muted">הוזמן ע״י ${e.esc(t.invited_by)}</div>` : ""}</td>
         <td>${Da[t.label] || t.label}</td><td class="small">${a}</td><td><span class="pill ${n[1]}">${n[0]}</span></td>
         <td class="small">${c}${t.last_sign_in_at ? `<br>כניסה אחרונה ${s(t.last_sign_in_at)}` : ""}</td>
-        <td><div class="row">${t.gb_only ? l ? `<button class="btn ghost" data-invite="${t.user_id}">📨 הכנת הזמנה</button>` : `<button class="btn ghost" data-link="${t.user_id}">🔗 קישור התחברות</button>` : ""}
+        <td><div class="row">${t.label === "patient" ? `<button class="btn" data-manage="${t.user_id}">ניהול חשבון</button>` : ""}${t.gb_only ? l ? `<button class="btn ghost" data-invite="${t.user_id}">📨 הכנת הזמנה</button>` : `<button class="btn ghost" data-link="${t.user_id}">🔗 קישור התחברות</button>` : ""}
         ${o ? "" : t.status === "active" ? `<button class="btn ghost" data-st="${t.user_id}|suspended">השהיה</button><button class="btn danger" data-st="${t.user_id}|revoked">ביטול גישה</button>` : `<button class="btn" data-st="${t.user_id}|active">הפעלה</button>`}</div></td></tr>`;
-		}).join(""), d = a.map((t) => `<tr><td><b>${e.esc(t.name)}</b></td><td class="small">${(t.guardians || []).map(e.esc).join(", ") || "—"}</td><td>${t.has_login ? "<span class=\"pill p-ok\">יש</span>" : "<span class=\"pill p-gray\">אין</span>"}</td>
+		}).join(""), p = a.map((t) => `<tr><td><b>${e.esc(t.name)}</b></td><td class="small">${(t.guardians || []).map(e.esc).join(", ") || "—"}</td><td>${t.has_login ? "<span class=\"pill p-ok\">יש</span>" : "<span class=\"pill p-gray\">אין</span>"}</td>
       <td class="small">${t.synthetic_readings} סינתטיים${t.other_readings ? ` · <span class="pill p-warn">${t.other_readings} אחרים</span>` : ""}</td>
-      <td>${!t.synthetic_readings && !t.other_readings ? `<button class="btn ghost" data-seed="${t.id}">מלא נתוני ניסיון</button>` : ""}</td></tr>`).join(""), f = i.filter((e) => [
+      <td>${!t.synthetic_readings && !t.other_readings ? `<button class="btn ghost" data-seed="${t.id}">מלא נתוני ניסיון</button>` : ""}</td></tr>`).join(""), m = i.filter((e) => [
 			"doctor",
 			"dietitian",
 			"nurse"
-		].includes(e.label) && e.status === "active"), p = i.filter((e) => e.label === "parent" && e.status === "active");
-		t.innerHTML = `${c ? `<div class="locked" style="margin-bottom:14px"><b>🔒 ${e.esc(c)}</b></div>` : ""}
+		].includes(e.label) && e.status === "active"), h = i.filter((e) => e.label === "parent" && e.status === "active");
+		t.innerHTML = `${d ? f : ""}${c ? `<div class="locked" style="margin-bottom:14px"><b>🔒 ${e.esc(c)}</b></div>` : ""}
     ${l ? "<div class=\"locked\" style=\"margin-bottom:14px\"><b>🧪 מצב ניסיון סגור</b><div class=\"small\" style=\"margin-top:4px\">GlucoBuddy חולקת כרגע פרויקט Supabase עם דליה, ובבדיקת ההפרדה נמצאה חשיפה אפשרית לחלק מטבלאות דליה. לכן עד ההפרדה לפרויקט עצמאי: נוצרים רק משתתפי ניסיון סינתטיים (‎@example.invalid), הכניסה שלהם חסומה בשרת (אין סיסמה, אין קישור, החשבון חסום ב-Auth), וההזמנות מוכנות ונרשמות אך לא נשלחות לאף אחד.</div></div>" : ""}
     ${u ? `<div class="card" style="margin-bottom:14px;border-color:var(--navy)"><h3>📨 הזמנה מוכנה — ${e.esc(u.name)}</h3>
       <table><tr><th>חשבון</th><td dir="ltr" style="text-align:right">${e.esc(u.email)}</td></tr><tr><th>תפקיד</th><td>${e.esc(u.label)}</td></tr><tr><th>מחיצה / שיוך</th><td>${e.esc(u.family)}</td></tr>
@@ -8271,9 +8274,11 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
       <div class="row"><input type="text" id="gb-linkbox" readonly value="${e.esc(o.url)}" style="flex:1;min-width:0" dir="ltr"><button class="btn" id="gb-copy">העתקה</button></div>
       <div class="small muted" style="margin-top:6px">חד-פעמי, בתוקף לשעה. שלחו אותו למשתתף בערוץ פרטי. בכניסה הראשונה המשתתף בוחר סיסמה, ומאז נכנס עם דוא״ל וסיסמה. אפשר להפיק קישור חדש בכל עת (גם לאיפוס סיסמה).</div></div>` : ""}
     <div class="grid g2">
-      <div class="card"><h3>➕ הוספת משתתף</h3><form id="gb-new" class="grid" style="gap:8px">
+      <div class="card"><h3>➕ הוספת משתתף</h3>
+        <button class="report-btn" type="button" id="gb-new-patient" style="margin-bottom:10px">🩸 פתיחת משתמש חדש: חולי סוכרת</button>
+        <form id="gb-new" class="grid" style="gap:8px">
         <label>שם מלא<br><input type="text" id="n-name" style="width:100%" maxlength="80" required></label>
-        <label>דוא״ל<br><input type="text" inputmode="email" id="n-email" style="width:100%" dir="ltr" required ${l ? "placeholder=\"name@example.invalid\"" : ""}></label>
+        <label>דוא״ל או טלפון<br><input type="text" inputmode="email" id="n-email" style="width:100%" dir="ltr" required ${l ? "placeholder=\"name@example.invalid / +97200…\"" : "placeholder=\"name@mail.com / 050-0000000\""}></label>
         <label>תפקיד<br><select id="n-label">${Object.entries(Da).map(([e, t]) => `<option value="${e}">${t}</option>`).join("")}</select></label>
         <div id="n-extra"></div>
         <div class="row"><button class="btn" type="submit" ${s ? "disabled" : ""}>${l ? "יצירה והכנת הזמנה" : "יצירה והפקת קישור"}</button></div>
@@ -8281,40 +8286,46 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
       <div class="card"><h3>🔗 שיוכים</h3>
         <div class="small muted">איש מקצוע רואה רק ילד שהוגדר לו כאן במפורש, ורק את התחומים שסומנו, עד תאריך התפוגה.</div>
         <div class="grid" style="gap:8px;margin-top:8px">
-          <label>איש מקצוע<br><select id="a-pro"><option value="">— בחירה —</option>${f.map((t) => `<option value="${t.user_id}">${e.esc(t.display_name)} · ${Da[t.label]}</option>`).join("")}</select></label>
-          <label>ילד<br><select id="a-kid">${h()}</select></label>${g("ag")}
+          <label>איש מקצוע<br><select id="a-pro"><option value="">— בחירה —</option>${m.map((t) => `<option value="${t.user_id}">${e.esc(t.display_name)} · ${Da[t.label]}</option>`).join("")}</select></label>
+          <label>ילד<br><select id="a-kid">${_()}</select></label>${ee("ag")}
           <div class="row"><button class="btn" id="a-save">שיוך / עדכון הרשאות</button></div>
           <hr style="border:0;border-top:1px solid var(--line);width:100%">
-          <label>הורה נוסף למשפחה קיימת<br><select id="g-par"><option value="">— הורה —</option>${p.map((t) => `<option value="${t.user_id}">${e.esc(t.display_name)}</option>`).join("")}</select></label>
-          <label>ילד<br><select id="g-kid">${h()}</select></label>
+          <label>הורה נוסף למשפחה קיימת<br><select id="g-par"><option value="">— הורה —</option>${h.map((t) => `<option value="${t.user_id}">${e.esc(t.display_name)}</option>`).join("")}</select></label>
+          <label>ילד<br><select id="g-kid">${_()}</select></label>
           <div class="row"><button class="btn ghost" id="g-add">הוספה למשפחה</button><button class="btn danger" id="g-del">הסרה מהמשפחה</button></div>
         </div></div>
     </div>
     <div class="card" style="margin-top:14px"><h3>משתתפים (${i.length})</h3><div style="overflow-x:auto"><table><tr><th>משתתף</th><th>תפקיד</th><th>משפחה / מטופלים</th><th>גישה</th><th>התחברות</th><th></th></tr>${n}</table></div></div>
-    <div class="card" style="margin-top:14px"><h3>משפחות (${a.length})</h3><div style="overflow-x:auto"><table><tr><th>ילד</th><th>הורים</th><th>כניסת ילד</th><th>נתונים</th><th></th></tr>${d}</table></div>
-      <div class="small muted" style="margin-top:6px">כל משפחה מופרדת במסד הנתונים: הורה רואה רק את ילדיו, ילד רק את עצמו ורק מה שהותר לו, אנשי מקצוע רק מטופלים ששויכו במפורש. הבדיקה נעשית בשרת (RLS), גם בגישה ישירה ל-API.</div></div>`, re();
+    <div class="card" style="margin-top:14px"><h3>משפחות (${a.length})</h3><div style="overflow-x:auto"><table><tr><th>ילד</th><th>הורים</th><th>כניסת ילד</th><th>נתונים</th><th></th></tr>${p}</table></div>
+      <div class="small muted" style="margin-top:6px">כל משפחה מופרדת במסד הנתונים: הורה רואה רק את ילדיו, ילד רק את עצמו ורק מה שהותר לו, אנשי מקצוע רק מטופלים ששויכו במפורש. הבדיקה נעשית בשרת (RLS), גם בגישה ישירה ל-API.</div></div>`, ie();
 	}
-	function v() {
+	function b() {
 		let e = q("n-label").value, t = q("n-extra");
-		t.innerHTML = e === "parent" ? `<div class="row small"><label><input type="radio" name="n-mode" value="new" checked> משפחה חדשה (מחיצה נפרדת)</label><label><input type="radio" name="n-mode" value="join"> הצטרפות למשפחה קיימת</label></div>
+		t.innerHTML = e === "patient" ? "<div class=\"card\" style=\"background:var(--sky-l)\"><b>חשבון אישי של חולה סוכרת</b><div class=\"small\" style=\"margin-top:4px\">נוצרת מחיצה אישית ונפרדת עם הנתונים וההגדרות שלו. המשתתף הוא מנהל החשבון: יוכל להוסיף ילד / מטופל, להזמין הורה נוסף ואנשי מקצוע (רופא, דיאטנית, אחות), ולקבוע מה כל אחד רואה: מדידות סוכר, יומן אכילה, דפוסים, דוחות ופעילות גופנית.</div></div>\n        <label class=\"small\"><input type=\"checkbox\" id=\"n-seed\" checked> מלא 14 ימי נתוני ניסיון סינתטיים במחיצה האישית</label>" : e === "parent" ? `<div class="row small"><label><input type="radio" name="n-mode" value="new" checked> משפחה חדשה (מחיצה נפרדת)</label><label><input type="radio" name="n-mode" value="join"> הצטרפות למשפחה קיימת</label></div>
         <div id="n-new"><label>שם הילד במשפחה החדשה (נתוני ניסיון)<br><input type="text" id="n-child" style="width:100%" maxlength="80" placeholder="למשל: דני (ניסיון)"></label><label class="small"><input type="checkbox" id="n-seed" checked> מלא 14 ימי נתוני ניסיון סינתטיים</label></div>
-        <div id="n-join" style="display:none"><label>משפחה (לפי שם הילד)<br><select id="n-kid">${h()}</select></label></div>` : e === "child" ? `<div class="row small"><label><input type="radio" name="n-mode" value="join" checked> ילד במשפחה קיימת</label><label><input type="radio" name="n-mode" value="new"> מחיצה אישית (ללא משפחה)</label></div>
-        <div id="n-join"><label>הילד במשפחה<br><select id="n-kid">${h()}</select></label></div>
-        <div id="n-new" style="display:none"><label class="small"><input type="checkbox" id="n-seed" checked> מלא 14 ימי נתוני ניסיון סינתטיים</label></div>` : `<label>מטופל ראשון (אפשר גם אחר כך)<br><select id="n-kid">${h()}</select></label>${g("ng")}`;
+        <div id="n-join" style="display:none"><label>משפחה (לפי שם הילד)<br><select id="n-kid">${_()}</select></label></div>` : e === "child" ? `<div class="row small"><label><input type="radio" name="n-mode" value="join" checked> ילד במשפחה קיימת</label><label><input type="radio" name="n-mode" value="new"> מחיצה אישית (ללא משפחה)</label></div>
+        <div id="n-join"><label>הילד במשפחה<br><select id="n-kid">${_()}</select></label></div>
+        <div id="n-new" style="display:none"><label class="small"><input type="checkbox" id="n-seed" checked> מלא 14 ימי נתוני ניסיון סינתטיים</label></div>` : `<label>מטופל ראשון (אפשר גם אחר כך)<br><select id="n-kid">${_()}</select></label>${ee("ng")}`;
 	}
-	let y = () => document.querySelector("input[name=\"n-mode\"]:checked")?.value || "";
-	function ne() {
+	let ne = () => document.querySelector("input[name=\"n-mode\"]:checked")?.value || "";
+	function re() {
 		document.querySelectorAll("input[name=\"n-mode\"]").forEach((e) => e.onchange = () => {
-			let e = y();
+			let e = ne();
 			q("n-new") && (q("n-new").style.display = e === "new" ? "" : "none"), q("n-join") && (q("n-join").style.display = e === "join" ? "" : "none");
 		});
 	}
-	function re() {
-		v(), ne(), q("n-label").onchange = () => {
-			v(), ne();
-		};
-		let t = q("gb-copy");
-		t && (t.onclick = async () => {
+	function ie() {
+		b(), re(), q("n-label").onchange = () => {
+			b(), re();
+		}, q("gb-new-patient").onclick = () => {
+			q("n-label").value = "patient", b(), re(), q("n-name").focus(), q("gb-new").scrollIntoView({ block: "nearest" });
+		}, document.querySelectorAll("[data-manage]").forEach((e) => e.onclick = () => ae(e.dataset.manage));
+		let t = q("gb-manage-close");
+		t && (t.onclick = () => {
+			d = "", y();
+		});
+		let n = q("gb-copy");
+		n && (n.onclick = async () => {
 			let t = q("gb-linkbox");
 			t.select();
 			try {
@@ -8328,21 +8339,23 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
 			let n = q("n-label").value, r = q("n-name").value.trim(), i = {
 				action: "create",
 				name: r,
-				email: q("n-email").value.trim(),
+				contact: q("n-email").value.trim(),
 				label: n
-			}, a = y(), c = "";
-			if (n === "parent" && a === "new" ? (i.new_child_name = (q("n-child")?.value || "").trim(), c = i.new_child_name ? `משפחה חדשה: ${i.new_child_name}` : "ללא ילד עדיין") : n === "child" && a === "new" ? (i.personal = !0, c = "מחיצה אישית") : (i.child_id = q("n-kid")?.value || null, c = i.child_id ? m(i.child_id) : "—", n !== "parent" && n !== "child" && (i.grants = ee("ng"), i.days = Number(q("ng-days")?.value || 30), i.child_id && (c = `מטופל: ${c} (${i.grants.length} הרשאות, ${i.days} ימים)`))), (n === "parent" && a === "join" || n === "child" && a === "join") && !i.child_id) return s = !1, e.toast("בחרו משפחה");
+			};
+			i.email = i.contact;
+			let a = ne(), c = "";
+			if (n === "patient" ? c = "מחיצה אישית (מנהל/ת החשבון)" : n === "parent" && a === "new" ? (i.new_child_name = (q("n-child")?.value || "").trim(), c = i.new_child_name ? `משפחה חדשה: ${i.new_child_name}` : "ללא ילד עדיין") : n === "child" && a === "new" ? (i.personal = !0, c = "מחיצה אישית") : (i.child_id = q("n-kid")?.value || null, c = i.child_id ? g(i.child_id) : "—", n !== "parent" && n !== "child" && (i.grants = v("ng"), i.days = Number(q("ng-days")?.value || 30), i.child_id && (c = `מטופל: ${c} (${i.grants.length} הרשאות, ${i.days} ימים)`))), (n === "parent" && a === "join" || n === "child" && a === "join") && !i.child_id) return s = !1, e.toast("בחרו משפחה");
 			try {
-				let t = await d(i);
-				if (t.child_id && a === "new" && q("n-seed")?.checked) try {
-					await d({
+				let t = await p(i);
+				if (t.child_id && (a === "new" || n === "patient") && q("n-seed")?.checked) try {
+					await p({
 						action: "seed",
 						child_id: t.child_id
 					});
 				} catch (e) {
-					p(e);
+					h(e);
 				}
-				l ? (await d({
+				l ? (await p({
 					action: "invite",
 					user_id: t.user_id
 				}), o = null, u = {
@@ -8350,22 +8363,22 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
 					email: i.email,
 					label: Da[n],
 					family: c
-				}) : (u = null, await ie(t.user_id, r)), e.toast("המשתתף נוצר");
+				}) : (u = null, await oe(t.user_id, r)), e.toast("המשתתף נוצר");
 			} catch (e) {
-				p(e);
+				h(e);
 			}
-			s = !1, await b();
+			s = !1, await x();
 		}, document.querySelectorAll("[data-link]").forEach((e) => e.onclick = async () => {
 			let t = i.find((t) => t.user_id === e.dataset.link);
 			try {
-				await ie(e.dataset.link, t?.display_name || ""), _();
+				await oe(e.dataset.link, t?.display_name || ""), y();
 			} catch (e) {
-				p(e);
+				h(e);
 			}
 		}), document.querySelectorAll("[data-invite]").forEach((t) => t.onclick = async () => {
 			let n = i.find((e) => e.user_id === t.dataset.invite);
 			try {
-				await d({
+				await p({
 					action: "invite",
 					user_id: t.dataset.invite
 				}), o = null, u = {
@@ -8375,80 +8388,106 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
 					family: (n?.children || []).map((e) => e.name).join(", ") || "—"
 				}, e.toast("ההזמנה הוכנה (לא נשלחה)");
 			} catch (e) {
-				p(e);
+				h(e);
 			}
-			b();
+			x();
 		}), document.querySelectorAll("[data-st]").forEach((t) => t.onclick = async () => {
 			let [n, r] = t.dataset.st.split("|"), a = i.find((e) => e.user_id === n);
 			if (r !== "revoked" || confirm(`לבטל את הגישה של ${a?.display_name}? הגישה תיחסם מיד.`)) {
 				try {
-					await f("gb_set_assignment_status", {
+					await m("gb_set_assignment_status", {
 						p_user: n,
 						p_status: r
 					}), e.toast(r === "active" ? "הגישה הופעלה" : r === "suspended" ? "הגישה הושהתה" : "הגישה בוטלה");
 				} catch (e) {
-					p(e);
+					h(e);
 				}
-				b();
+				x();
 			}
 		}), document.querySelectorAll("[data-revg]").forEach((t) => t.onclick = async () => {
 			let [n, r] = t.dataset.revg.split("|");
-			if (confirm(`לבטל את השיוך ל-${m(r)}?`)) {
+			if (confirm(`לבטל את השיוך ל-${g(r)}?`)) {
 				try {
-					await f("gb_admin_revoke_grants", {
+					await m("gb_admin_revoke_grants", {
 						p_user: n,
 						p_child: r
 					}), e.toast("השיוך בוטל");
 				} catch (e) {
-					p(e);
+					h(e);
 				}
-				b();
+				x();
 			}
 		}), document.querySelectorAll("[data-seed]").forEach((t) => t.onclick = async () => {
 			t.setAttribute("disabled", "");
 			try {
-				await d({
+				await p({
 					action: "seed",
 					child_id: t.dataset.seed
 				}), e.toast("נוספו נתוני ניסיון סינתטיים");
 			} catch (e) {
-				p(e);
+				h(e);
 			}
-			b();
+			x();
 		}), q("a-save").onclick = async () => {
 			let t = q("a-pro").value, n = q("a-kid").value;
 			if (!t || !n) return e.toast("בחרו איש מקצוע וילד");
 			try {
-				let r = await f("gb_admin_set_grants", {
+				let r = await m("gb_admin_set_grants", {
 					p_user: t,
 					p_child: n,
-					p_grants: ee("ag"),
+					p_grants: v("ag"),
 					p_days: Number(q("ag-days").value || 30)
 				});
 				e.toast(`נשמרו ${r} הרשאות`);
 			} catch (e) {
-				p(e);
+				h(e);
 			}
-			b();
+			x();
 		};
-		let n = async (t) => {
+		let r = async (t) => {
 			let n = q("g-par").value, r = q("g-kid").value;
 			if (!n || !r) return e.toast("בחרו הורה וילד");
 			try {
-				await f("gb_admin_set_guardian", {
+				await m("gb_admin_set_guardian", {
 					p_parent: n,
 					p_child: r,
 					p_on: t
 				}), e.toast(t ? "נוסף למשפחה" : "הוסר מהמשפחה");
 			} catch (e) {
-				p(e);
+				h(e);
 			}
-			b();
+			x();
 		};
-		q("g-add").onclick = () => n(!0), q("g-del").onclick = () => n(!1);
+		q("g-add").onclick = () => r(!0), q("g-del").onclick = () => r(!1);
 	}
-	async function ie(e, t) {
-		let n = await d({
+	async function ae(t) {
+		let n = i.find((e) => e.user_id === t);
+		if (!n) return;
+		let r = (e) => new Date(e).toLocaleDateString("he-IL"), o = [];
+		for (let t of n.children || []) {
+			let r = {
+				guardians: [],
+				professionals: []
+			};
+			try {
+				r = await m("gb_owner_team", { p_child: t.id });
+			} catch {}
+			let i = a.find((e) => e.id === t.id);
+			o.push(`<tr><td><b>${e.esc(t.name)}</b>${t === n.children[0] ? " <span class=\"pill p-blue\">מחיצה אישית</span>" : ""}<div class="small muted">${i ? i.synthetic_readings + " מדידות סינתטיות" : ""}</div></td>
+        <td class="small">${(r.guardians || []).map((t) => `${e.esc(t.name)}${t.is_self ? " (מנהל/ת)" : " · " + (Da[t.label] || "")}`).join("<br>") || "—"}</td>
+        <td class="small">${(r.professionals || []).map((t) => `${e.esc(t.name)} · ${Da[t.label] || ""} ${t.revoked ? "<span class=\"pill p-bad\">בוטל</span>" : `<span class="pill p-ok">${(t.grants || []).length} תחומים</span>`}`).join("<br>") || "—"}</td></tr>`);
+		}
+		d = t, f = `<div class="card" style="margin-bottom:14px;border-color:var(--navy)"><div class="row space"><h3 style="margin:0">ניהול חשבון — ${e.esc(n.display_name)} · חולי סוכרת</h3><button class="btn ghost" id="gb-manage-close">סגירה</button></div>
+      <table style="margin-top:8px"><tr><th>איש קשר</th><td dir="ltr" style="text-align:right">${e.esc(n.email || n.phone || "")}</td></tr>
+      <tr><th>הזמנה</th><td>${n.invite_prepared_at ? `📨 מוכנה ${r(n.invite_prepared_at)} · <span class="pill p-gray">לא נשלחה</span>` : "<span class=\"pill p-gray\">טרם הוכנה</span>"}</td></tr>
+      <tr><th>הרשמה וכניסה</th><td>${n.signin_blocked ? "<span class=\"pill p-gray\">🔒 חסומה עד המעבר לתשתית מבודדת</span>" : n.last_sign_in_at ? "נכנס/ה " + r(n.last_sign_in_at) : "טרם נכנס/ה"}</td></tr>
+      <tr><th>גישה</th><td><span class="pill ${(Oa[n.status] || ["", "p-gray"])[1]}">${(Oa[n.status] || [n.status])[0]}</span></td></tr></table>
+      <h3 style="margin-top:12px">המחיצה והצוות שהמשתתף מנהל</h3>
+      <div style="overflow-x:auto"><table><tr><th>רשומה</th><th>מנהלים / הורים</th><th>אנשי מקצוע והרשאות</th></tr>${o.join("")}</table></div>
+      <div class="small muted" style="margin-top:6px">המשתתף מנהל את הצוות בעצמו, בלשונית "הרשאות ושיתוף" בחשבון שלו: הוספת ילד / מטופל, הזמנת הורה נוסף ואנשי מקצוע, ובחירת מה כל אחד רואה. ההזמנות שלו מוכנות ולא נשלחות כל עוד הכניסה חסומה.</div></div>`, y(), document.getElementById("gb-pm")?.scrollIntoView({ block: "start" });
+	}
+	async function oe(e, t) {
+		let n = await p({
 			action: "link",
 			user_id: e
 		});
@@ -8457,26 +8496,187 @@ function Fa({ D: e, cfg: t, sb: n, meId: r }) {
 			url: `${location.origin}${location.pathname}?join=${encodeURIComponent(n.token_hash)}`
 		};
 	}
-	async function b() {
+	async function x() {
 		try {
-			[i, a] = await Promise.all([f("gb_admin_list_participants"), f("gb_admin_list_children")]), c = "";
+			[i, a] = await Promise.all([m("gb_admin_list_participants"), m("gb_admin_list_children")]), c = "";
 		} catch (e) {
 			c = "לא ניתן לטעון את רשימת המשתתפים: " + (e?.message || e);
 		}
 		try {
-			l = (await d({ action: "status" }))?.participants_allowed !== !0;
+			l = (await p({ action: "status" }))?.participants_allowed !== !0;
 		} catch {
 			l = !0;
 		}
-		_();
+		y();
 	}
 	return {
 		view: te,
-		load: b
+		load: x
+	};
+}
+// live/team.ts
+var Ia = {
+	doctor: "רופא",
+	dietitian: "דיאטנית",
+	nurse: "אחות / איש מקצוע",
+	parent: "הורה",
+	patient: "חולי סוכרת"
+}, La = [
+	["glucose.view", "מדידות סוכר"],
+	["meals.view", "יומן אכילה"],
+	["insights.view", "דפוסים"],
+	["reports.view", "דוחות"],
+	["activity.view", "פעילות גופנית"]
+], Ra = {
+	only_synthetic_while_locked: "במצב הנוכחי אפשר להזמין רק אנשי קשר לניסיון: ‎@example.invalid או טלפון ‎+97200…",
+	contact_exists: "איש הקשר כבר רשום במערכת",
+	bad_contact: "דוא״ל או טלפון לא תקינים",
+	bad_name: "שם לא תקין",
+	forbidden: "אין הרשאה לרשומה זו",
+	already_has_data: "לרשומה כבר יש נתונים"
+}, za = (e) => `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}-${String(e.getDate()).padStart(2, "0")}`;
+function Ba({ D: e, sb: t, reboot: n }) {
+	let r = null, i = /* @__PURE__ */ new Set(), a = !1, o = async (e) => {
+		let n = await t().functions.invoke("gb-participant", { body: e });
+		if (n.error) {
+			let e = "error";
+			try {
+				let t = await n.error.context.json();
+				e = (t.error || e) + (t.detail ? ": " + t.detail : "");
+			} catch {}
+			throw Error(e);
+		}
+		return n.data;
+	}, s = (t) => {
+		let n = String(t?.message || t);
+		e.toast(Ra[n.split(":")[0]] || "לא נשמר: " + n);
+	};
+	async function c(n) {
+		for (let t of Object.keys(e.state.grants)) delete e.state.grants[t];
+		for (let r of n) {
+			let n = await t().rpc("gb_owner_team", { p_child: r });
+			if (!n.error) for (let t of n.data.professionals || []) {
+				let n = t.expires_at ? /* @__PURE__ */ new Date(new Date(t.expires_at).getTime() - 864e5) : /* @__PURE__ */ new Date();
+				e.state.grants[`${t.user_id}~${r}`] = {
+					childId: r,
+					uid: t.user_id,
+					label: `${t.name} · ${Ia[t.label] || "איש מקצוע"}`,
+					expires: za(n),
+					revoked: !!t.revoked,
+					perms: Object.fromEntries((t.grants || []).map((e) => [e, 1]))
+				};
+			}
+		}
+	}
+	function l() {
+		i.add(e.state.parentChild), clearTimeout(r), r = setTimeout(async () => {
+			let r = [...i];
+			i.clear();
+			let a = "";
+			for (let n of r) {
+				for (let r of Object.values(e.state.grants)) {
+					if (r.childId !== n || !r.uid) continue;
+					let e = r.revoked ? await t().rpc("gb_owner_revoke", {
+						p_user: r.uid,
+						p_child: n
+					}) : await t().rpc("gb_owner_set_grants", {
+						p_user: r.uid,
+						p_child: n,
+						p_grants: Object.keys(r.perms),
+						p_expires: r.expires
+					});
+					e.error && (a = e.error.message);
+				}
+				let r = await t().from("gb_children").update({
+					show_sugar: !!e.state.childSettings.showSugar,
+					child_can_edit: !!e.state.childSettings.childCanEdit
+				}).eq("id", n);
+				r.error && (a = r.error.message);
+			}
+			a ? (e.toast("לא נשמר: " + (/expiry/.test(a) ? "תאריך התוקף חייב להיות בשנה הקרובה" : a)), n()) : e.toast("נשמר");
+		}, 500);
+	}
+	function u() {
+		let t = e.CHILDREN[e.state.parentChild]?.name || "";
+		return `<div class="card" id="gb-invite-card" style="margin-top:14px"><h3>הזמנה לרשומה של ${e.esc(t)}</h3>
+      <form id="gb-oi" class="grid" style="gap:8px">
+        <label>שם<br><input type="text" id="oi-name" style="width:100%" maxlength="80" required></label>
+        <label>דוא״ל או טלפון<br><input type="text" id="oi-contact" style="width:100%" dir="ltr" required placeholder="name@example.invalid"></label>
+        <label>תפקיד<br><select id="oi-label"><option value="doctor">רופא</option><option value="dietitian">דיאטנית</option><option value="nurse">אחות / איש מקצוע</option><option value="parent">הורה נוסף</option></select></label>
+        <div id="oi-areas"><div class="small muted">מה איש המקצוע רשאי לראות (כל השאר חסום):</div>
+          <div class="row small">${La.map(([e, t]) => `<label><input type="checkbox" data-oi="${e}" ${e === "glucose.view" ? "checked" : ""}> ${t}</label>`).join("")}</div>
+          <label class="small">תוקף <input type="number" id="oi-days" value="30" min="1" max="365" style="width:70px"> ימים</label></div>
+        <div class="row"><button class="btn" type="submit">הכנת הזמנה</button><button class="btn ghost" type="button" id="oi-cancel">ביטול</button></div>
+        <div class="small muted">ההזמנה מוכנה ונשמרת, אך לא נשלחת. הכניסה של המוזמן חסומה עד שהמערכת תעבור לתשתית מבודדת. כרגע: אנשי קשר לניסיון בלבד.</div>
+      </form></div>`;
+	}
+	function d() {
+		return "<div class=\"card\" id=\"gb-child-card\" style=\"margin-top:14px\"><h3>הוספת ילד / מטופל לחשבון</h3>\n      <form id=\"gb-oc\" class=\"grid\" style=\"gap:8px\"><label>שם<br><input type=\"text\" id=\"oc-name\" style=\"width:100%\" maxlength=\"80\" required></label>\n      <label class=\"small\"><input type=\"checkbox\" id=\"oc-seed\" checked> מלא 14 ימי נתוני ניסיון סינתטיים</label>\n      <div class=\"row\"><button class=\"btn\" type=\"submit\">הוספה</button><button class=\"btn ghost\" type=\"button\" id=\"oc-cancel\">ביטול</button></div></form></div>";
+	}
+	function f() {
+		let e = document.getElementById("invite");
+		e && (e.textContent = "+ הזמנת איש מקצוע או הורה נוסף", e.insertAdjacentHTML("afterend", " <button class=\"btn ghost\" id=\"gb-addchild\">+ הוספת ילד / מטופל</button>"), e.onclick = () => {
+			document.getElementById("gb-child-card")?.remove(), document.getElementById("gb-invite-card") || (document.getElementById("gb-addchild").insertAdjacentHTML("afterend", u()), p());
+		}, document.getElementById("gb-addchild").onclick = () => {
+			document.getElementById("gb-invite-card")?.remove(), document.getElementById("gb-child-card") || (document.getElementById("gb-addchild").insertAdjacentHTML("afterend", d()), m());
+		}, a && (a = !1, e.onclick()));
+	}
+	function p() {
+		let t = (e) => document.getElementById(e), r = () => {
+			t("oi-areas").style.display = t("oi-label").value === "parent" ? "none" : "";
+		};
+		t("oi-label").onchange = r, t("oi-cancel").onclick = () => t("gb-invite-card").remove(), t("gb-oi").onsubmit = async (r) => {
+			r.preventDefault();
+			let i = t("gb-oi").querySelector("button[type=submit]");
+			i.disabled = !0;
+			let a = [...document.querySelectorAll("[data-oi]:checked")].map((e) => e.dataset.oi);
+			try {
+				await o({
+					action: "owner_invite",
+					child_id: e.state.parentChild,
+					name: t("oi-name").value.trim(),
+					contact: t("oi-contact").value.trim(),
+					label: t("oi-label").value,
+					grants: a,
+					days: Number(t("oi-days").value || 30)
+				}), e.toast("ההזמנה הוכנה ונשמרה (לא נשלחה). הכניסה חסומה עד ההפרדה."), n();
+			} catch (e) {
+				s(e), i.disabled = !1;
+			}
+		};
+	}
+	function m() {
+		let r = (e) => document.getElementById(e);
+		r("oc-cancel").onclick = () => r("gb-child-card").remove(), r("gb-oc").onsubmit = async (i) => {
+			i.preventDefault();
+			let a = r("gb-oc").querySelector("button[type=submit]");
+			a.disabled = !0;
+			let c = await t().rpc("gb_create_child", {
+				p_name: r("oc-name").value.trim(),
+				p_consent_version: "staging-synthetic-only"
+			});
+			if (c.error) e.toast("לא נשמר: " + c.error.message), a.disabled = !1;
+			else {
+				if (r("oc-seed").checked) try {
+					await o({
+						action: "owner_seed",
+						child_id: c.data
+					});
+				} catch (e) {
+					s(e);
+				}
+				e.state.parentChild = c.data, e.toast("נוסף לחשבון"), n();
+			}
+		};
+	}
+	return {
+		loadGrants: c,
+		schedulePersist: l,
+		decorate: f
 	};
 }
 // live/live.ts
-var J = window, Y = J.GB_CONFIG, X = J.__gbDemo, Ia = Ta(Y.url, Y.anonKey, {
+var J = window, Y = J.GB_CONFIG, X = J.__gbDemo, Va = Ta(Y.url, Y.anonKey, {
 	db: { schema: "glucobuddy" },
 	auth: {
 		storageKey: "gb-participant-auth",
@@ -8484,14 +8684,14 @@ var J = window, Y = J.GB_CONFIG, X = J.__gbDemo, Ia = Ta(Y.url, Y.anonKey, {
 		autoRefreshToken: !0,
 		detectSessionInUrl: !1
 	}
-}), La = Ta(Y.url, Y.anonKey, {
+}), Ha = Ta(Y.url, Y.anonKey, {
 	db: { schema: "glucobuddy" },
 	auth: {
 		persistSession: !0,
 		autoRefreshToken: !0,
 		detectSessionInUrl: !1
 	}
-}), Z = Ia, Ra = !1, za = {
+}), Z = Va, Ua = !1, Wa = {
 	gb_guardian: {
 		key: "parent",
 		title: "הורה",
@@ -8517,7 +8717,7 @@ var J = window, Y = J.GB_CONFIG, X = J.__gbDemo, Ia = Ta(Y.url, Y.anonKey, {
 		title: "איש מקצוע",
 		icon: "🩺"
 	}
-}, Ba = {
+}, Ga = {
 	meal: {
 		kind: "meal",
 		ic: "🍽️"
@@ -8538,18 +8738,18 @@ var J = window, Y = J.GB_CONFIG, X = J.__gbDemo, Ia = Ta(Y.url, Y.anonKey, {
 		kind: "sick",
 		ic: "🤒"
 	}
-}, Va = {
+}, Ka = {
 	meal: "meal",
 	sport: "activity",
 	sleep: "sleep_start",
 	wake: "sleep_end",
 	sick: "illness"
-}, Ha = {
+}, qa = {
 	approved: "מאושר",
 	pending: "ממתין",
 	rejected: "נדחה"
-}, Ua = (e) => String(e).padStart(2, "0"), Wa = (e) => e.getHours() * 60 + e.getMinutes(), Ga = (e) => new Date(e.getFullYear(), e.getMonth(), e.getDate()), Q = "", Ka = !1, qa = [], Ja = [];
-function Ya(e, t) {
+}, Ja = (e) => String(e).padStart(2, "0"), Ya = (e) => e.getHours() * 60 + e.getMinutes(), Xa = (e) => new Date(e.getFullYear(), e.getMonth(), e.getDate()), Q = "", Za = !1, Qa = [], $a = [];
+function eo(e, t) {
 	X.state.gbPatient = e;
 	let n = {
 		childId: e,
@@ -8561,14 +8761,14 @@ function Ya(e, t) {
 	for (let r of t) r.user_id === Q && r.child_id === e && !r.revoked_at && (n.perms[`${r.domain}.${r.action}`] = 1, n.expires = String(r.expires_at).slice(0, 10));
 	X.state.grants[Q] = n;
 }
-var Xa = null;
+var to = null;
 function $(e, t, n = !0) {
 	let r = document.getElementById("app");
 	r.innerHTML = `<div style="max-width:560px;margin:40px auto;padding:0 16px"><div class="card"><h2 style="margin-top:0">${X.esc(e)}</h2><p>${X.esc(t)}</p>${n ? `<a class="btn" href="${Y.daliaUrl}">↩ חזרה לאורין קר</a>` : ""}</div></div>`;
 	let i = document.getElementById("switcher");
 	i && (i.innerHTML = ""), document.title = "GlucoBuddy AI";
 }
-async function Za(e, t) {
+async function no(e, t) {
 	let n = [];
 	for (let r = 0;; r += 1e3) {
 		let i = await Z.from("gb_readings").select("value_mgdl,measured_at,source").eq("child_id", e).gte("measured_at", t.toISOString()).order("measured_at").range(r, r + 999);
@@ -8577,12 +8777,12 @@ async function Za(e, t) {
 	}
 	return n;
 }
-function Qa(e, t, n) {
+function ro(e, t, n) {
 	let r = [...Array(14)].map(() => Array(288).fill(null)), i = -1;
 	for (let n of e) {
-		let e = new Date(n.measured_at), a = 13 - Math.round((Ga(e).getTime() - t.getTime()) / -864e5);
+		let e = new Date(n.measured_at), a = 13 - Math.round((Xa(e).getTime() - t.getTime()) / -864e5);
 		if (a < 0 || a > 13) continue;
-		let o = Math.min(287, Math.floor(Wa(e) / 5));
+		let o = Math.min(287, Math.floor(Ya(e) / 5));
 		r[a][o] = Math.round(Number(n.value_mgdl)), a === 13 && (i = Math.max(i, o));
 	}
 	let a = i >= 0 ? i : Math.floor(n / 5);
@@ -8592,8 +8792,8 @@ function Qa(e, t, n) {
 		lastSlot: i
 	};
 }
-function $a(e) {
-	let t = Ba[e.type] || {
+function io(e) {
+	let t = Ga[e.type] || {
 		kind: e.type,
 		ic: "•"
 	}, n = new Date(e.occurred_at);
@@ -8601,7 +8801,7 @@ function $a(e) {
 		id: e.id,
 		dbId: e.id,
 		childId: e.child_id,
-		t: `${Ua(n.getHours())}:${Ua(n.getMinutes())}`,
+		t: `${Ja(n.getHours())}:${Ja(n.getMinutes())}`,
 		kind: t.kind,
 		ic: e.payload?.ic || t.ic,
 		text: e.payload?.text || t.kind,
@@ -8610,19 +8810,19 @@ function $a(e) {
 		qty: e.payload?.qty,
 		by: e.reported_by,
 		onBehalf: !!e.on_behalf,
-		status: Ha[e.status] || e.status,
+		status: qa[e.status] || e.status,
 		pending: e.status === "pending"
 	};
 }
-async function eo() {
+async function ao() {
 	let e = new URLSearchParams(location.search).get("join");
-	if (e) return io(e);
-	let { data: { session: t } } = await Ia.auth.getSession();
-	if (Z = Ia, Ra = !1, !t) {
-		let e = await La.auth.getSession();
-		e.data.session && (t = e.data.session, Z = La, Ra = !0);
+	if (e) return uo(e);
+	let { data: { session: t } } = await Va.auth.getSession();
+	if (Z = Va, Ua = !1, !t) {
+		let e = await Ha.auth.getSession();
+		e.data.session && (t = e.data.session, Z = Ha, Ua = !0);
 	}
-	if (!t) return ro();
+	if (!t) return lo();
 	Q = t.user.id;
 	let n = await Z.rpc("gb_feature_state");
 	if (n.error) return $("לא ניתן לאמת את מצב המערכת", "החיבור למסד הנתונים של GlucoBuddy אינו זמין כרגע, ולכן המערכת מוצגת ככבויה. הגישה למידע חסומה.");
@@ -8630,7 +8830,7 @@ async function eo() {
 	if (!n.data?.label) return $("אין שיוך", "המשתמש שלך אינו משויך לתפקיד ב-GlucoBuddy. פנו למנהל המערכת.");
 	let r = await Z.from("gb_users").select("id,role,display_name").eq("id", Q).maybeSingle();
 	if (r.error || !r.data) return $("ההרשמה לא הושלמה", "המשתמש שלך משויך, אבל עדיין לא נוצר לו פרופיל GlucoBuddy.");
-	let i = za[r.data.role];
+	let i = Wa[r.data.role];
 	if (!i) return $("אין גישה", "לתפקיד שלך אין ממשק במערכת זו.");
 	let a = await Z.from("gb_children").select("id,display_name,show_sugar,child_can_edit,user_id").order("created_at");
 	if (a.error) return $("שגיאה בטעינה", a.error.message);
@@ -8638,13 +8838,13 @@ async function eo() {
 	for (let e of Object.keys(X.CHILDREN)) delete X.CHILDREN[e];
 	for (let e of Object.keys(X.DATA)) delete X.DATA[e];
 	for (let e of Object.keys(X.USERS)) delete X.USERS[e];
-	let c = /* @__PURE__ */ new Date(Ga(s).getTime() - 11232e5), l = {};
-	for (let e of o) l[e.id] = await Za(e.id, c);
+	let c = /* @__PURE__ */ new Date(Xa(s).getTime() - 11232e5), l = {};
+	for (let e of o) l[e.id] = await no(e.id, c);
 	let u = Object.values(l).flat();
-	Xa = u.length ? new Date(u[u.length - 1].measured_at) : null;
-	let d = Ga(Xa && Xa < Ga(s) ? Xa : s), f = Math.round((s.getTime() - d.getTime()) / 6e4), p = 0;
+	to = u.length ? new Date(u[u.length - 1].measured_at) : null;
+	let d = Xa(to && to < Xa(s) ? to : s), f = Math.round((s.getTime() - d.getTime()) / 6e4), p = 0;
 	for (let e of o) {
-		let t = Qa(l[e.id], d, f);
+		let t = ro(l[e.id], d, f);
 		t.lastSlot >= 0 && (p = Math.max(p, t.lastSlot * 5)), X.DATA[e.id] = {
 			cgm: t.cgm,
 			today: t.today
@@ -8657,7 +8857,7 @@ async function eo() {
 		};
 	}
 	X.setClock(f, p);
-	let m = o.map((e) => e.id), [h, g, ee, te] = m.length ? await Promise.all([
+	let m = o.map((e) => e.id), [h, g, _, ee] = m.length ? await Promise.all([
 		Z.from("gb_events").select("id,child_id,type,occurred_at,payload,status,on_behalf,reported_by").in("child_id", m).gte("occurred_at", d.toISOString()).order("occurred_at"),
 		Z.from("care_team_permissions").select("child_id,user_id,domain,action,expires_at,revoked_at").in("child_id", m),
 		Z.from("gb_insulin_entries").select("child_id,units_delivered,kind,delivered_at").in("child_id", m).gte("delivered_at", d.toISOString()).order("delivered_at"),
@@ -8668,7 +8868,7 @@ async function eo() {
 		{ data: [] },
 		{ data: [] }
 	];
-	X.state.events = (h.data || []).map($a), X.state.grants = {};
+	X.state.events = (h.data || []).map(io), X.state.grants = {};
 	for (let e of g.data || []) {
 		let t = X.state.grants[e.user_id] ||= {
 			childId: e.child_id,
@@ -8679,16 +8879,19 @@ async function eo() {
 		};
 		t.perms[`${e.domain}.${e.action}`] = 1;
 	}
-	X.state.insulinBy = {};
-	for (let e of ee.data || []) {
+	i.key === "parent" && await fo.loadGrants(m), X.state.gbFlags = Object.fromEntries(o.map((e) => [e.id, {
+		showSugar: !!e.show_sugar,
+		childCanEdit: !!e.child_can_edit
+	}])), X.state.insulinBy = {};
+	for (let e of _.data || []) {
 		let t = new Date(e.delivered_at);
 		(X.state.insulinBy[e.child_id] ||= []).push({
-			t: `${Ua(t.getHours())}:${Ua(t.getMinutes())}`,
+			t: `${Ja(t.getHours())}:${Ja(t.getMinutes())}`,
 			type: e.kind === "bolus" ? "בולוס" : e.kind === "basal" ? "בזאלי" : "אחר",
 			u: String(e.units_delivered)
 		});
 	}
-	X.state.notes = [], X.state.audit = (te.data || []).map((e) => ({
+	X.state.notes = [], X.state.audit = (ee.data || []).map((e) => ({
 		at: new Date(e.at).toLocaleString("he-IL"),
 		actor: e.actor_id === Q ? r.data.display_name : "—",
 		role: "",
@@ -8696,39 +8899,39 @@ async function eo() {
 		action: e.what,
 		result: "הותר"
 	}));
-	let _ = o[0]?.id;
+	let v = o[0]?.id;
 	X.state.sport = Object.fromEntries(m.map((e) => [e, {
 		active: !1,
 		since: null
 	}])), X.state.sleep = Object.fromEntries(m.map((e) => [e, {
 		active: !1,
 		since: null
-	}])), _ && (X.state.childSettings.showSugar = !!o[0].show_sugar, X.state.childSettings.childCanEdit = !!o[0].child_can_edit), Ka = n.data?.can_administer === !0;
-	let v = X.PARENT_TABS;
-	Ka && i.key === "parent" && !v.some((e) => e.k === "participants") && v.push({
+	}])), v && (X.state.childSettings.showSugar = !!o[0].show_sugar, X.state.childSettings.childCanEdit = !!o[0].child_can_edit), Za = n.data?.can_administer === !0;
+	let te = X.PARENT_TABS;
+	Za && i.key === "parent" && !te.some((e) => e.k === "participants") && te.push({
 		k: "participants",
 		n: "ניהול משתתפים",
 		ic: "👥"
-	}), Ja = g.data || [], qa = i.key === "parent" || i.key === "child" ? [] : [...new Set(Ja.filter((e) => e.user_id === Q && !e.revoked_at && new Date(e.expires_at) > s).map((e) => e.child_id))], qa.length > 1 && Ya(qa.includes(X.state.gbPatient) ? X.state.gbPatient : qa[0], Ja);
+	}), $a = g.data || [], Qa = i.key === "parent" || i.key === "child" ? [] : [...new Set($a.filter((e) => e.user_id === Q && !e.revoked_at && new Date(e.expires_at) > s).map((e) => e.child_id))], Qa.length > 1 && eo(Qa.includes(X.state.gbPatient) ? X.state.gbPatient : Qa[0], $a);
 	let y = o.find((e) => e.user_id === Q)?.id;
 	if (X.USERS[i.key] = {
 		id: Q,
 		name: r.data.display_name,
-		title: i.title,
+		title: n.data?.label === "patient" ? "חולי סוכרת · מנהל/ת החשבון" : i.title,
 		role: i.key === "diet" ? "dietitian" : i.key,
 		icon: i.icon,
 		children: m,
-		childId: y || _
-	}, X.state.current = i.key, X.state.parentChild = _, i.key !== "parent" && i.key !== "child" && !X.state.grants[Q] && (X.state.grants[Q] = {
-		childId: _,
+		childId: y || v
+	}, X.state.current = i.key, X.state.parentChild = m.includes(X.state.parentChild) ? X.state.parentChild : v, so = "", i.key !== "parent" && i.key !== "child" && !X.state.grants[Q] && (X.state.grants[Q] = {
+		childId: v,
 		label: r.data.display_name,
 		expires: "1970-01-01",
 		revoked: !0,
 		perms: {}
-	}), !_) return $("אין עדיין ילדים", "לא נמצאו ילדים המשויכים למשתמש שלך.");
+	}), !v) return $("אין עדיין ילדים", "לא נמצאו ילדים המשויכים למשתמש שלך.");
 	X.render();
 }
-var to = {
+var oo = {
 	guarded: J.guarded,
 	addEvent: J.addEvent,
 	lastValueCard: J.lastValueCard,
@@ -8736,28 +8939,30 @@ var to = {
 	render: J.render
 };
 J.renderSwitcher = () => {
-	let e = document.getElementById("switcher"), t = X.USERS[X.state.current], n = Ra ? `<a class="cov-btn" href="${Y.daliaUrl}" style="text-decoration:none">↩ אורין קר</a>` : "<button class=\"cov-btn\" id=\"gb-logout\">התנתקות</button>";
+	let e = document.getElementById("switcher"), t = X.USERS[X.state.current], n = Ua ? `<a class="cov-btn" href="${Y.daliaUrl}" style="text-decoration:none">↩ אורין קר</a>` : "<button class=\"cov-btn\" id=\"gb-logout\">התנתקות</button>";
 	e.innerHTML = `${t ? `<button aria-pressed="true">${t.icon} ${X.esc(t.name)} · ${X.esc(t.title)}</button>` : ""}${n}`;
 	let r = document.getElementById("gb-logout");
 	r && (r.onclick = async () => {
-		await Ia.auth.signOut({ scope: "local" }), location.reload();
+		await Va.auth.signOut({ scope: "local" }), location.reload();
 	});
-}, J.render = () => {
-	to.render();
+};
+var so = "";
+J.render = () => {
+	X.state.current === "parent" && X.state.gbFlags && so !== X.state.parentChild && X.state.gbFlags[X.state.parentChild] && (so = X.state.parentChild, Object.assign(X.state.childSettings, X.state.gbFlags[X.state.parentChild])), oo.render();
 	let e = X.USERS[X.state.current];
 	document.title = `GlucoBuddy AI — ${e ? e.name : ""} (STAGING)`;
 	let t = document.getElementById("main");
-	t && e && e.role !== "parent" && e.role !== "child" && qa.length > 1 && (t.insertAdjacentHTML("afterbegin", `<div class="kid-chips" aria-label="בחירת מטופל">${qa.map((e) => `<button data-gbpatient="${e}" aria-pressed="${X.state.gbPatient === e}">${X.CHILDREN[e]?.ic || "🧒"} ${X.esc(X.CHILDREN[e]?.name || "")}</button>`).join("")}</div>`), t.querySelectorAll("[data-gbpatient]").forEach((e) => e.onclick = () => {
-		Ya(e.dataset.gbpatient, Ja), J.render();
-	})), t && e?.role === "parent" && X.state.adultTab.parent === "participants" && (t.querySelector(".kid-chips")?.remove(), ao.load());
+	t && e && e.role !== "parent" && e.role !== "child" && Qa.length > 1 && (t.insertAdjacentHTML("afterbegin", `<div class="kid-chips" aria-label="בחירת מטופל">${Qa.map((e) => `<button data-gbpatient="${e}" aria-pressed="${X.state.gbPatient === e}">${X.CHILDREN[e]?.ic || "🧒"} ${X.esc(X.CHILDREN[e]?.name || "")}</button>`).join("")}</div>`), t.querySelectorAll("[data-gbpatient]").forEach((e) => e.onclick = () => {
+		eo(e.dataset.gbpatient, $a), J.render();
+	})), t && e?.role === "parent" && X.state.adultTab.parent === "participants" && (t.querySelector(".kid-chips")?.remove(), po.load()), t && e?.role === "parent" && X.state.adultTab.parent === "perms" && fo.decorate();
 }, J.syncCard = () => {
 	let e = J.lastReading();
 	return `<div class="card"><h3>מצב סנכרון</h3><table><tr><th>מקור</th><th>נתון אחרון</th><th>מצב</th></tr>${e ? `<tr><td>נתוני ניסיון סינתטיים</td><td>${X.hhmm(e.min)} · ${X.ageText(X.nowMin() - e.min)}</td><td><span class="pill p-gray">⏳ לא עדכני</span></td></tr>` : "<tr><td>נתוני ניסיון סינתטיים</td><td>—</td><td><span class=\"pill p-gray\">אין נתונים</span></td></tr>"}<tr><td>Dexcom</td><td>—</td><td><span class="pill p-warn">לא מחובר</span></td></tr></table>
   <div class="small muted" style="margin-top:6px">STAGING: מוצגים נתוני ניסיון סינתטיים בלבד. הנתון האחרון אינו מדידה חיה ואינו משמש להמלצות.</div></div>`;
-}, J.lastValueCard = () => J.lastReading() ? to.lastValueCard() : "<div class=\"card stale-box\"><div class=\"small muted\">ערך אחרון שהתקבל</div><div style=\"font-size:20px;font-weight:800;color:#4b5263\">אין נתוני סוכר להיום</div></div>", J.kpis = (e, t) => e ? to.kpis(e, t) : `<div class="card small muted">אין מספיק נתונים לחישוב מדדים (${X.esc(t)}).</div>`, J.addEvent = (e) => {
-	let t = to.addEvent(e);
+}, J.lastValueCard = () => J.lastReading() ? oo.lastValueCard() : "<div class=\"card stale-box\"><div class=\"small muted\">ערך אחרון שהתקבל</div><div style=\"font-size:20px;font-weight:800;color:#4b5263\">אין נתוני סוכר להיום</div></div>", J.kpis = (e, t) => e ? oo.kpis(e, t) : `<div class="card small muted">אין מספיק נתונים לחישוב מדדים (${X.esc(t)}).</div>`, J.addEvent = (e) => {
+	let t = oo.addEvent(e);
 	if (!t) return t;
-	let n = Va[t.kind];
+	let n = Ka[t.kind];
 	if (!n) return X.state.events = X.state.events.filter((e) => e !== t), X.toast("סוג דיווח זה עדיין לא נשמר במסד הנתונים — לא נשמר"), t;
 	let r = {
 		text: t.text,
@@ -8769,7 +8974,7 @@ J.renderSwitcher = () => {
 		occurred_at: (/* @__PURE__ */ new Date()).toISOString(),
 		payload: r
 	}).select("id,status").single().then((e) => {
-		e.error ? (X.state.events = X.state.events.filter((e) => e !== t), X.toast("לא נשמר: " + e.error.message), J.render()) : (t.dbId = e.data.id, t.status = Ha[e.data.status] || t.status, t.pending = e.data.status === "pending");
+		e.error ? (X.state.events = X.state.events.filter((e) => e !== t), X.toast("לא נשמר: " + e.error.message), J.render()) : (t.dbId = e.data.id, t.status = qa[e.data.status] || t.status, t.pending = e.data.status === "pending");
 	}), t;
 }, J.__gbLive = { approveEvent(e) {
 	let t = e.dbId || e.id;
@@ -8783,43 +8988,51 @@ J.renderSwitcher = () => {
 			qty: e.qty
 		}
 	}).eq("id", t).select("id").single().then((e) => {
-		e.error && (X.toast("האישור לא נשמר: " + e.error.message), eo());
+		e.error && (X.toast("האישור לא נשמר: " + e.error.message), ao());
 	});
 } };
-var no = {
-	"users.users": "שינוי הרשאות והגדרות",
+var co = {
 	"notes.add": "הוספת הערות",
 	"gallery.edit": "עריכת מאגר המאכלים",
 	"reports.export": "ייצוא דוחות",
 	"connections.connections": "חיבור ספקים"
 };
 J.guarded = (e, t, n, r) => {
-	let i = no[`${e}.${t}`];
-	return i ? (X.toast(`${i}: עדיין לא מחובר למסד הנתונים ב-STAGING — לא נשמר שינוי`), J.render(), !1) : to.guarded(e, t, n, r);
+	let i = co[`${e}.${t}`];
+	if (i) return X.toast(`${i}: עדיין לא מחובר למסד הנתונים ב-STAGING — לא נשמר שינוי`), J.render(), !1;
+	let a = oo.guarded(e, t, n, r);
+	return a && `${e}.${t}` == "users.users" && X.state.current === "parent" && (X.state.gbFlags && (X.state.gbFlags[X.state.parentChild] = {
+		showSugar: !!X.state.childSettings.showSugar,
+		childCanEdit: !!X.state.childSettings.childCanEdit
+	}), fo.schedulePersist()), a;
 };
-function ro() {
+function lo() {
 	return Na({
 		D: X,
 		cfg: Y,
-		gbAuth: Ia,
-		onDone: () => eo()
+		gbAuth: Va,
+		onDone: () => ao()
 	});
 }
-function io(e) {
+function uo(e) {
 	return Pa({
 		D: X,
-		gbAuth: Ia,
+		gbAuth: Va,
 		hash: e,
 		onDone: () => {
-			history.replaceState(null, "", location.pathname), eo();
+			history.replaceState(null, "", location.pathname), ao();
 		}
 	});
 }
-var ao = Fa({
+var fo = Ba({
+	D: X,
+	sb: () => Z,
+	reboot: () => ao()
+}), po = Fa({
 	D: X,
 	cfg: Y,
 	sb: () => Z,
 	meId: () => Q,
-	viaOrin: () => Ra
+	viaOrin: () => Ua
 });
-J.__gbLive.participantsView = () => ao.view(), eo().catch((e) => $("שגיאה בטעינה", String(e?.message || e)));
+J.__gbLive.participantsView = () => po.view(), ao().catch((e) => $("שגיאה בטעינה", String(e?.message || e)));
