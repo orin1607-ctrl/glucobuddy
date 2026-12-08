@@ -84,23 +84,23 @@ var u = class {
 				m && m !== "any" && (p["x-region"] = m, h.searchParams.set("forceFunctionRegion", m));
 				let g, _ = !!n && Object.keys(n).some((e) => e.toLowerCase() === "content-type");
 				u && !_ ? typeof Blob < "u" && u instanceof Blob || u instanceof ArrayBuffer ? (p["Content-Type"] = u.type || "application/octet-stream", g = u) : typeof u == "string" ? (p["Content-Type"] = "text/plain", g = u) : typeof FormData < "u" && u instanceof FormData ? g = u : (p["Content-Type"] = "application/json", g = JSON.stringify(u)) : g = u && typeof u != "string" && !(typeof Blob < "u" && u instanceof Blob) && !(u instanceof ArrayBuffer) && !(typeof FormData < "u" && u instanceof FormData) ? JSON.stringify(u) : u;
-				let ee = d;
-				f && (i = new AbortController(), r = setTimeout(() => i.abort(), f), d ? (ee = i.signal, a = () => i.abort(), d.addEventListener("abort", a)) : ee = i.signal);
-				let v = yield this.fetch(h.toString(), {
+				let v = d;
+				f && (i = new AbortController(), r = setTimeout(() => i.abort(), f), d ? (v = i.signal, a = () => i.abort(), d.addEventListener("abort", a)) : v = i.signal);
+				let y = yield this.fetch(h.toString(), {
 					method: l || "POST",
 					headers: Object.assign(Object.assign(Object.assign({}, p), this.headers), n),
 					body: g,
-					signal: ee
+					signal: v
 				}).catch((e) => {
 					throw new o(e);
-				}), te = v.headers.get("x-relay-error");
-				if (te && te === "true") throw new s(v);
-				if (!v.ok) throw new c(v);
-				let y = (v.headers.get("Content-Type") ?? "text/plain").split(";")[0].trim().toLowerCase(), b;
-				return b = y === "application/json" ? yield v.json() : y === "application/octet-stream" || y === "application/pdf" ? yield v.blob() : y === "text/event-stream" ? v : y === "multipart/form-data" ? yield v.formData() : yield v.text(), {
-					data: b,
+				}), ee = y.headers.get("x-relay-error");
+				if (ee && ee === "true") throw new s(y);
+				if (!y.ok) throw new c(y);
+				let b = (y.headers.get("Content-Type") ?? "text/plain").split(";")[0].trim().toLowerCase(), x;
+				return x = b === "application/json" ? yield y.json() : b === "application/octet-stream" || b === "application/pdf" ? yield y.blob() : b === "text/event-stream" ? y : b === "multipart/form-data" ? yield y.formData() : yield y.text(), {
+					data: x,
 					error: null,
-					response: v
+					response: y
 				};
 			} catch (e) {
 				return {
@@ -149,19 +149,19 @@ function _(e, t) {
 	}
 	return (t === "string" ? String : Number)(e);
 }
-function ee(e) {
+function v(e) {
 	var t = _(e, "string");
 	return g(t) == "symbol" ? t : t + "";
 }
-function v(e, t, n) {
-	return (t = ee(t)) in e ? Object.defineProperty(e, t, {
+function y(e, t, n) {
+	return (t = v(t)) in e ? Object.defineProperty(e, t, {
 		value: n,
 		enumerable: !0,
 		configurable: !0,
 		writable: !0
 	}) : e[t] = n, e;
 }
-function te(e, t) {
+function ee(e, t) {
 	var n = Object.keys(e);
 	if (Object.getOwnPropertySymbols) {
 		var r = Object.getOwnPropertySymbols(e);
@@ -171,18 +171,18 @@ function te(e, t) {
 	}
 	return n;
 }
-function y(e) {
+function b(e) {
 	for (var t = 1; t < arguments.length; t++) {
 		var n = arguments[t] == null ? {} : arguments[t];
-		t % 2 ? te(Object(n), !0).forEach(function(t) {
-			v(e, t, n[t]);
-		}) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(n)) : te(Object(n)).forEach(function(t) {
+		t % 2 ? ee(Object(n), !0).forEach(function(t) {
+			y(e, t, n[t]);
+		}) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(n)) : ee(Object(n)).forEach(function(t) {
 			Object.defineProperty(e, t, Object.getOwnPropertyDescriptor(n, t));
 		});
 	}
 	return e;
 }
-function b(e, t) {
+function x(e, t) {
 	return new Promise((n) => {
 		if (t?.aborted) {
 			n();
@@ -197,13 +197,13 @@ function b(e, t) {
 		t?.addEventListener("abort", i);
 	});
 }
-function ne(e, t, n, r) {
+function te(e, t, n, r) {
 	return !(!r || n >= f || !h.includes(e) || !m.includes(t));
 }
-async function x(e, t, n, r) {
+async function ne(e, t, n, r) {
 	let i = 0;
 	for (;;) {
-		let a = y({}, n.headers);
+		let a = b({}, n.headers);
 		i > 0 && (a["X-Retry-Count"] = String(i));
 		let o;
 		try {
@@ -217,14 +217,14 @@ async function x(e, t, n, r) {
 			if (e?.name === "AbortError" || e?.code === "ABORT_ERR" || e?.name === "TimeoutError" && n.signal?.aborted || !h.includes(n.method)) throw e;
 			if (r && i < f) {
 				let e = p(i);
-				i++, await b(e, n.signal);
+				i++, await x(e, n.signal);
 				continue;
 			}
 			throw e;
 		}
-		if (ne(n.method, o.status, i, r)) {
+		if (te(n.method, o.status, i, r)) {
 			let e = o.headers?.get("Retry-After") ?? null, t = e === null ? p(i) : Math.max(0, parseInt(e, 10) || 0) * 1e3;
-			await o.text(), i++, await b(t, n.signal);
+			await o.text(), i++, await x(t, n.signal);
 		} else return o;
 	}
 }
@@ -256,7 +256,7 @@ var re = class {
 			n.headers.forEach((t, n) => {
 				e[n] = t;
 			});
-			let t = await x(r, n.url.toString(), {
+			let t = await ne(r, n.url.toString(), {
 				method: n.method,
 				headers: e,
 				body: JSON.stringify(n.body, (e, t) => typeof t == "bigint" ? t.toString() : t),
@@ -315,7 +315,7 @@ var re = class {
 						details: `Results contain ${r.length} rows, application/vnd.pgrst.object+json requires 1 row`,
 						hint: null,
 						message: "JSON object requested, multiple (or no) rows returned"
-					}, r = null, i = null, a = 406, o = "Not Acceptable", t.shouldThrowOnError) throw new d(y(y({}, n), {}, { hint: n.hint ?? "" }));
+					}, r = null, i = null, a = 406, o = "Not Acceptable", t.shouldThrowOnError) throw new d(b(b({}, n), {}, { hint: n.hint ?? "" }));
 				} else r = r.length === 1 ? r[0] : null;
 			}
 		} else {
@@ -631,11 +631,11 @@ function ce(e, t) {
 			let t = () => {
 				clearTimeout(a), i.abort();
 			};
-			return o.addEventListener("abort", t, { once: !0 }), e(n, y(y({}, r), {}, { signal: i.signal })).finally(() => {
+			return o.addEventListener("abort", t, { once: !0 }), e(n, b(b({}, r), {}, { signal: i.signal })).finally(() => {
 				clearTimeout(a), o.removeEventListener("abort", t);
 			});
 		}
-		return e(n, y(y({}, r), {}, { signal: i.signal })).finally(() => clearTimeout(a));
+		return e(n, b(b({}, r), {}, { signal: i.signal })).finally(() => clearTimeout(a));
 	};
 }
 var le = class e {
@@ -676,7 +676,7 @@ var le = class e {
 		});
 		let r = e.fetch ?? globalThis.fetch, i;
 		try {
-			i = await x(r, `${e.url}/`, {
+			i = await ne(r, `${e.url}/`, {
 				method: "GET",
 				headers: n
 			}, e.retry ?? !0);
@@ -8258,14 +8258,14 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
 	}, h = (t) => {
 		let n = String(t?.message || t);
 		e.toast(Ma[n] || "שגיאה: " + n);
-	}, g = (e) => a.find((t) => t.id === e)?.name || "—", _ = (t = "") => `<option value="">— בחירת ילד —</option>${a.map((n) => `<option value="${n.id}" ${n.id === t ? "selected" : ""}>${e.esc(n.name)}</option>`).join("")}`, ee = (e) => `<div class="row small">${ja.map(([t, n]) => `<label><input type="checkbox" data-${e}="${t}:view" ${["glucose", "meals"].includes(t) ? "checked" : ""}> ${n}</label>`).join("")}</div>
+	}, g = (e) => a.find((t) => t.id === e)?.name || "—", _ = (t = "") => `<option value="">— בחירת ילד —</option>${a.map((n) => `<option value="${n.id}" ${n.id === t ? "selected" : ""}>${e.esc(n.name)}</option>`).join("")}`, v = (e) => `<div class="row small">${ja.map(([t, n]) => `<label><input type="checkbox" data-${e}="${t}:view" ${["glucose", "meals"].includes(t) ? "checked" : ""}> ${n}</label>`).join("")}</div>
     <div class="row small"><label><input type="checkbox" data-${e}x="meals:approve"> אישור ארוחות</label><label><input type="checkbox" data-${e}x="reports:export"> ייצוא דוחות</label><label><input type="checkbox" data-${e}x="notes:add"> הוספת הערות</label>
-    <label>תוקף <input type="number" id="${e}-days" value="30" min="1" max="365" style="width:70px"> ימים</label></div>`, v = (e) => [...document.querySelectorAll(`[data-${e}]:checked,[data-${e}x]:checked`)].map((t) => t.dataset[e] || t.dataset[e + "x"]);
-	function te() {
+    <label>תוקף <input type="number" id="${e}-days" value="30" min="1" max="365" style="width:70px"> ימים</label></div>`, y = (e) => [...document.querySelectorAll(`[data-${e}]:checked,[data-${e}x]:checked`)].map((t) => t.dataset[e] || t.dataset[e + "x"]);
+	function ee() {
 		let e = window.__gbBuild;
 		return `<div class="row space" style="margin-bottom:10px"><h2 style="margin:0">ניהול משתתפים</h2><button class="report-btn" type="button" id="gb-top-patient" style="width:auto">🩸 פתיחת משתמש חדש: חולי סוכרת</button></div><div id="gb-pm"><div class="card">טוען…</div></div>${e ? `<div class="small muted" style="margin-top:10px">גרסת אתר ${e.v} · פורסמה ${new Date(e.at).toLocaleString("he-IL")}</div>` : ""}`;
 	}
-	function y() {
+	function b() {
 		let t = document.getElementById("gb-pm");
 		if (!t) return;
 		let n = (t) => {
@@ -8280,15 +8280,15 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
         <td class="small">${c}${t.last_sign_in_at ? `<br>כניסה אחרונה ${s(t.last_sign_in_at)}` : ""}</td>
         <td><div class="row">${t.label === "patient" ? `<button class="btn" data-manage="${t.user_id}">ניהול חשבון</button>` : ""}${t.gb_only ? l ? `<button class="btn ghost" data-invite="${t.user_id}">📨 הכנת הזמנה</button>` : t.signin_blocked ? "" : `<button class="btn ghost" data-link="${t.user_id}">${t.last_sign_in_at ? "🔗 קישור כניסה חדש" : "📨 שליחת הזמנה"}</button>` : ""}
         ${o ? "" : t.status === "active" ? `<button class="btn ghost" data-st="${t.user_id}|suspended">השהיה</button><button class="btn danger" data-st="${t.user_id}|revoked">ביטול גישה</button>` : `<button class="btn" data-st="${t.user_id}|active">הפעלה</button>`}</div></td></tr>`;
-		}, p = i.filter((e) => !e.gb_only), m = i.filter((e) => e.gb_only && !e.synthetic), h = i.filter((e) => e.gb_only && e.synthetic), g = (e) => `<div style="overflow-x:auto"><table><tr><th>משתתף</th><th>תפקיד</th><th>משפחה / מטופלים</th><th>גישה</th><th>התחברות</th><th></th></tr>${e.map(n).join("")}</table></div>`, v = `<h3>👤 חשבון הדמו שלך (${p.length})</h3><div class="small muted" style="margin-bottom:6px">נשאר פעיל עם כל הנתונים שלו. כניסה: דרך אורין קר (או "↩ חזרה לחשבון הדמו").</div>${g(p)}
+		}, p = i.filter((e) => !e.gb_only), m = i.filter((e) => e.gb_only && !e.synthetic), h = i.filter((e) => e.gb_only && e.synthetic), g = (e) => `<div style="overflow-x:auto"><table><tr><th>משתתף</th><th>תפקיד</th><th>משפחה / מטופלים</th><th>גישה</th><th>התחברות</th><th></th></tr>${e.map(n).join("")}</table></div>`, y = `<h3>👤 חשבון הדמו שלך (${p.length})</h3><div class="small muted" style="margin-bottom:6px">נשאר פעיל עם כל הנתונים שלו. כניסה: דרך אורין קר (או "↩ חזרה לחשבון הדמו").</div>${g(p)}
       <h3 style="margin-top:16px">🆕 משתמשים חדשים (${m.length})</h3><div class="small muted" style="margin-bottom:6px">חשבונות GlucoBuddy אישיים עם מחיצה נפרדת. מתחילים ריקים, אלא אם סומן "מלא נתוני ניסיון".</div>${m.length ? g(m) : "<div class=\"small muted\">עוד אין. לחצו \"🩸 פתיחת משתמש חדש: חולי סוכרת\".</div>"}
-      <details style="margin-top:16px"><summary class="small"><b>🧪 חשבונות ניסיון סינתטיים (${h.length})</b>: חסומים לכניסה, לבדיקות הפרדה בלבד</summary>${g(h)}</details>`, te = a.map((t) => `<tr><td><b>${e.esc(t.name)}</b></td><td class="small">${(t.guardians || []).map(e.esc).join(", ") || "—"}</td><td>${t.has_login ? "<span class=\"pill p-ok\">יש</span>" : "<span class=\"pill p-gray\">אין</span>"}</td>
+      <details style="margin-top:16px"><summary class="small"><b>🧪 חשבונות ניסיון סינתטיים (${h.length})</b>: חסומים לכניסה, לבדיקות הפרדה בלבד</summary>${g(h)}</details>`, ee = a.map((t) => `<tr><td><b>${e.esc(t.name)}</b></td><td class="small">${(t.guardians || []).map(e.esc).join(", ") || "—"}</td><td>${t.has_login ? "<span class=\"pill p-ok\">יש</span>" : "<span class=\"pill p-gray\">אין</span>"}</td>
       <td class="small">${t.synthetic_readings} סינתטיים${t.other_readings ? ` · <span class="pill p-warn">${t.other_readings} אחרים</span>` : ""}</td>
-      <td>${!t.synthetic_readings && !t.other_readings ? `<button class="btn ghost" data-seed="${t.id}">מלא נתוני ניסיון</button>` : ""}</td></tr>`).join(""), y = i.filter((e) => [
+      <td>${!t.synthetic_readings && !t.other_readings ? `<button class="btn ghost" data-seed="${t.id}">מלא נתוני ניסיון</button>` : ""}</td></tr>`).join(""), b = i.filter((e) => [
 			"doctor",
 			"dietitian",
 			"nurse"
-		].includes(e.label) && e.status === "active"), b = i.filter((e) => e.label === "parent" && e.status === "active");
+		].includes(e.label) && e.status === "active"), x = i.filter((e) => e.label === "parent" && e.status === "active");
 		t.innerHTML = `${d ? f : ""}${c ? `<div class="locked" style="margin-bottom:14px"><b>🔒 ${e.esc(c)}</b></div>` : ""}
     ${l ? "<div class=\"locked\" style=\"margin-bottom:14px\"><b>🧪 מצב ניסיון סגור</b><div class=\"small\" style=\"margin-top:4px\">GlucoBuddy חולקת כרגע פרויקט Supabase עם דליה, ובבדיקת ההפרדה נמצאה חשיפה אפשרית לחלק מטבלאות דליה. לכן עד ההפרדה לפרויקט עצמאי: נוצרים רק משתתפי ניסיון סינתטיים (‎@example.invalid), הכניסה שלהם חסומה בשרת (אין סיסמה, אין קישור, החשבון חסום ב-Auth), וההזמנות מוכנות ונרשמות אך לא נשלחות לאף אחד.</div></div>" : ""}
     ${u ? `<div class="card" style="margin-bottom:14px;border-color:var(--navy)"><h3>📨 הזמנה מוכנה — ${e.esc(u.name)}</h3>
@@ -8314,45 +8314,45 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
       <div class="card"><h3>🔗 שיוכים</h3>
         <div class="small muted">איש מקצוע רואה רק ילד שהוגדר לו כאן במפורש, ורק את התחומים שסומנו, עד תאריך התפוגה.</div>
         <div class="grid" style="gap:8px;margin-top:8px">
-          <label>איש מקצוע<br><select id="a-pro"><option value="">— בחירה —</option>${y.map((t) => `<option value="${t.user_id}">${e.esc(t.display_name)} · ${ka[t.label]}</option>`).join("")}</select></label>
-          <label>ילד<br><select id="a-kid">${_()}</select></label>${ee("ag")}
+          <label>איש מקצוע<br><select id="a-pro"><option value="">— בחירה —</option>${b.map((t) => `<option value="${t.user_id}">${e.esc(t.display_name)} · ${ka[t.label]}</option>`).join("")}</select></label>
+          <label>ילד<br><select id="a-kid">${_()}</select></label>${v("ag")}
           <div class="row"><button class="btn" id="a-save">שיוך / עדכון הרשאות</button></div>
           <hr style="border:0;border-top:1px solid var(--line);width:100%">
-          <label>הורה נוסף למשפחה קיימת<br><select id="g-par"><option value="">— הורה —</option>${b.map((t) => `<option value="${t.user_id}">${e.esc(t.display_name)}</option>`).join("")}</select></label>
+          <label>הורה נוסף למשפחה קיימת<br><select id="g-par"><option value="">— הורה —</option>${x.map((t) => `<option value="${t.user_id}">${e.esc(t.display_name)}</option>`).join("")}</select></label>
           <label>ילד<br><select id="g-kid">${_()}</select></label>
           <div class="row"><button class="btn ghost" id="g-add">הוספה למשפחה</button><button class="btn danger" id="g-del">הסרה מהמשפחה</button></div>
         </div></div>
     </div>
-    <div class="card" style="margin-top:14px">${v}</div>
-    <div class="card" style="margin-top:14px"><h3>משפחות (${a.length})</h3><div style="overflow-x:auto"><table><tr><th>ילד</th><th>הורים</th><th>כניסת ילד</th><th>נתונים</th><th></th></tr>${te}</table></div>
+    <div class="card" style="margin-top:14px">${y}</div>
+    <div class="card" style="margin-top:14px"><h3>משפחות (${a.length})</h3><div style="overflow-x:auto"><table><tr><th>ילד</th><th>הורים</th><th>כניסת ילד</th><th>נתונים</th><th></th></tr>${ee}</table></div>
       <div class="small muted" style="margin-top:6px">כל משפחה מופרדת במסד הנתונים: הורה רואה רק את ילדיו, ילד רק את עצמו ורק מה שהותר לו, אנשי מקצוע רק מטופלים ששויכו במפורש. הבדיקה נעשית בשרת (RLS), גם בגישה ישירה ל-API.</div></div>`, re();
 	}
-	function b() {
+	function x() {
 		let e = G("n-label").value, t = G("n-extra");
 		t.innerHTML = e === "patient" ? "<div class=\"card\" style=\"background:var(--sky-l)\"><b>חשבון אישי של חולה סוכרת</b><div class=\"small\" style=\"margin-top:4px\">נוצרת מחיצה אישית ונפרדת עם הנתונים וההגדרות שלו. המשתתף הוא מנהל החשבון: יוכל להוסיף ילד / מטופל, להזמין הורה נוסף ואנשי מקצוע (רופא, דיאטנית, אחות), ולקבוע מה כל אחד רואה: מדידות סוכר, יומן אכילה, דפוסים, דוחות ופעילות גופנית.</div></div>\n        <label class=\"small\"><input type=\"checkbox\" id=\"n-seed\"> מלא 14 ימי נתוני ניסיון סינתטיים (לא מסומן = חשבון ריק, כמו לקוח חדש)</label>" : e === "parent" ? `<div class="row small"><label><input type="radio" name="n-mode" value="new" checked> משפחה חדשה (מחיצה נפרדת)</label><label><input type="radio" name="n-mode" value="join"> הצטרפות למשפחה קיימת</label></div>
         <div id="n-new"><label>שם הילד במשפחה החדשה (נתוני ניסיון)<br><input type="text" id="n-child" style="width:100%" maxlength="80" placeholder="למשל: דני (ניסיון)"></label><label class="small"><input type="checkbox" id="n-seed" checked> מלא 14 ימי נתוני ניסיון סינתטיים</label></div>
         <div id="n-join" style="display:none"><label>משפחה (לפי שם הילד)<br><select id="n-kid">${_()}</select></label></div>` : e === "child" ? `<div class="row small"><label><input type="radio" name="n-mode" value="join" checked> ילד במשפחה קיימת</label><label><input type="radio" name="n-mode" value="new"> מחיצה אישית (ללא משפחה)</label></div>
         <div id="n-join"><label>הילד במשפחה<br><select id="n-kid">${_()}</select></label></div>
-        <div id="n-new" style="display:none"><label class="small"><input type="checkbox" id="n-seed" checked> מלא 14 ימי נתוני ניסיון סינתטיים</label></div>` : `<label>מטופל ראשון (אפשר גם אחר כך)<br><select id="n-kid">${_()}</select></label>${ee("ng")}`;
+        <div id="n-new" style="display:none"><label class="small"><input type="checkbox" id="n-seed" checked> מלא 14 ימי נתוני ניסיון סינתטיים</label></div>` : `<label>מטופל ראשון (אפשר גם אחר כך)<br><select id="n-kid">${_()}</select></label>${v("ng")}`;
 	}
-	let ne = () => document.querySelector("input[name=\"n-mode\"]:checked")?.value || "";
-	function x() {
+	let te = () => document.querySelector("input[name=\"n-mode\"]:checked")?.value || "";
+	function ne() {
 		document.querySelectorAll("input[name=\"n-mode\"]").forEach((e) => e.onchange = () => {
-			let e = ne();
+			let e = te();
 			G("n-new") && (G("n-new").style.display = e === "new" ? "" : "none"), G("n-join") && (G("n-join").style.display = e === "join" ? "" : "none");
 		});
 	}
 	function re() {
-		b(), x(), G("n-label").onchange = () => {
-			b(), x();
+		x(), ne(), G("n-label").onchange = () => {
+			x(), ne();
 		};
 		let t = G("gb-top-patient");
 		t && (t.onclick = () => G("gb-new-patient").onclick()), G("gb-new-patient").onclick = () => {
-			G("n-label").value = "patient", b(), x(), G("n-name").focus(), G("gb-new").scrollIntoView({ block: "nearest" });
+			G("n-label").value = "patient", x(), ne(), G("n-name").focus(), G("gb-new").scrollIntoView({ block: "nearest" });
 		}, document.querySelectorAll("[data-manage]").forEach((e) => e.onclick = () => ie(e.dataset.manage));
 		let n = G("gb-manage-close");
 		n && (n.onclick = () => {
-			d = "", y();
+			d = "", b();
 		});
 		let r = G("gb-copy");
 		r && (r.onclick = async () => {
@@ -8373,8 +8373,8 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
 				label: n
 			};
 			i.email = i.contact;
-			let a = ne(), c = "";
-			if (n === "patient" ? c = "מחיצה אישית (מנהל/ת החשבון)" : n === "parent" && a === "new" ? (i.new_child_name = (G("n-child")?.value || "").trim(), c = i.new_child_name ? `משפחה חדשה: ${i.new_child_name}` : "ללא ילד עדיין") : n === "child" && a === "new" ? (i.personal = !0, c = "מחיצה אישית") : (i.child_id = G("n-kid")?.value || null, c = i.child_id ? g(i.child_id) : "—", n !== "parent" && n !== "child" && (i.grants = v("ng"), i.days = Number(G("ng-days")?.value || 30), i.child_id && (c = `מטופל: ${c} (${i.grants.length} הרשאות, ${i.days} ימים)`))), (n === "parent" && a === "join" || n === "child" && a === "join") && !i.child_id) return s = !1, e.toast("בחרו משפחה");
+			let a = te(), c = "";
+			if (n === "patient" ? c = "מחיצה אישית (מנהל/ת החשבון)" : n === "parent" && a === "new" ? (i.new_child_name = (G("n-child")?.value || "").trim(), c = i.new_child_name ? `משפחה חדשה: ${i.new_child_name}` : "ללא ילד עדיין") : n === "child" && a === "new" ? (i.personal = !0, c = "מחיצה אישית") : (i.child_id = G("n-kid")?.value || null, c = i.child_id ? g(i.child_id) : "—", n !== "parent" && n !== "child" && (i.grants = y("ng"), i.days = Number(G("ng-days")?.value || 30), i.child_id && (c = `מטופל: ${c} (${i.grants.length} הרשאות, ${i.days} ימים)`))), (n === "parent" && a === "join" || n === "child" && a === "join") && !i.child_id) return s = !1, e.toast("בחרו משפחה");
 			try {
 				let t = await p(i);
 				if (t.child_id && (a === "new" || n === "patient") && G("n-seed")?.checked) try {
@@ -8401,7 +8401,7 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
 		}, document.querySelectorAll("[data-link]").forEach((e) => e.onclick = async () => {
 			let t = i.find((t) => t.user_id === e.dataset.link);
 			try {
-				await ae(e.dataset.link, t?.display_name || ""), y();
+				await ae(e.dataset.link, t?.display_name || ""), b();
 			} catch (e) {
 				h(e);
 			}
@@ -8465,7 +8465,7 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
 				let r = await m("gb_admin_set_grants", {
 					p_user: t,
 					p_child: n,
-					p_grants: v("ag"),
+					p_grants: y("ag"),
 					p_days: Number(G("ag-days").value || 30)
 				});
 				e.toast(`נשמרו ${r} הרשאות`);
@@ -8514,7 +8514,7 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
       <tr><th>גישה</th><td><span class="pill ${(Aa[n.status] || ["", "p-gray"])[1]}">${(Aa[n.status] || [n.status])[0]}</span></td></tr></table>
       <h3 style="margin-top:12px">המחיצה והצוות שהמשתתף מנהל</h3>
       <div style="overflow-x:auto"><table><tr><th>רשומה</th><th>מנהלים / הורים</th><th>אנשי מקצוע והרשאות</th></tr>${o.join("")}</table></div>
-      <div class="small muted" style="margin-top:6px">המשתתף מנהל את הצוות בעצמו, בלשונית "הרשאות ושיתוף" בחשבון שלו: הוספת ילד / מטופל, הזמנת הורה נוסף ואנשי מקצוע, ובחירת מה כל אחד רואה. ההזמנות שלו מוכנות ולא נשלחות כל עוד הכניסה חסומה.</div></div>`, y(), document.getElementById("gb-pm")?.scrollIntoView({ block: "start" });
+      <div class="small muted" style="margin-top:6px">המשתתף מנהל את הצוות בעצמו, בלשונית "הרשאות ושיתוף" בחשבון שלו: הוספת ילד / מטופל, הזמנת הורה נוסף ואנשי מקצוע, ובחירת מה כל אחד רואה. ההזמנות שלו מוכנות ולא נשלחות כל עוד הכניסה חסומה.</div></div>`, b(), document.getElementById("gb-pm")?.scrollIntoView({ block: "start" });
 	}
 	async function ae(e, t) {
 		let n = await p({
@@ -8541,10 +8541,10 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
 		} catch {
 			l = !0;
 		}
-		y();
+		b();
 	}
 	return {
-		view: te,
+		view: ee,
 		load: C
 	};
 }
@@ -8844,7 +8844,7 @@ function Ka({ D: e, cfg: t, sb: n, adminName: r, onView: i }) {
 				d(t);
 			}
 		});
-		let ee = (e) => i({
+		let v = (e) => i({
 			uid: t,
 			name: a.display_name,
 			session: e,
@@ -8854,14 +8854,14 @@ function Ka({ D: e, cfg: t, sb: n, adminName: r, onView: i }) {
 			let n = String(o("sp-reason").value || "").trim();
 			if (n.length < 5) return e.toast("נא לכתוב סיבה (5 תווים לפחות)");
 			try {
-				ee(await s("gb_support_start", {
+				v(await s("gb_support_start", {
 					p_owner: t,
 					p_reason: n
 				}));
 			} catch (n) {
 				e.toast(/no_customer_consent/.test(n.message) ? "אין הסכמת לקוח בתוקף" : "לא בוצע: " + n.message), d(t);
 			}
-		}), o("sp-continue") && (o("sp-continue").onclick = () => ee(f.session.id)), o("sp-end") && (o("sp-end").onclick = async () => {
+		}), o("sp-continue") && (o("sp-continue").onclick = () => v(f.session.id)), o("sp-end") && (o("sp-end").onclick = async () => {
 			try {
 				await s("gb_support_end", { p_session: f.session.id });
 			} catch {}
@@ -9075,14 +9075,14 @@ function go(e, t) {
 	for (let r of t) r.user_id === Q && r.child_id === e && !r.revoked_at && (n.perms[`${r.domain}.${r.action}`] = 1, n.expires = String(r.expires_at).slice(0, 10));
 	J.state.grants[Q] = n;
 }
-var _o = null;
-function vo(e, t, n = !0) {
+var _o = null, vo = {};
+function yo(e, t, n = !0) {
 	let r = document.getElementById("app");
 	r.innerHTML = `<div style="max-width:560px;margin:40px auto;padding:0 16px"><div class="card"><h2 style="margin-top:0">${J.esc(e)}</h2><p>${J.esc(t)}</p>${n ? `<a class="btn" href="${q.daliaUrl}">↩ חזרה לאורין קר</a>` : ""}</div></div>`;
 	let i = document.getElementById("switcher");
 	i && (i.innerHTML = ""), document.title = "GlucoBuddy AI";
 }
-async function yo(e, t) {
+async function bo(e, t) {
 	let n = [];
 	for (let r = 0;; r += 1e3) {
 		let i = await X.from("gb_readings").select("value_mgdl,measured_at,source").eq("child_id", e).gte("measured_at", t.toISOString()).order("measured_at").range(r, r + 999);
@@ -9091,7 +9091,7 @@ async function yo(e, t) {
 	}
 	return n;
 }
-function bo(e, t, n) {
+function xo(e, t, n) {
 	let r = [...Array(14)].map(() => Array(288).fill(null)), i = -1;
 	for (let n of e) {
 		let e = new Date(n.measured_at), a = 13 - Math.round((fo(e).getTime() - t.getTime()) / -864e5);
@@ -9106,7 +9106,7 @@ function bo(e, t, n) {
 		lastSlot: i
 	};
 }
-function xo(e) {
+function So(e) {
 	let t = oo[e.type] || {
 		kind: e.type,
 		ic: "•"
@@ -9123,13 +9123,14 @@ function xo(e) {
 		food: e.payload?.food,
 		qty: e.payload?.qty,
 		items: Array.isArray(e.payload?.items) ? e.payload.items : void 0,
-		by: e.reported_by,
+		by: e.reported_by && e.reported_by === vo[e.child_id] ? "u-child" : e.reported_by,
 		onBehalf: !!e.on_behalf,
+		at: e.occurred_at,
 		status: co[e.status] || e.status,
 		pending: e.status === "pending"
 	};
 }
-async function So() {
+async function Co() {
 	try {
 		let e = (K.__gbBuild || {}).v;
 		if (!e) return !1;
@@ -9139,9 +9140,9 @@ async function So() {
 	return !1;
 }
 async function $() {
-	if (await So()) return;
+	if (await Co()) return;
 	let e = new URLSearchParams(location.search).get("join");
-	if (e) return jo(e);
+	if (e) return Io(e);
 	let t = new URLSearchParams(location.search).get("account");
 	if (t) return Za({
 		D: J,
@@ -9152,21 +9153,21 @@ async function $() {
 	let { data: { session: n } } = await Y.auth.getSession();
 	X = Y, eo = !1;
 	let r = await $a.auth.getSession();
-	if (to = !!r.data.session, !n && r.data.session && (n = r.data.session, X = $a, eo = !0), !n) return Ao();
+	if (to = !!r.data.session, !n && r.data.session && (n = r.data.session, X = $a, eo = !0), !n) return Fo();
 	Q = n.user.id;
 	let i = await X.rpc("gb_feature_state");
-	if (i.error) return vo("לא ניתן לאמת את מצב המערכת", "החיבור למסד הנתונים של GlucoBuddy אינו זמין כרגע, ולכן המערכת מוצגת ככבויה. הגישה למידע חסומה.");
-	if (!i.data?.enabled) return vo("המערכת כבויה", "GlucoBuddy כבויה כרגע במתג. הגישה למידע ולפעולות חסומה לכל המשתמשים.");
-	if (!i.data?.label) return vo("אין שיוך", "המשתמש שלך אינו משויך לתפקיד ב-GlucoBuddy. פנו למנהל המערכת.");
+	if (i.error) return yo("לא ניתן לאמת את מצב המערכת", "החיבור למסד הנתונים של GlucoBuddy אינו זמין כרגע, ולכן המערכת מוצגת ככבויה. הגישה למידע חסומה.");
+	if (!i.data?.enabled) return yo("המערכת כבויה", "GlucoBuddy כבויה כרגע במתג. הגישה למידע ולפעולות חסומה לכל המשתמשים.");
+	if (!i.data?.label) return yo("אין שיוך", "המשתמש שלך אינו משויך לתפקיד ב-GlucoBuddy. פנו למנהל המערכת.");
 	let a = await X.from("gb_users").select("id,role,display_name").eq("id", Q).maybeSingle();
-	if (a.error || !a.data) return vo("ההרשמה לא הושלמה", "המשתמש שלך משויך, אבל עדיין לא נוצר לו פרופיל GlucoBuddy.");
+	if (a.error || !a.data) return yo("ההרשמה לא הושלמה", "המשתמש שלך משויך, אבל עדיין לא נוצר לו פרופיל GlucoBuddy.");
 	let o = ao[a.data.role];
-	if (!o) return vo("אין גישה", "לתפקיד שלך אין ממשק במערכת זו.");
+	if (!o) return yo("אין גישה", "לתפקיד שלך אין ממשק במערכת זו.");
 	po = i.data?.can_administer === !0;
 	let s = new URLSearchParams(location.search).get("support");
 	if (s) {
-		if (!po) return vo("אין הרשאה", "ניהול חשבון לקוח מותר למנהל־על מורשה בלבד. ההרשאה נבדקת בשרת.", !1);
-		if (!Z || Z.uid !== s) return Z = null, Mo.manage(s);
+		if (!po) return yo("אין הרשאה", "ניהול חשבון לקוח מותר למנהל־על מורשה בלבד. ההרשאה נבדקת בשרת.", !1);
+		if (!Z || Z.uid !== s) return Z = null, Lo.manage(s);
 	} else Z = null;
 	if (!Z && !ro && (i.data?.label === "parent" || i.data?.label === "patient")) {
 		let e = await X.rpc("gb_my_pending_offers");
@@ -9180,7 +9181,7 @@ async function $() {
 		});
 	}
 	let c = await X.from("gb_children").select("id,display_name,show_sugar,child_can_edit,user_id,is_account,account_root").order("created_at");
-	if (c.error) return vo("שגיאה בטעינה", c.error.message);
+	if (c.error) return yo("שגיאה בטעינה", c.error.message);
 	let l = c.data || [];
 	if (io = 0, J.state.gbAccountRoot = null, Z) l = l.filter((e) => Z.records.includes(e.id));
 	else if (o.key === "parent") {
@@ -9205,12 +9206,12 @@ async function $() {
 	for (let e of Object.keys(J.DATA)) delete J.DATA[e];
 	for (let e of Object.keys(J.USERS)) delete J.USERS[e];
 	let d = /* @__PURE__ */ new Date(fo(u).getTime() - 11232e5), f = {};
-	for (let e of l) f[e.id] = await yo(e.id, d);
+	for (let e of l) f[e.id] = await bo(e.id, d);
 	let p = Object.values(f).flat();
 	_o = p.length ? new Date(p[p.length - 1].measured_at) : null;
 	let m = fo(_o && _o < fo(u) ? _o : u), h = Math.round((u.getTime() - m.getTime()) / 6e4), g = 0;
 	for (let e of l) {
-		let t = bo(f[e.id], m, h);
+		let t = xo(f[e.id], m, h);
 		t.lastSlot >= 0 && (g = Math.max(g, t.lastSlot * 5)), J.DATA[e.id] = {
 			cgm: t.cgm,
 			today: t.today
@@ -9223,8 +9224,12 @@ async function $() {
 		};
 	}
 	J.setClock(h, g);
-	let _ = l.map((e) => e.id), [ee, v, te, y] = _.length ? await Promise.all([
-		X.from("gb_events").select("id,child_id,type,occurred_at,payload,status,on_behalf,reported_by").in("child_id", _).gte("occurred_at", m.toISOString()).order("occurred_at"),
+	let _ = l.map((e) => e.id);
+	vo = Object.fromEntries(l.filter((e) => e.user_id).map((e) => [e.id, e.user_id]));
+	let v = /* @__PURE__ */ new Date(m.getTime() - 864e5);
+	v.setHours(0, 0, 0, 0), Do = m;
+	let [y, ee, b, x] = _.length ? await Promise.all([
+		X.from("gb_events").select("id,child_id,type,occurred_at,payload,status,on_behalf,reported_by").in("child_id", _).gte("occurred_at", v.toISOString()).order("occurred_at"),
 		X.from("care_team_permissions").select("child_id,user_id,domain,action,expires_at,revoked_at").in("child_id", _),
 		X.from("gb_insulin_entries").select("child_id,units_delivered,kind,delivered_at").in("child_id", _).gte("delivered_at", m.toISOString()).order("delivered_at"),
 		X.from("gb_access_log").select("at,actor_id,child_id,what").order("at", { ascending: !1 }).limit(100)
@@ -9233,9 +9238,9 @@ async function $() {
 		{ data: [] },
 		{ data: [] },
 		{ data: [] }
-	], b = (ee.data || []).filter((e) => e.status !== "rejected" && !e.payload?.cancelled);
-	J.state.events = b.map(xo), J.state.grants = {};
-	for (let e of v.data || []) {
+	], te = (y.data || []).filter((e) => e.status !== "rejected" && !e.payload?.cancelled), ne = te.filter((e) => new Date(e.occurred_at) >= m);
+	J.state.events = ne.map(So), J.state.gbYesterday = te.filter((e) => new Date(e.occurred_at) < m).map(So), J.state.grants = {};
+	for (let e of ee.data || []) {
 		let t = J.state.grants[e.user_id] ||= {
 			childId: e.child_id,
 			label: "איש מקצוע",
@@ -9245,11 +9250,11 @@ async function $() {
 		};
 		t.perms[`${e.domain}.${e.action}`] = 1;
 	}
-	o.key === "parent" && await No.loadGrants(_), J.state.gbFlags = Object.fromEntries(l.map((e) => [e.id, {
+	o.key === "parent" && await Ro.loadGrants(_), J.state.gbFlags = Object.fromEntries(l.map((e) => [e.id, {
 		showSugar: !!e.show_sugar,
 		childCanEdit: !!e.child_can_edit
 	}])), J.state.insulinBy = {};
-	for (let e of te.data || []) {
+	for (let e of b.data || []) {
 		let t = new Date(e.delivered_at);
 		(J.state.insulinBy[e.child_id] ||= []).push({
 			t: `${lo(t.getHours())}:${lo(t.getMinutes())}`,
@@ -9258,7 +9263,7 @@ async function $() {
 		});
 	}
 	J.state.notes = [];
-	let ne = {
+	let re = {
 		support_session_started: "מנהל המערכת פתח צפייה לצורך תמיכה (קריאה בלבד)",
 		support_viewed: "צפייה במסך במצב תמיכה",
 		support_session_ended: "צפיית התמיכה הסתיימה",
@@ -9266,44 +9271,44 @@ async function $() {
 		support_consent_revoked: "בוטלה גישת תמיכה",
 		additional_account_accepted: "נפתח חשבון נוסף (באישורך)"
 	};
-	J.state.audit = (y.data || []).map((e) => ({
+	J.state.audit = (x.data || []).map((e) => ({
 		at: new Date(e.at).toLocaleString("he-IL"),
 		actor: e.actor_id === Q ? a.data.display_name : /^support_(session|viewed)/.test(e.what) ? "מנהל המערכת (תמיכה)" : "—",
 		role: "",
 		child: J.CHILDREN[e.child_id]?.name || "—",
-		action: ne[e.what] || e.what,
+		action: re[e.what] || e.what,
 		result: "הותר"
 	}));
-	let x = l[0]?.id, re = (e) => {
+	let ie = l[0]?.id, ae = (e) => {
 		let t = new Date(e);
 		return `${lo(t.getHours())}:${lo(t.getMinutes())}`;
-	}, ie = (e, t) => b.filter((n) => n.child_id === e && t(n)).pop();
+	}, S = (e, t) => te.filter((n) => n.child_id === e && t(n)).pop();
 	J.state.sport = Object.fromEntries(_.map((e) => {
-		let t = ie(e, (e) => e.type === "activity" && /^(התחיל|סיים) ספורט/.test(e.payload?.text || ""));
+		let t = S(e, (e) => e.type === "activity" && /^(התחיל|סיים) ספורט/.test(e.payload?.text || ""));
 		return [e, t && /^התחיל ספורט/.test(t.payload.text) ? {
 			active: !0,
-			since: re(t.occurred_at)
+			since: ae(t.occurred_at)
 		} : {
 			active: !1,
 			since: null
 		}];
 	})), J.state.sleep = Object.fromEntries(_.map((e) => {
-		let t = ie(e, (e) => e.type === "sleep_start" || e.type === "sleep_end");
+		let t = S(e, (e) => e.type === "sleep_start" || e.type === "sleep_end");
 		return [e, t?.type === "sleep_start" ? {
 			active: !0,
-			since: re(t.occurred_at)
+			since: ae(t.occurred_at)
 		} : {
 			active: !1,
 			since: null
 		}];
-	})), x && (J.state.childSettings.showSugar = !!l[0].show_sugar, J.state.childSettings.childCanEdit = !!l[0].child_can_edit);
-	let ae = J.PARENT_TABS, S = ae.findIndex((e) => e.k === "participants");
-	Z && S >= 0 ? ae.splice(S, 1) : !Z && po && o.key === "parent" && S < 0 && ae.push({
+	})), ie && (J.state.childSettings.showSugar = !!l[0].show_sugar, J.state.childSettings.childCanEdit = !!l[0].child_can_edit);
+	let C = J.PARENT_TABS, oe = C.findIndex((e) => e.k === "participants");
+	Z && oe >= 0 ? C.splice(oe, 1) : !Z && po && o.key === "parent" && oe < 0 && C.push({
 		k: "participants",
 		n: "ניהול משתתפים",
 		ic: "👥"
-	}), Z && J.state.adultTab.parent === "participants" && (J.state.adultTab.parent = "overview"), ho = v.data || [], mo = o.key === "parent" || o.key === "child" ? [] : [...new Set(ho.filter((e) => e.user_id === Q && !e.revoked_at && new Date(e.expires_at) > u).map((e) => e.child_id))], mo.length > 1 && go(mo.includes(J.state.gbPatient) ? J.state.gbPatient : mo[0], ho);
-	let C = l.find((e) => e.user_id === Q)?.id;
+	}), Z && J.state.adultTab.parent === "participants" && (J.state.adultTab.parent = "overview"), ho = ee.data || [], mo = o.key === "parent" || o.key === "child" ? [] : [...new Set(ho.filter((e) => e.user_id === Q && !e.revoked_at && new Date(e.expires_at) > u).map((e) => e.child_id))], mo.length > 1 && go(mo.includes(J.state.gbPatient) ? J.state.gbPatient : mo[0], ho);
+	let se = l.find((e) => e.user_id === Q)?.id;
 	if (J.USERS[o.key] = {
 		id: Q,
 		name: Z ? Z.name : a.data.display_name,
@@ -9311,17 +9316,17 @@ async function $() {
 		role: o.key === "diet" ? "dietitian" : o.key,
 		icon: o.icon,
 		children: _,
-		childId: C || x
-	}, J.state.current = o.key, J.state.parentChild = _.includes(J.state.parentChild) ? J.state.parentChild : x, wo = "", o.key !== "parent" && o.key !== "child" && !J.state.grants[Q] && (J.state.grants[Q] = {
-		childId: x,
+		childId: se || ie
+	}, J.state.current = o.key, J.state.parentChild = _.includes(J.state.parentChild) ? J.state.parentChild : ie, To = "", o.key !== "parent" && o.key !== "child" && !J.state.grants[Q] && (J.state.grants[Q] = {
+		childId: ie,
 		label: a.data.display_name,
 		expires: "1970-01-01",
 		revoked: !0,
 		perms: {}
-	}), !x) return vo("אין עדיין ילדים", "לא נמצאו ילדים המשויכים למשתמש שלך.");
+	}), !ie) return yo("אין עדיין ילדים", "לא נמצאו ילדים המשויכים למשתמש שלך.");
 	J.render();
 }
-var Co = {
+var wo = {
 	guarded: K.guarded,
 	addEvent: K.addEvent,
 	lastValueCard: K.lastValueCard,
@@ -9332,7 +9337,7 @@ var Co = {
 K.renderSwitcher = () => {
 	let e = document.getElementById("switcher"), t = J.USERS[J.state.current];
 	if (Z) {
-		e.innerHTML = `<button aria-pressed="true">🛡️ ${J.esc(Z.name)} · צפייה כמנהל־על</button><button class="cov-btn" id="gb-sp-end">סיום צפייה</button><a class="cov-btn" href="${Mo.usersUrl}" style="text-decoration:none">↩ ניהול המשתמשים</a>`, document.getElementById("gb-sp-end").onclick = async () => {
+		e.innerHTML = `<button aria-pressed="true">🛡️ ${J.esc(Z.name)} · צפייה כמנהל־על</button><button class="cov-btn" id="gb-sp-end">סיום צפייה</button><a class="cov-btn" href="${Lo.usersUrl}" style="text-decoration:none">↩ ניהול המשתמשים</a>`, document.getElementById("gb-sp-end").onclick = async () => {
 			try {
 				await X.rpc("gb_support_end", { p_session: Z.session });
 			} catch {}
@@ -9365,17 +9370,19 @@ K.renderSwitcher = () => {
 		back: () => $()
 	}));
 };
-var wo = "";
+var To = "";
 K.render = () => {
-	To && J.state.childScreen !== "sportType" && Oo(), J.state._basket?.length && J.state.childScreen !== "gallery" && J.state.childScreen !== "galleryConfirm" && (J.state._basket = []), J.state.current === "parent" && J.state.gbFlags && wo !== J.state.parentChild && J.state.gbFlags[J.state.parentChild] && (wo = J.state.parentChild, Object.assign(J.state.childSettings, J.state.gbFlags[J.state.parentChild])), Co.render();
+	Eo && J.state.childScreen !== "sportType" && No(), J.state._basket?.length && J.state.childScreen !== "gallery" && J.state.childScreen !== "galleryConfirm" && (J.state._basket = []), J.state.current === "parent" && J.state.gbFlags && To !== J.state.parentChild && J.state.gbFlags[J.state.parentChild] && (To = J.state.parentChild, Object.assign(J.state.childSettings, J.state.gbFlags[J.state.parentChild])), J.state.proxy && J.state.proxy.childId || (J.state.gbWhen = null), wo.render();
 	let e = J.USERS[J.state.current];
 	document.title = `GlucoBuddy AI — ${e ? e.name : ""} (STAGING)`;
 	let t = document.getElementById("main");
-	if (t && e && e.role !== "parent" && e.role !== "child" && mo.length > 1 && (t.insertAdjacentHTML("afterbegin", `<div class="kid-chips" aria-label="בחירת מטופל">${mo.map((e) => `<button data-gbpatient="${e}" aria-pressed="${J.state.gbPatient === e}">${J.CHILDREN[e]?.ic || "🧒"} ${J.esc(J.CHILDREN[e]?.name || "")}</button>`).join("")}</div>`), t.querySelectorAll("[data-gbpatient]").forEach((e) => e.onclick = () => {
+	if (document.querySelectorAll("[data-gbday]").forEach((e) => e.onclick = () => {
+		J.state.gbDay = e.dataset.gbday, K.render();
+	}), Ao(), t && e && e.role !== "parent" && e.role !== "child" && mo.length > 1 && (t.insertAdjacentHTML("afterbegin", `<div class="kid-chips" aria-label="בחירת מטופל">${mo.map((e) => `<button data-gbpatient="${e}" aria-pressed="${J.state.gbPatient === e}">${J.CHILDREN[e]?.ic || "🧒"} ${J.esc(J.CHILDREN[e]?.name || "")}</button>`).join("")}</div>`), t.querySelectorAll("[data-gbpatient]").forEach((e) => e.onclick = () => {
 		go(e.dataset.gbpatient, ho), K.render();
-	})), t && e?.role === "parent" && J.state.adultTab.parent === "participants" && (t.querySelector(".kid-chips")?.remove(), Po.load()), Z) {
+	})), t && e?.role === "parent" && J.state.adultTab.parent === "participants" && (t.querySelector(".kid-chips")?.remove(), zo.load()), Z) {
 		let e = document.getElementById("app");
-		e && !document.getElementById("gb-support-banner") && e.insertAdjacentHTML("afterbegin", Mo.banner(Z.name, " <b>מצב צפייה: קריאה בלבד.</b>"));
+		e && !document.getElementById("gb-support-banner") && e.insertAdjacentHTML("afterbegin", Lo.banner(Z.name, " <b>מצב צפייה: קריאה בלבד.</b>"));
 		let t = J.state.adultTab.parent || "overview";
 		no !== t && (no = t, X.rpc("gb_support_log_view", {
 			p_session: Z.session,
@@ -9383,7 +9390,7 @@ K.render = () => {
 		}).then((e) => {
 			e.error && (J.toast("תם זמן הצפייה"), Z = null, $());
 		}));
-	} else t && e?.role === "parent" && J.state.adultTab.parent === "perms" && (No.decorate(), Xa({
+	} else t && e?.role === "parent" && J.state.adultTab.parent === "perms" && (Ro.decorate(), Xa({
 		D: J,
 		sb: () => X,
 		anchor: document.getElementById("gb-addchild")
@@ -9392,15 +9399,50 @@ K.render = () => {
 	let e = K.lastReading();
 	return `<div class="card"><h3>מצב סנכרון</h3><table><tr><th>מקור</th><th>נתון אחרון</th><th>מצב</th></tr>${e ? `<tr><td>נתוני ניסיון סינתטיים</td><td>${J.hhmm(e.min)} · ${J.ageText(J.nowMin() - e.min)}</td><td><span class="pill p-gray">⏳ לא עדכני</span></td></tr>` : "<tr><td>נתוני ניסיון סינתטיים</td><td>—</td><td><span class=\"pill p-gray\">אין נתונים</span></td></tr>"}<tr><td>Dexcom</td><td>—</td><td><span class="pill p-warn">לא מחובר</span></td></tr></table>
   <div class="small muted" style="margin-top:6px">STAGING: מוצגים נתוני ניסיון סינתטיים בלבד. הנתון האחרון אינו מדידה חיה ואינו משמש להמלצות.</div></div>`;
-}, K.lastValueCard = () => K.lastReading() ? Co.lastValueCard() : "<div class=\"card stale-box\"><div class=\"small muted\">ערך אחרון שהתקבל</div><div style=\"font-size:20px;font-weight:800;color:#4b5263\">אין נתוני סוכר להיום</div></div>", K.kpis = (e, t) => e ? Co.kpis(e, t) : `<div class="card small muted">אין מספיק נתונים לחישוב מדדים (${J.esc(t)}).</div>`, K.addEvent = (e) => {
+}, K.lastValueCard = () => K.lastReading() ? wo.lastValueCard() : "<div class=\"card stale-box\"><div class=\"small muted\">ערך אחרון שהתקבל</div><div style=\"font-size:20px;font-weight:800;color:#4b5263\">אין נתוני סוכר להיום</div></div>", K.kpis = (e, t) => e ? wo.kpis(e, t) : `<div class="card small muted">אין מספיק נתונים לחישוב מדדים (${J.esc(t)}).</div>`, K.addEvent = (e) => {
 	if (Z) return J.toast("מצב תמיכה: קריאה בלבד. לא נשמר שינוי."), null;
-	let t = Co.addEvent(e);
-	if (!t) return t;
-	let n = so[t.kind];
-	return n ? t.kind === "sport" && t.text === "התחיל ספורט" ? (t.deferred = !0, t.at = (/* @__PURE__ */ new Date()).toISOString(), To = t, t) : (Do(t, n), t) : (J.state.events = J.state.events.filter((e) => e !== t), J.toast("סוג דיווח זה עדיין לא נשמר במסד הנתונים — לא נשמר"), t);
+	let t = !!(J.state.proxy && J.state.proxy.childId);
+	if (t && J.state.gbWhen && !J.state.gbWhen.hm) return J.toast("בחרו שעה, או \"עכשיו\" — לא נשמר"), null;
+	let n = t ? ko() : null;
+	if (n && n.getTime() > Date.now() + 6e4) return J.toast("אי אפשר לבחור שעה עתידית — לא נשמר"), null;
+	let r = wo.addEvent(e);
+	if (!r) return r;
+	n && (r.at = n.toISOString(), r.t = Oo(n), r.kind === "sport" && J.state.sport[r.childId]?.active && (J.state.sport[r.childId].since = r.t), r.kind === "sleep" && J.state.sleep[r.childId]?.active && (J.state.sleep[r.childId].since = r.t), n < Do && (J.state.events = J.state.events.filter((e) => e !== r), (J.state.gbYesterday ||= []).push(r), r.yesterday = !0));
+	let i = so[r.kind];
+	return i ? r.kind === "sport" && r.text === "התחיל ספורט" ? (r.deferred = !0, r.at = r.at || (/* @__PURE__ */ new Date()).toISOString(), Eo = r, r) : (Mo(r, i), r) : (J.state.events = J.state.events.filter((e) => e !== r), J.toast("סוג דיווח זה עדיין לא נשמר במסד הנתונים — לא נשמר"), r);
 };
-var To = null;
-function Eo(e) {
+var Eo = null, Do = /* @__PURE__ */ new Date(), Oo = (e) => `${lo(e.getHours())}:${lo(e.getMinutes())}`;
+function ko() {
+	let e = J.state.gbWhen;
+	if (!e || !e.hm) return null;
+	let [t, n] = String(e.hm).split(":").map(Number), r = new Date(e.day === "y" ? Do.getTime() - 864e5 : Do.getTime());
+	return r.setHours(t, n, 0, 0), r;
+}
+function Ao() {
+	let e = document.querySelector(".proxy-bar");
+	if (!e || Z) return;
+	let t = J.state.gbWhen || {
+		day: "now",
+		hm: ""
+	};
+	e.insertAdjacentHTML("afterend", `<div class="gb-when small" role="group" aria-label="מתי זה קרה" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:8px 0">
+    <b>🕐 מתי?</b><select id="gb-when-day" aria-label="יום"><option value="now" ${t.day === "now" ? "selected" : ""}>עכשיו</option><option value="t" ${t.day === "t" ? "selected" : ""}>היום, בשעה…</option><option value="y" ${t.day === "y" ? "selected" : ""}>אתמול, בשעה…</option></select>
+    ${t.day === "now" ? "" : `<input type="time" id="gb-when-t" aria-label="שעה" value="${t.hm || ""}">`}
+    ${t.day === "now" ? "" : `<span class="muted">${t.hm ? "הדיווח הבא יישמר לשעה שנבחרה" : "בחרו שעה"}</span>`}</div>`);
+	let n = document.getElementById("gb-when-day"), r = document.getElementById("gb-when-t");
+	n.onchange = () => {
+		J.state.gbWhen = n.value === "now" ? null : {
+			day: n.value,
+			hm: J.state.gbWhen?.hm || ""
+		}, K.render();
+	}, r && (r.onchange = () => {
+		J.state.gbWhen = {
+			day: n.value,
+			hm: r.value
+		}, K.render();
+	});
+}
+function jo(e) {
 	let t = {
 		text: e.text,
 		ic: e.ic
@@ -9411,8 +9453,8 @@ function Eo(e) {
 		carbs: e.carbs
 	})) : e.food && (t.food = e.food, t.qty = e.qty), t;
 }
-function Do(e, t) {
-	let n = Eo(e);
+function Mo(e, t) {
+	let n = jo(e);
 	e.saved = X.from("gb_events").insert({
 		child_id: e.childId,
 		type: t,
@@ -9420,9 +9462,9 @@ function Do(e, t) {
 		payload: n
 	}).select("id,status").single().then((t) => t.error ? (J.state.events = J.state.events.filter((t) => t !== e), J.toast("לא נשמר: " + t.error.message), K.render(), !1) : (e.dbId = t.data.id, e.status = co[t.data.status] || e.status, e.pending = t.data.status === "pending", !0));
 }
-function Oo() {
-	let e = To;
-	To = null, e && e.deferred && (e.deferred = !1, Do(e, "activity"));
+function No() {
+	let e = Eo;
+	Eo = null, e && e.deferred && (e.deferred = !1, Mo(e, "activity"));
 }
 K.__gbLive = {
 	approveEvent(e) {
@@ -9433,34 +9475,34 @@ K.__gbLive = {
 		let t = e.dbId || e.id;
 		X.from("gb_events").update({
 			status: "approved",
-			payload: Eo(e)
+			payload: jo(e)
 		}).eq("id", t).select("id").single().then((e) => {
 			e.error && (J.toast("האישור לא נשמר: " + e.error.message), $());
 		});
 	},
 	sportChosen() {
-		Oo();
+		No();
 	},
 	async cancelEvent(e) {
 		if (Z) return J.toast("מצב תמיכה: קריאה בלבד."), !1;
 		if (!e) return !1;
-		if (e.deferred) return e.deferred = !1, To = null, !0;
+		if (e.deferred) return e.deferred = !1, Eo = null, !0;
 		if (e.saved && !await e.saved) return !0;
 		let t = e.dbId || e.id, n = J.state.current === "child" && !J.state.proxy ? await X.from("gb_events").update({ payload: {
-			...Eo(e),
+			...jo(e),
 			cancelled: !0,
 			cancelled_at: (/* @__PURE__ */ new Date()).toISOString()
 		} }).eq("id", t).select("id").single() : await X.from("gb_events").update({ status: "rejected" }).eq("id", t).select("id").single();
-		return n.error ? (J.toast("הביטול לא נשמר: " + n.error.message), !1) : (J.state.events = J.state.events.filter((t) => t !== e), !0);
+		return n.error ? (J.toast("הביטול לא נשמר: " + n.error.message), !1) : (J.state.events = J.state.events.filter((t) => t !== e), J.state.gbYesterday && (J.state.gbYesterday = J.state.gbYesterday.filter((t) => t !== e)), !0);
 	}
 }, K.openApprove = (e) => {
-	let t = J.state.events.find((t) => t.id === e || t.dbId === e);
-	if (!t || t.kind === "meal") return Co.openApprove(e);
+	let t = [...J.state.events, ...J.state.gbYesterday || []].find((t) => t.id === e || t.dbId === e);
+	if (!t || t.kind === "meal") return wo.openApprove(e);
 	Z ? J.toast("מצב תמיכה: קריאה בלבד.") : X.from("gb_events").update({ status: "approved" }).eq("id", t.dbId || t.id).select("id").single().then((e) => {
 		e.error ? J.toast("האישור לא נשמר: " + e.error.message) : (t.pending = !1, t.status = "מאושר", J.toast("הדיווח אושר"), K.render());
 	});
 };
-var ko = {
+var Po = {
 	"notes.add": "הוספת הערות",
 	"gallery.edit": "עריכת מאגר המאכלים",
 	"reports.export": "ייצוא דוחות",
@@ -9468,33 +9510,33 @@ var ko = {
 };
 K.guarded = (e, t, n, r) => {
 	if (Z) return J.toast("מצב תמיכה: קריאה בלבד. לא ניתן לשנות נתונים או הרשאות מכאן."), K.render(), !1;
-	let i = ko[`${e}.${t}`];
+	let i = Po[`${e}.${t}`];
 	if (i) return J.toast(`${i}: עדיין לא מחובר למסד הנתונים ב-STAGING — לא נשמר שינוי`), K.render(), !1;
-	let a = Co.guarded(e, t, n, r);
+	let a = wo.guarded(e, t, n, r);
 	return a && `${e}.${t}` == "users.users" && J.state.current === "parent" && (J.state.gbFlags && (J.state.gbFlags[J.state.parentChild] = {
 		showSugar: !!J.state.childSettings.showSugar,
 		childCanEdit: !!J.state.childSettings.childCanEdit
-	}), No.schedulePersist()), a;
+	}), Ro.schedulePersist()), a;
 };
-function Ao() {
+function Fo() {
 	return Ia({
 		D: J,
 		cfg: q,
 		gbAuth: Y,
-		onDone: () => Ro()
+		onDone: () => Uo()
 	});
 }
-function jo(e) {
+function Io(e) {
 	return La({
 		D: J,
 		gbAuth: Y,
 		hash: e,
 		onDone: () => {
-			history.replaceState(null, "", location.pathname), Ro();
+			history.replaceState(null, "", location.pathname), Uo();
 		}
 	});
 }
-var Mo = Ka({
+var Lo = Ka({
 	D: J,
 	cfg: q,
 	sb: () => X,
@@ -9502,20 +9544,20 @@ var Mo = Ka({
 	onView: (e) => {
 		Z = e, no = "", J.state.parentChild = e.records[0], J.state.adultTab.parent = "overview", $();
 	}
-}), No = Ua({
+}), Ro = Ua({
 	D: J,
 	sb: () => X,
 	reboot: () => $()
-}), Po = Ra({
+}), zo = Ra({
 	D: J,
 	cfg: q,
 	sb: () => X,
 	meId: () => Q,
 	viaOrin: () => eo
 });
-K.__gbLive.participantsView = () => Po.view();
-var Fo = 25e3, Io = 0;
-function Lo(e, t) {
+K.__gbLive.participantsView = () => zo.view();
+var Bo = 25e3, Vo = 0;
+function Ho(e, t) {
 	let n = document.getElementById("app"), r = document.getElementById("switcher");
 	r && (r.innerHTML = ""), document.title = "GlucoBuddy AI", n.innerHTML = `<div style="max-width:560px;margin:40px auto;padding:0 16px"><div class="card" id="gb-fail"><h2 style="margin-top:0">${e ? "הטעינה נמשכת יותר מהרגיל" : "לא הצלחנו לטעון את GlucoBuddy"}</h2>
     <p>${e ? "השרת לא ענה בזמן. ייתכן שהחיבור לאינטרנט חלש כרגע." : "אירעה שגיאה בזמן הטעינה."} הנתונים שלך לא נפגעו.</p>
@@ -9527,16 +9569,16 @@ function Lo(e, t) {
 		location.reload();
 	};
 }
-async function Ro() {
-	let e = ++Io, t = !1, n = setTimeout(() => {
-		!t && e === Io && Lo(!0, "");
-	}, Fo);
+async function Uo() {
+	let e = ++Vo, t = !1, n = setTimeout(() => {
+		!t && e === Vo && Ho(!0, "");
+	}, Bo);
 	try {
 		await $();
 	} catch (t) {
-		e === Io && Lo(!1, String(t?.message || t).slice(0, 200));
+		e === Vo && Ho(!1, String(t?.message || t).slice(0, 200));
 	} finally {
 		t = !0, clearTimeout(n);
 	}
 }
-Ro();
+Uo();

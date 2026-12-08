@@ -158,7 +158,7 @@ textarea{width:100%;min-height:70px}
 <div id="modal-root"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script>window.__gbBuild={"v":"0993d64482","at":"2026-12-08T19:04:41.202Z"};window.__gbLiveMode=true;window.GB_CONFIG={"url":"https://usfeoerkpcafxxlyuldl.supabase.co","anonKey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVzZmVvZXJrcGNhZnh4bHl1bGRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxMTQ4NTYsImV4cCI6MjA5NDY5MDg1Nn0.Z1AsULSK9fNsVwjw7iRP_DkSodeTUdtb-eB5s66qtJU","daliaUrl":"https://orin1607-ctrl.github.io/future-craft-core/dashboard"};</script>
+<script>window.__gbBuild={"v":"e01dcac2cb","at":"2026-12-08T21:11:38.170Z"};window.__gbLiveMode=true;window.GB_CONFIG={"url":"https://usfeoerkpcafxxlyuldl.supabase.co","anonKey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVzZmVvZXJrcGNhZnh4bHl1bGRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxMTQ4NTYsImV4cCI6MjA5NDY5MDg1Nn0.Z1AsULSK9fNsVwjw7iRP_DkSodeTUdtb-eB5s66qtJU","daliaUrl":"https://orin1607-ctrl.github.io/future-craft-core/dashboard"};</script>
 <script>
 "use strict";
 /* =====================================================================
@@ -619,7 +619,7 @@ function parentView(tab){
     return `<h2>יומן היום · ${esc(CHILD.name)}</h2>
     <div class="card"><h3>דיווח בשם ${esc(CHILD.name)}</h3><button class="report-btn" data-report style="max-width:320px">📝 דיווח עבור הילד</button>
       <div class="small muted" style="margin-top:6px">נפתח אותו ממשק דיווח שיש ל${esc(CHILD.name)}. אתם נשארים מחוברים כהורה, וכל דיווח נשמר פעם אחת בכרטיס הילד עם הסימון ״הורה בשם הילד״.</div></div>
-    <div class="card" style="margin-top:14px"><h3>אירועי היום</h3>${eventsTable(childEvents())}</div>
+    <div class="card" style="margin-top:14px"><div class="row space"><h3 style="margin:0">${state.gbDay==="y"?"אירועי אתמול":"אירועי היום"}</h3>${window.__gbLiveMode?`<div class="kid-chips" style="margin:0" aria-label="בחירת יום"><button data-gbday="t" aria-pressed="${state.gbDay!=="y"}">היום</button><button data-gbday="y" aria-pressed="${state.gbDay==="y"}">אתמול</button></div>`:""}</div>${eventsTable(state.gbDay==="y"?(state.gbYesterday||[]).filter(e=>e.childId===CHILD.id):childEvents())}</div>
     <div class="card" style="margin-top:14px"><h3>אינסולין (ייבוא קובץ דמו — לתצוגה בלבד)</h3><table><tr><th>שעה</th><th>סוג</th><th>יחידות שנרשמו</th></tr>${(state.insulinBy[CHILD.id]||[]).map(i=>`<tr><td>${i.t}</td><td>${i.type}</td><td>${i.u}</td></tr>`).join("")}</table><div class="small muted">אין במערכת אפשרות לשנות מינונים או הגדרות משאבה.</div></div>`;
   }
   if(tab==="gallery"){
@@ -754,7 +754,7 @@ function bindAdult(tab){
   const inv=$("#invite"); if(inv) inv.onclick=()=>guarded("users","users","הזמנת איש מקצוע",()=>toast("דמו: הזמנה נשלחת בקישור מאובטח. אין שליחה אמיתית."));
 }
 function openApprove(id){
-  const ev=state.events.find(e=>e.id===id);
+  const ev=[...state.events,...(state.gbYesterday||[])].find(e=>e.id===id);
   state.modal={type:"approve",id}; renderModal();
   const rows=[], wrap=$("#arows"), tot=$("#atotal");
   const total=()=>{ const rs=rows.map(r=>r.upd());
@@ -782,7 +782,7 @@ function renderModal(){
   const m=state.modal, root=$("#modal-root");
   if(!m){root.innerHTML="";return;}
   if(m.type==="approve"){
-    const ev=state.events.find(e=>e.id===m.id);
+    const ev=[...state.events,...(state.gbYesterday||[])].find(e=>e.id===m.id);
     root.innerHTML=`<div class="modal-bg" role="dialog" aria-modal="true" aria-label="אישור ארוחה"><div class="modal" style="max-width:560px"><div class="row space"><h2 style="margin:0;color:var(--navy)">אישור ארוחה · ${ev.t}</h2><button class="btn ghost" id="mclose">סגור</button></div>
       <div class="small muted" style="margin:8px 0">${byLabel(ev)} · זיהוי AI לא פעיל בדמו (ממתין להחלטה על ספק AI). בחרו מאכל וכמות; החישוב דטרמיניסטי ומוצג במלואו.</div>
       <div class="card" style="text-align:center;font-size:48px">📷🍕<div class="small muted" style="font-size:12px">תמונת דמו</div></div>
@@ -866,6 +866,6 @@ function render(){
 window.__gbDemo={state,USERS,CHILDREN,DATA,CATALOG,PARENT_TABS,esc,hhmm,ageText,toast:(m,u)=>toast(m,u),render:()=>render(),setClock:(n,l)=>{DEMO_NOW_MIN=n;LAST_SYNC_MIN=l;},nowMin:()=>DEMO_NOW_MIN};
 if(!window.__gbLiveMode) render();
 </script>
-<script type="module" src="./live.js?v=0993d64482"></script>
+<script type="module" src="./live.js?v=e01dcac2cb"></script>
 </body>
 </html>
