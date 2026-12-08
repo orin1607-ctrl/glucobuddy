@@ -9122,6 +9122,7 @@ function xo(e) {
 		carbs: e.payload?.carbs_g ?? void 0,
 		food: e.payload?.food,
 		qty: e.payload?.qty,
+		items: Array.isArray(e.payload?.items) ? e.payload.items : void 0,
 		by: e.reported_by,
 		onBehalf: !!e.on_behalf,
 		status: co[e.status] || e.status,
@@ -9140,7 +9141,7 @@ async function So() {
 async function $() {
 	if (await So()) return;
 	let e = new URLSearchParams(location.search).get("join");
-	if (e) return Ao(e);
+	if (e) return jo(e);
 	let t = new URLSearchParams(location.search).get("account");
 	if (t) return Za({
 		D: J,
@@ -9151,7 +9152,7 @@ async function $() {
 	let { data: { session: n } } = await Y.auth.getSession();
 	X = Y, eo = !1;
 	let r = await $a.auth.getSession();
-	if (to = !!r.data.session, !n && r.data.session && (n = r.data.session, X = $a, eo = !0), !n) return ko();
+	if (to = !!r.data.session, !n && r.data.session && (n = r.data.session, X = $a, eo = !0), !n) return Ao();
 	Q = n.user.id;
 	let i = await X.rpc("gb_feature_state");
 	if (i.error) return vo("לא ניתן לאמת את מצב המערכת", "החיבור למסד הנתונים של GlucoBuddy אינו זמין כרגע, ולכן המערכת מוצגת ככבויה. הגישה למידע חסומה.");
@@ -9165,7 +9166,7 @@ async function $() {
 	let s = new URLSearchParams(location.search).get("support");
 	if (s) {
 		if (!po) return vo("אין הרשאה", "ניהול חשבון לקוח מותר למנהל־על מורשה בלבד. ההרשאה נבדקת בשרת.", !1);
-		if (!Z || Z.uid !== s) return Z = null, jo.manage(s);
+		if (!Z || Z.uid !== s) return Z = null, Mo.manage(s);
 	} else Z = null;
 	if (!Z && !ro && (i.data?.label === "parent" || i.data?.label === "patient")) {
 		let e = await X.rpc("gb_my_pending_offers");
@@ -9244,7 +9245,7 @@ async function $() {
 		};
 		t.perms[`${e.domain}.${e.action}`] = 1;
 	}
-	o.key === "parent" && await Mo.loadGrants(_), J.state.gbFlags = Object.fromEntries(l.map((e) => [e.id, {
+	o.key === "parent" && await No.loadGrants(_), J.state.gbFlags = Object.fromEntries(l.map((e) => [e.id, {
 		showSugar: !!e.show_sugar,
 		childCanEdit: !!e.child_can_edit
 	}])), J.state.insulinBy = {};
@@ -9331,7 +9332,7 @@ var Co = {
 K.renderSwitcher = () => {
 	let e = document.getElementById("switcher"), t = J.USERS[J.state.current];
 	if (Z) {
-		e.innerHTML = `<button aria-pressed="true">🛡️ ${J.esc(Z.name)} · צפייה כמנהל־על</button><button class="cov-btn" id="gb-sp-end">סיום צפייה</button><a class="cov-btn" href="${jo.usersUrl}" style="text-decoration:none">↩ ניהול המשתמשים</a>`, document.getElementById("gb-sp-end").onclick = async () => {
+		e.innerHTML = `<button aria-pressed="true">🛡️ ${J.esc(Z.name)} · צפייה כמנהל־על</button><button class="cov-btn" id="gb-sp-end">סיום צפייה</button><a class="cov-btn" href="${Mo.usersUrl}" style="text-decoration:none">↩ ניהול המשתמשים</a>`, document.getElementById("gb-sp-end").onclick = async () => {
 			try {
 				await X.rpc("gb_support_end", { p_session: Z.session });
 			} catch {}
@@ -9366,15 +9367,15 @@ K.renderSwitcher = () => {
 };
 var wo = "";
 K.render = () => {
-	To && J.state.childScreen !== "sportType" && Do(), J.state.current === "parent" && J.state.gbFlags && wo !== J.state.parentChild && J.state.gbFlags[J.state.parentChild] && (wo = J.state.parentChild, Object.assign(J.state.childSettings, J.state.gbFlags[J.state.parentChild])), Co.render();
+	To && J.state.childScreen !== "sportType" && Oo(), J.state._basket?.length && J.state.childScreen !== "gallery" && J.state.childScreen !== "galleryConfirm" && (J.state._basket = []), J.state.current === "parent" && J.state.gbFlags && wo !== J.state.parentChild && J.state.gbFlags[J.state.parentChild] && (wo = J.state.parentChild, Object.assign(J.state.childSettings, J.state.gbFlags[J.state.parentChild])), Co.render();
 	let e = J.USERS[J.state.current];
 	document.title = `GlucoBuddy AI — ${e ? e.name : ""} (STAGING)`;
 	let t = document.getElementById("main");
 	if (t && e && e.role !== "parent" && e.role !== "child" && mo.length > 1 && (t.insertAdjacentHTML("afterbegin", `<div class="kid-chips" aria-label="בחירת מטופל">${mo.map((e) => `<button data-gbpatient="${e}" aria-pressed="${J.state.gbPatient === e}">${J.CHILDREN[e]?.ic || "🧒"} ${J.esc(J.CHILDREN[e]?.name || "")}</button>`).join("")}</div>`), t.querySelectorAll("[data-gbpatient]").forEach((e) => e.onclick = () => {
 		go(e.dataset.gbpatient, ho), K.render();
-	})), t && e?.role === "parent" && J.state.adultTab.parent === "participants" && (t.querySelector(".kid-chips")?.remove(), No.load()), Z) {
+	})), t && e?.role === "parent" && J.state.adultTab.parent === "participants" && (t.querySelector(".kid-chips")?.remove(), Po.load()), Z) {
 		let e = document.getElementById("app");
-		e && !document.getElementById("gb-support-banner") && e.insertAdjacentHTML("afterbegin", jo.banner(Z.name, " <b>מצב צפייה: קריאה בלבד.</b>"));
+		e && !document.getElementById("gb-support-banner") && e.insertAdjacentHTML("afterbegin", Mo.banner(Z.name, " <b>מצב צפייה: קריאה בלבד.</b>"));
 		let t = J.state.adultTab.parent || "overview";
 		no !== t && (no = t, X.rpc("gb_support_log_view", {
 			p_session: Z.session,
@@ -9382,7 +9383,7 @@ K.render = () => {
 		}).then((e) => {
 			e.error && (J.toast("תם זמן הצפייה"), Z = null, $());
 		}));
-	} else t && e?.role === "parent" && J.state.adultTab.parent === "perms" && (Mo.decorate(), Xa({
+	} else t && e?.role === "parent" && J.state.adultTab.parent === "perms" && (No.decorate(), Xa({
 		D: J,
 		sb: () => X,
 		anchor: document.getElementById("gb-addchild")
@@ -9396,24 +9397,32 @@ K.render = () => {
 	let t = Co.addEvent(e);
 	if (!t) return t;
 	let n = so[t.kind];
-	return n ? t.kind === "sport" && t.text === "התחיל ספורט" ? (t.deferred = !0, t.at = (/* @__PURE__ */ new Date()).toISOString(), To = t, t) : (Eo(t, n), t) : (J.state.events = J.state.events.filter((e) => e !== t), J.toast("סוג דיווח זה עדיין לא נשמר במסד הנתונים — לא נשמר"), t);
+	return n ? t.kind === "sport" && t.text === "התחיל ספורט" ? (t.deferred = !0, t.at = (/* @__PURE__ */ new Date()).toISOString(), To = t, t) : (Do(t, n), t) : (J.state.events = J.state.events.filter((e) => e !== t), J.toast("סוג דיווח זה עדיין לא נשמר במסד הנתונים — לא נשמר"), t);
 };
 var To = null;
-function Eo(e, t) {
-	let n = {
+function Eo(e) {
+	let t = {
 		text: e.text,
 		ic: e.ic
 	};
-	e.carbs != null && (n.carbs_g = e.carbs), e.food && (n.food = e.food, n.qty = e.qty), e.saved = X.from("gb_events").insert({
+	return e.carbs != null && (t.carbs_g = e.carbs), Array.isArray(e.items) && e.items.length ? t.items = e.items.map((e) => ({
+		food: e.food,
+		qty: e.qty,
+		carbs: e.carbs
+	})) : e.food && (t.food = e.food, t.qty = e.qty), t;
+}
+function Do(e, t) {
+	let n = Eo(e);
+	e.saved = X.from("gb_events").insert({
 		child_id: e.childId,
 		type: t,
 		occurred_at: e.at || (/* @__PURE__ */ new Date()).toISOString(),
 		payload: n
 	}).select("id,status").single().then((t) => t.error ? (J.state.events = J.state.events.filter((t) => t !== e), J.toast("לא נשמר: " + t.error.message), K.render(), !1) : (e.dbId = t.data.id, e.status = co[t.data.status] || e.status, e.pending = t.data.status === "pending", !0));
 }
-function Do() {
+function Oo() {
 	let e = To;
-	To = null, e && e.deferred && (e.deferred = !1, Eo(e, "activity"));
+	To = null, e && e.deferred && (e.deferred = !1, Do(e, "activity"));
 }
 K.__gbLive = {
 	approveEvent(e) {
@@ -9424,19 +9433,13 @@ K.__gbLive = {
 		let t = e.dbId || e.id;
 		X.from("gb_events").update({
 			status: "approved",
-			payload: {
-				text: e.text,
-				ic: e.ic,
-				carbs_g: e.carbs,
-				food: e.food,
-				qty: e.qty
-			}
+			payload: Eo(e)
 		}).eq("id", t).select("id").single().then((e) => {
 			e.error && (J.toast("האישור לא נשמר: " + e.error.message), $());
 		});
 	},
 	sportChosen() {
-		Do();
+		Oo();
 	},
 	async cancelEvent(e) {
 		if (Z) return J.toast("מצב תמיכה: קריאה בלבד."), !1;
@@ -9444,13 +9447,7 @@ K.__gbLive = {
 		if (e.deferred) return e.deferred = !1, To = null, !0;
 		if (e.saved && !await e.saved) return !0;
 		let t = e.dbId || e.id, n = J.state.current === "child" && !J.state.proxy ? await X.from("gb_events").update({ payload: {
-			text: e.text,
-			ic: e.ic,
-			...e.carbs == null ? {} : { carbs_g: e.carbs },
-			...e.food ? {
-				food: e.food,
-				qty: e.qty
-			} : {},
+			...Eo(e),
 			cancelled: !0,
 			cancelled_at: (/* @__PURE__ */ new Date()).toISOString()
 		} }).eq("id", t).select("id").single() : await X.from("gb_events").update({ status: "rejected" }).eq("id", t).select("id").single();
@@ -9463,7 +9460,7 @@ K.__gbLive = {
 		e.error ? J.toast("האישור לא נשמר: " + e.error.message) : (t.pending = !1, t.status = "מאושר", J.toast("הדיווח אושר"), K.render());
 	});
 };
-var Oo = {
+var ko = {
 	"notes.add": "הוספת הערות",
 	"gallery.edit": "עריכת מאגר המאכלים",
 	"reports.export": "ייצוא דוחות",
@@ -9471,33 +9468,33 @@ var Oo = {
 };
 K.guarded = (e, t, n, r) => {
 	if (Z) return J.toast("מצב תמיכה: קריאה בלבד. לא ניתן לשנות נתונים או הרשאות מכאן."), K.render(), !1;
-	let i = Oo[`${e}.${t}`];
+	let i = ko[`${e}.${t}`];
 	if (i) return J.toast(`${i}: עדיין לא מחובר למסד הנתונים ב-STAGING — לא נשמר שינוי`), K.render(), !1;
 	let a = Co.guarded(e, t, n, r);
 	return a && `${e}.${t}` == "users.users" && J.state.current === "parent" && (J.state.gbFlags && (J.state.gbFlags[J.state.parentChild] = {
 		showSugar: !!J.state.childSettings.showSugar,
 		childCanEdit: !!J.state.childSettings.childCanEdit
-	}), Mo.schedulePersist()), a;
+	}), No.schedulePersist()), a;
 };
-function ko() {
+function Ao() {
 	return Ia({
 		D: J,
 		cfg: q,
 		gbAuth: Y,
-		onDone: () => Lo()
+		onDone: () => Ro()
 	});
 }
-function Ao(e) {
+function jo(e) {
 	return La({
 		D: J,
 		gbAuth: Y,
 		hash: e,
 		onDone: () => {
-			history.replaceState(null, "", location.pathname), Lo();
+			history.replaceState(null, "", location.pathname), Ro();
 		}
 	});
 }
-var jo = Ka({
+var Mo = Ka({
 	D: J,
 	cfg: q,
 	sb: () => X,
@@ -9505,20 +9502,20 @@ var jo = Ka({
 	onView: (e) => {
 		Z = e, no = "", J.state.parentChild = e.records[0], J.state.adultTab.parent = "overview", $();
 	}
-}), Mo = Ua({
+}), No = Ua({
 	D: J,
 	sb: () => X,
 	reboot: () => $()
-}), No = Ra({
+}), Po = Ra({
 	D: J,
 	cfg: q,
 	sb: () => X,
 	meId: () => Q,
 	viaOrin: () => eo
 });
-K.__gbLive.participantsView = () => No.view();
-var Po = 25e3, Fo = 0;
-function Io(e, t) {
+K.__gbLive.participantsView = () => Po.view();
+var Fo = 25e3, Io = 0;
+function Lo(e, t) {
 	let n = document.getElementById("app"), r = document.getElementById("switcher");
 	r && (r.innerHTML = ""), document.title = "GlucoBuddy AI", n.innerHTML = `<div style="max-width:560px;margin:40px auto;padding:0 16px"><div class="card" id="gb-fail"><h2 style="margin-top:0">${e ? "הטעינה נמשכת יותר מהרגיל" : "לא הצלחנו לטעון את GlucoBuddy"}</h2>
     <p>${e ? "השרת לא ענה בזמן. ייתכן שהחיבור לאינטרנט חלש כרגע." : "אירעה שגיאה בזמן הטעינה."} הנתונים שלך לא נפגעו.</p>
@@ -9530,16 +9527,16 @@ function Io(e, t) {
 		location.reload();
 	};
 }
-async function Lo() {
-	let e = ++Fo, t = !1, n = setTimeout(() => {
-		!t && e === Fo && Io(!0, "");
-	}, Po);
+async function Ro() {
+	let e = ++Io, t = !1, n = setTimeout(() => {
+		!t && e === Io && Lo(!0, "");
+	}, Fo);
 	try {
 		await $();
 	} catch (t) {
-		e === Fo && Io(!1, String(t?.message || t).slice(0, 200));
+		e === Io && Lo(!1, String(t?.message || t).slice(0, 200));
 	} finally {
 		t = !0, clearTimeout(n);
 	}
 }
-Lo();
+Ro();

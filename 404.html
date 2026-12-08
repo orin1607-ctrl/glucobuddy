@@ -158,7 +158,7 @@ textarea{width:100%;min-height:70px}
 <div id="modal-root"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script>window.__gbBuild={"v":"5b61b3329f","at":"2026-12-08T13:25:36.821Z"};window.__gbLiveMode=true;window.GB_CONFIG={"url":"https://usfeoerkpcafxxlyuldl.supabase.co","anonKey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVzZmVvZXJrcGNhZnh4bHl1bGRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxMTQ4NTYsImV4cCI6MjA5NDY5MDg1Nn0.Z1AsULSK9fNsVwjw7iRP_DkSodeTUdtb-eB5s66qtJU","daliaUrl":"https://orin1607-ctrl.github.io/future-craft-core/dashboard"};</script>
+<script>window.__gbBuild={"v":"0993d64482","at":"2026-12-08T19:04:41.202Z"};window.__gbLiveMode=true;window.GB_CONFIG={"url":"https://usfeoerkpcafxxlyuldl.supabase.co","anonKey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVzZmVvZXJrcGNhZnh4bHl1bGRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxMTQ4NTYsImV4cCI6MjA5NDY5MDg1Nn0.Z1AsULSK9fNsVwjw7iRP_DkSodeTUdtb-eB5s66qtJU","daliaUrl":"https://orin1607-ctrl.github.io/future-craft-core/dashboard"};</script>
 <script>
 "use strict";
 /* =====================================================================
@@ -242,6 +242,15 @@ const CATALOG=[
   {id:"schnitzel",name:"שניצל",ic:"🍗",mode:"g",per:12},
 ];
 const cat=id=>CATALOG.find(c=>c.id===id);
+const MEAL_MAX=8; let rowSeq=0;
+const shortName=f=>f.name.split(" — ")[0];
+const defQty=f=>f.mode==="unit"?1:100;
+function basketStrip(){ const b=state._basket||[]; if(!b.length) return "";
+  return `<div class="small muted" style="text-align:center;margin-top:8px">בארוחה הזאת (${b.length}) · נגיעה מסירה:</div><div class="kid-chips" style="justify-content:center" aria-label="המאכלים בארוחה">${b.map((it,i)=>{ const f=cat(it.food); return `<button data-unbasket="${i}" aria-label="הסר ${esc(shortName(f))}">${f.ic} ${esc(shortName(f))} ✕</button>`; }).join("")}</div>`; }
+function bindBasket(){ document.querySelectorAll("[data-unbasket]").forEach(b=>b.onclick=()=>{ state._basket.splice(Number(b.dataset.unbasket),1); render(); }); }
+function saveBasket(){ const items=state._basket.map(it=>{ const f=cat(it.food); return {food:f.id,qty:it.qty,carbs:calcCarbs(f,it.qty).carbs}; });
+  const carbs=Math.round(items.reduce((s,i)=>s+i.carbs,0)*10)/10, names=items.map(i=>shortName(cat(i.food))).join(" + ");
+  state._basket=[]; addEvent({kind:"meal",ic:cat(items[0].food).ic,text:`${names} (מנות שמורות מהגלריה)`,items,carbs,status:"מנה שמורה — לבדיקת הורה"}); childDone("שמרתי! 😋",`אכלת ${names}`); }
 function calcCarbs(food,qty){ // deterministic, chapter 43
   if(!food || !(qty>0)) return {ok:false, msg:"חסרה כמות או מאכל — לא מחושב"};
   const carbs = food.mode==="unit" ? food.per*qty : food.per*qty/100;
@@ -490,8 +499,8 @@ function childSub(s){
     <label class="big-btn" style="text-align:center;display:block">📷 פתח מצלמה<input id="cam" type="file" accept="image/*" capture="environment" class="sr"></label>
     <button class="big-btn light" id="fakephoto">🖼️ צילום לדוגמה (דמו)</button>
     <div class="small muted" style="text-align:center">${isProxy()?"הכמות מאושרת אחר כך בדשבורד ההורה.":"התמונה נשלחת להורה. ההורה מאשר כמה אכלת."}</div>`;
-  if(s==="gallery") return `<div class="big-q">מה אכלת? 🍽️</div><div class="pick-grid">${CATALOG.slice(0,9).map(f=>`<button class="pick" data-f="${f.id}"><span class="ic" aria-hidden="true">${f.ic}</span>${esc(f.name.split(" — ")[0].split(" ")[0])}</button>`).join("")}</div>`;
-  if(s==="galleryConfirm"){ const f=cat(state._pick); return `<div class="done" style="flex:0;margin-top:10px"><div class="ic">${f.ic}</div><div class="t">אכלת ${esc(f.name.split(" — ")[0])}?</div></div><button class="big-btn" id="yesate">✅ כן, אכלתי</button><button class="big-btn light" id="noate">↩️ לא</button>`; }
+  if(s==="gallery") return `<div class="big-q">${(state._basket||[]).length?"מה עוד אכלת? 🍽️":"מה אכלת? 🍽️"}</div>${basketStrip()}${(state._basket||[]).length?'<button class="big-btn" id="savemeal">✅ סיימתי, שמור ארוחה</button>':""}<div class="pick-grid">${CATALOG.slice(0,9).map(f=>`<button class="pick" data-f="${f.id}"><span class="ic" aria-hidden="true">${f.ic}</span>${esc(f.name.split(" — ")[0].split(" ")[0])}</button>`).join("")}</div>`;
+  if(s==="galleryConfirm"){ const f=cat(state._pick); return `<div class="done" style="flex:0;margin-top:10px"><div class="ic">${f.ic}</div><div class="t">אכלת ${esc(f.name.split(" — ")[0])}?</div></div>${basketStrip()}<button class="big-btn" id="yesate">${(state._basket||[]).length?"✅ כן, ושמור את הארוחה":"✅ כן, אכלתי"}</button>${(state._basket||[]).length<MEAL_MAX-1?'<button class="big-btn light" id="moreate">➕ אכלתי עוד משהו</button>':`<div class="small muted" style="text-align:center">אפשר עד ${MEAL_MAX} מאכלים בארוחה אחת</div>`}<button class="big-btn light" id="noate">↩️ לא</button>`; }
   if(s==="sportType") return `<div class="big-q">איזה ספורט? (לא חובה)</div><div class="pick-grid">${[["⚽","כדורגל"],["🏀","כדורסל"],["🏃","ריצה"],["🚲","אופניים"],["🏊","שחייה"],["💃","ריקוד"]].map(([i,n])=>`<button class="pick" data-sport="${n}"><span class="ic">${i}</span>${n}</button>`).join("")}</div><button class="big-btn light" id="skip">דלג</button>`;
   if(s==="sick") return `<div class="safety" role="alert">${isProxy()?`<div class="h">🤒 ${esc(CHILD.name)} ${gx("לא מרגישה","לא מרגיש")} טוב</div><p>פעלו לפי תוכנית ימי המחלה האישית. במקרה חריג — פנו לצוות הסוכרת או לחירום.</p>`:`<div class="h">🧑‍🤝‍🧑 ספר עכשיו למבוגר שלידך</div><p>המבוגר יפעל לפי תוכנית ימי המחלה שלך.</p>`}</div>
     <div class="big-q" style="font-size:18px">מה מרגיש? (אפשר כמה)</div>
@@ -511,11 +520,13 @@ function bindChildSub(s){
     $("#cam").onchange=e=>{ if(e.target.files&&e.target.files[0]) send(); };
     $("#fakephoto").onclick=send;
   }
+  if(s==="gallery"){ bindBasket(); const sm=$("#savemeal"); if(sm) sm.onclick=()=>guarded("meals","add","שמירת ארוחה",saveBasket); }
   if(s==="gallery") document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{state._pick=b.dataset.f; state.childScreen="galleryConfirm"; render();});
   if(s==="galleryConfirm"){
-    $("#yesate").onclick=()=>guarded("meals","add","בחירת מאכל מהגלריה",()=>{ const f=cat(state._pick); const qty=1; const c=f.mode==="unit"?calcCarbs(f,1):calcCarbs(f,100);
+    $("#yesate").onclick=()=>guarded("meals","add","בחירת מאכל מהגלריה",()=>{ if((state._basket||[]).length){ state._basket.push({food:state._pick,qty:defQty(cat(state._pick))}); saveBasket(); return; } const f=cat(state._pick); const qty=1; const c=f.mode==="unit"?calcCarbs(f,1):calcCarbs(f,100);
       addEvent({kind:"meal",ic:f.ic,text:`${f.name} (מנה שמורה מהגלריה)`,food:f.id,qty:f.mode==="unit"?qty:100,carbs:c.carbs,status:"מנה שמורה — לבדיקת הורה"}); childDone("שמרתי! 😋",`אכלת ${f.name.split(" — ")[0]}`); });
     $("#noate").onclick=()=>{state.childScreen="gallery"; render();};
+    bindBasket(); const ma=$("#moreate"); if(ma) ma.onclick=()=>{ (state._basket=state._basket||[]).push({food:state._pick,qty:defQty(cat(state._pick))}); state.childScreen="gallery"; render(); };
   }
   if(s==="sportType"){
     document.querySelectorAll("[data-sport]").forEach(b=>b.onclick=()=>{ const ev=state.events[state.events.length-1]; ev.text="התחיל ספורט — "+b.dataset.sport; childDone("בהצלחה! ⚽","כשתסיים, לחץ שוב על הכפתור"); });
@@ -745,10 +756,25 @@ function bindAdult(tab){
 function openApprove(id){
   const ev=state.events.find(e=>e.id===id);
   state.modal={type:"approve",id}; renderModal();
-  const upd=bindCalc("acalc");
-  $("#doApprove").onclick=()=>{ const r=upd(); if(!r){toast("חסרה כמות — לא נשמר");return;}
-    guarded("meals","approve","אישור כמות פחמימות",()=>{ const before=ev.carbs!=null?ev.carbs+" גרם":"ללא כמות"; ev.carbs=r.carbs; ev.text=`${r.food.name} ×${r.qty}${r.food.mode==="g"?" גרם":""}`; ev.ic=r.food.ic; ev.pending=false; ev.status="מאושר"; ev.food=r.food.id; ev.qty=r.qty; ev.approvedBy=me().name; if(window.__gbLive) window.__gbLive.approveEvent(ev);
-      audit({action:"אישור ארוחה "+ev.t+(me().role==="parent"?" (הורה)":""),before,after:r.carbs+" גרם",result:"הותר"}); closeModal(); toast("הארוחה אושרה"); }); };
+  const rows=[], wrap=$("#arows"), tot=$("#atotal");
+  const total=()=>{ const rs=rows.map(r=>r.upd());
+    tot.innerHTML=rows.length>1?(rs.every(Boolean)?`<b>סך הכול ${Math.round(rs.reduce((s,r)=>s+r.carbs,0)*10)/10} גרם פחמימות</b> · ${rows.length} מאכלים`:'<span class="muted">חסרה כמות באחד המאכלים — סך הכול לא מחושב</span>'):"";
+    wrap.querySelectorAll("[data-delrow]").forEach(b=>b.style.display=rows.length<2?"none":""); $("#addrow").style.display=rows.length>=MEAL_MAX?"none":""; };
+  const addRow=food=>{ const rid=rows.length?"acalc"+(++rowSeq):"acalc";
+    wrap.insertAdjacentHTML("beforeend",`<div data-row="${rid}" style="margin-top:10px">${rows.length?'<hr style="border:none;border-top:1px solid var(--line);margin:0 0 10px">':""}${calcForm(rid,food)}<button class="btn ghost" data-delrow="${rid}" style="margin-top:6px">✕ הסר מאכל</button></div>`);
+    const el=wrap.querySelector(`[data-row="${rid}"]`), row={rid,upd:bindCalc(rid)}; rows.push(row);
+    el.addEventListener("input",total); el.addEventListener("change",total);
+    el.querySelector("[data-delrow]").onclick=()=>{ if(rows.length<2) return; rows.splice(rows.indexOf(row),1); el.remove(); total(); };
+    total(); };
+  (ev.items&&ev.items.length?ev.items.map(i=>i.food):[ev.food||"pizza"]).slice(0,MEAL_MAX).forEach(addRow);
+  $("#addrow").onclick=()=>{ if(rows.length<MEAL_MAX) addRow("pizza"); };
+  $("#doApprove").onclick=()=>{ const rs=rows.map(r=>r.upd()); if(!rs.length||!rs.every(Boolean)){toast("חסרה כמות — לא נשמר");return;}
+    guarded("meals","approve","אישור כמות פחמימות",()=>{ const before=ev.carbs!=null?ev.carbs+" גרם":"ללא כמות", one=rs.length===1, r=rs[0];
+      const unit=x=>` ×${x.qty}${x.food.mode==="g"?" גרם":""}`;
+      if(one){ ev.carbs=r.carbs; ev.text=`${r.food.name}${unit(r)}`; ev.food=r.food.id; ev.qty=r.qty; ev.items=undefined; }
+      else { ev.items=rs.map(x=>({food:x.food.id,qty:x.qty,carbs:x.carbs})); ev.carbs=Math.round(rs.reduce((s,x)=>s+x.carbs,0)*10)/10; ev.text=rs.map(x=>shortName(x.food)+unit(x)).join(" + "); ev.food=undefined; ev.qty=undefined; }
+      ev.ic=r.food.ic; ev.pending=false; ev.status="מאושר"; ev.approvedBy=me().name; if(window.__gbLive) window.__gbLive.approveEvent(ev);
+      audit({action:"אישור ארוחה "+ev.t+(me().role==="parent"?" (הורה)":""),before,after:ev.carbs+" גרם"+(one?"":` (${rs.length} מאכלים)`),result:"הותר"}); closeModal(); toast("הארוחה אושרה"); }); };
 }
 // ---------- modal ----------
 function closeModal(){ state.modal=null; $("#modal-root").innerHTML=""; render(); }
@@ -760,7 +786,7 @@ function renderModal(){
     root.innerHTML=`<div class="modal-bg" role="dialog" aria-modal="true" aria-label="אישור ארוחה"><div class="modal" style="max-width:560px"><div class="row space"><h2 style="margin:0;color:var(--navy)">אישור ארוחה · ${ev.t}</h2><button class="btn ghost" id="mclose">סגור</button></div>
       <div class="small muted" style="margin:8px 0">${byLabel(ev)} · זיהוי AI לא פעיל בדמו (ממתין להחלטה על ספק AI). בחרו מאכל וכמות; החישוב דטרמיניסטי ומוצג במלואו.</div>
       <div class="card" style="text-align:center;font-size:48px">📷🍕<div class="small muted" style="font-size:12px">תמונת דמו</div></div>
-      <div style="margin-top:10px">${calcForm("acalc", ev.food||"pizza")}</div>
+      <div id="arows"></div><div class="row" style="margin-top:10px"><button class="btn ghost" id="addrow">➕ הוסף מאכל</button><span id="atotal" class="small"></span></div>
       <div class="row" style="margin-top:12px"><button class="btn" id="doApprove">אשר ושמור</button></div>
       <div class="small muted" style="margin-top:8px">חישוב פחמימות אינו הוראה למתן אינסולין.</div></div></div>`;
     $("#mclose").onclick=closeModal;
@@ -840,6 +866,6 @@ function render(){
 window.__gbDemo={state,USERS,CHILDREN,DATA,CATALOG,PARENT_TABS,esc,hhmm,ageText,toast:(m,u)=>toast(m,u),render:()=>render(),setClock:(n,l)=>{DEMO_NOW_MIN=n;LAST_SYNC_MIN=l;},nowMin:()=>DEMO_NOW_MIN};
 if(!window.__gbLiveMode) render();
 </script>
-<script type="module" src="./live.js?v=5b61b3329f"></script>
+<script type="module" src="./live.js?v=0993d64482"></script>
 </body>
 </html>
