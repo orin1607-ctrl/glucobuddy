@@ -145,6 +145,7 @@ textarea{width:100%;min-height:70px}
 @media (max-height:700px){ .tile{min-height:0;font-size:16px} .tile .ic{font-size:36px} .tiles{gap:9px} .child-hello h1{font-size:19px} .child-hello{margin-bottom:6px} }
 @media (max-width:520px){ .g2,.g3{grid-template-columns:1fr} .g4{grid-template-columns:1fr 1fr} }
 </style>
+<style>@media (max-width:900px){.adult{grid-template-columns:minmax(0,1fr)}.adult>*{min-width:0}.adult .card{min-width:0;overflow-x:auto}}</style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%92%99%3C/text%3E%3C/svg%3E">
 </head>
 <body>
@@ -157,7 +158,7 @@ textarea{width:100%;min-height:70px}
 <div id="modal-root"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script>window.__gbBuild={"v":"65c4057501","at":"2026-12-08T08:45:08.362Z"};window.__gbLiveMode=true;window.GB_CONFIG={"url":"https://usfeoerkpcafxxlyuldl.supabase.co","anonKey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVzZmVvZXJrcGNhZnh4bHl1bGRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxMTQ4NTYsImV4cCI6MjA5NDY5MDg1Nn0.Z1AsULSK9fNsVwjw7iRP_DkSodeTUdtb-eB5s66qtJU","daliaUrl":"https://orin1607-ctrl.github.io/future-craft-core/dashboard"};</script>
+<script>window.__gbBuild={"v":"65c4057501","at":"2026-12-08T12:22:00.489Z"};window.__gbLiveMode=true;window.GB_CONFIG={"url":"https://usfeoerkpcafxxlyuldl.supabase.co","anonKey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVzZmVvZXJrcGNhZnh4bHl1bGRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxMTQ4NTYsImV4cCI6MjA5NDY5MDg1Nn0.Z1AsULSK9fNsVwjw7iRP_DkSodeTUdtb-eB5s66qtJU","daliaUrl":"https://orin1607-ctrl.github.io/future-craft-core/dashboard"};</script>
 <script>
 "use strict";
 /* =====================================================================
@@ -598,9 +599,9 @@ function parentView(tab){
     <div style="margin-top:14px">${kpis(metrics(CGM.slice(0,DAYS-1)),"13 הימים האחרונים")}</div>
     <div class="grid g2" style="margin-top:14px">
       <div class="card"><h3>ממתין לאישורך (${pend.length})</h3>${pend.length?pend.map(e=>`<div class="row space" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${e.ic} ${e.t} · ${esc(e.text)} <span class="who-tag">· ${byLabel(e)}</span></span><button class="btn" data-approve="${e.id}">אשר כמות</button></div>`).join(""):'<div class="muted small">אין פריטים ממתינים.</div>'}</div>
-      <div class="card"><h3>שאלה קצרה (1 מתוך 3 היום)</h3><div>${CHILD.id==="c1"?`האם ${esc(CHILD.name)} אכלה את כל הפיצה ב-13:00?`:`האם ${esc(CHILD.name)} ${gx("סיימה","סיים")} את האימון ב-15:00?`}</div><div class="row" style="margin-top:8px"><button class="btn ghost" data-q="כן">כן</button><button class="btn ghost" data-q="חצי">חצי</button><button class="btn ghost" data-q="לא ידוע">לא ידוע</button></div><div class="small muted" style="margin-top:6px">המערכת ממשיכה גם בלי תשובה.</div></div>
-      <div class="card"><h3>חריגים טכניים</h3><ul class="small" style="margin:0;padding-inline-start:18px"><li>פער נתוני חיישן ב-03/12, 02:00–04:00 (דמו)</li><li>נתוני היום הגיעו עד ${hhmm(LAST_SYNC_MIN)} בלבד</li><li>צילום ארוחה ללא זיהוי — זיהוי AI לא פעיל בדמו</li></ul></div>
-      <div class="card"><h3>תקופת למידה</h3><div>יום 14 מתוך 90</div><div class="small muted">ימים 1–14: קליטה וקו בסיס. אין עדיין מספיק נתונים למסקנות אמינות.</div></div>
+      <div class="card"><h3>שאלה קצרה</h3><div class="muted small">שאלות המעקב עדיין לא מחוברות ב-STAGING, ולכן לא מוצגת שאלה. בהמשך יופיעו כאן שאלות על ארוחות ופעילות שדווחו בפועל.</div></div>
+      <div class="card"><h3>חריגים טכניים</h3><ul class="small" style="margin:0;padding-inline-start:18px"><li>${lastReading()?`הנתון האחרון התקבל ב-${hhmm(LAST_SYNC_MIN%1440)}`:"עדיין לא התקבלו נתוני סוכר"}</li><li>צילום ארוחה נשמר ללא זיהוי: זיהוי AI אינו פעיל</li><li>זיהוי אוטומטי של פערי נתונים עדיין לא פעיל</li></ul></div>
+      <div class="card"><h3>תקופת למידה</h3><div class="small muted">מנוע הלמידה עדיין לא פעיל. מסקנות יוצגו רק אחרי שיחושבו מהנתונים שלכם.</div></div>
     </div>`;
   }
   if(tab==="journal"){
@@ -618,7 +619,7 @@ function parentView(tab){
   if(tab==="reports") return reportsView();
   if(tab==="connections"){
     const prov=[["Dexcom","דורש אישור ספק","p-warn","API רשמי עם OAuth. גישה מלאה דורשת אישור שותף."],["Omnipod 5 / Insulet","ייבוא קבצים בלבד","p-gray","הנתונים עוברים ל-Glooko; לא נמצא API ציבורי."],["Glooko","דורש אישור ספק","p-warn","תוכנית שותפים בהסכם."],["Abbott FreeStyle Libre","לא זמין","p-bad","לא נמצא פורטל מפתחים ציבורי."],["Medtronic","טרם נבדק","p-gray",""],["Tandem","טרם נבדק","p-gray",""],["Apple Health / Health Connect","טרם נבדק","p-gray","מחייב אפליקציה טבעית."]];
-    return `<h2>מרכז החיבורים שלי</h2><div class="small muted" style="margin-bottom:8px">הורה בלבד. בדמו אין חיבור אמיתי לאף ספק.</div><div class="grid g2">${prov.map(([n,s,c,d])=>`<div class="card"><div class="row space"><h3 style="margin:0">${n}</h3><span class="pill ${c}">${s}</span></div><div class="small muted" style="margin:6px 0">${d}</div><div class="row"><button class="btn ghost" data-conn="${n}">${n.includes("Omnipod")?"ייבוא קובץ":"חבר"}</button></div></div>`).join("")}</div>`;
+    return `<h2>מרכז החיבורים שלי</h2><div class="small muted" style="margin-bottom:8px">הורה בלבד. ב-STAGING אין עדיין חיבור פעיל לאף ספק.</div><div class="grid g2">${prov.map(([n,s,c,d])=>`<div class="card"><div class="row space"><h3 style="margin:0">${n}</h3><span class="pill ${c}">${s}</span></div><div class="small muted" style="margin:6px 0">${d}</div><div class="row"><button class="btn ghost" data-conn="${n}" disabled title="עדיין לא פעיל ב-STAGING">${n.includes("Omnipod")?"ייבוא קובץ":"חבר"}</button></div></div>`).join("")}</div>`;
   }
   if(tab==="perms") return permsView();
   if(tab==="audit"){
@@ -643,9 +644,7 @@ function permsView(){
   ${rows||`<div class="card muted" style="margin-bottom:14px">אין אנשי מקצוע מורשים עבור ${esc(CHILD.name)}.</div>`}<button class="btn ghost" id="invite">+ הזמנת איש מקצוע (דמו)</button>`;
 }
 function insightsView(){
-  return `<h2>דפוסים ותובנות</h2><div class="small muted" style="margin-bottom:8px">דוגמאות סטטיות מנתוני דמו. מנוע הלמידה עדיין לא מומש. קשר סטטיסטי אינו הוכחה לסיבה.</div>
-  <div class="grid g2"><div class="card note-ai"><h3>ירידות לילה אחרי ימי ספורט</h3><div class="small">נמצאו 6 לילות דומים מתוך 13. רמת ביטחון: <b>נמוכה</b>. חסר: עצימות הפעילות ב-4 מהימים.</div><div class="small muted">סוג: קשר סטטיסטי · לדיון עם הצוות</div></div>
-  <div class="card note-ai"><h3>עלייה מאוחרת אחרי פיצה</h3><div class="small">נמצאו 5 ארוחות דומות. רמת ביטחון: <b>נמוכה</b>. חסר: כמות שנאכלה ב-2 ארוחות.</div><div class="small muted">סוג: קשר סטטיסטי · לדיון עם הצוות</div></div></div>
+  return `<h2>דפוסים ותובנות</h2><div class="small muted" style="margin-bottom:8px">מנוע הדפוסים עדיין לא פעיל ב-STAGING. קשר סטטיסטי אינו הוכחה לסיבה.</div><div class="card"><div class="muted small">אין עדיין תובנות. תובנות יוצגו רק אחרי שיחושבו מהנתונים שלכם.</div></div>
   <div class="card" style="margin-top:14px"><h3>פרופיל מצטבר (AGP)</h3><div class="chart-wrap">${agpChart()}</div></div>`;
 }
 function reportsView(){
