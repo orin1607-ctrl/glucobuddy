@@ -158,7 +158,7 @@ textarea{width:100%;min-height:70px}
 <div id="modal-root"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script>window.__gbBuild={"v":"65c4057501","at":"2026-12-08T12:22:00.489Z"};window.__gbLiveMode=true;window.GB_CONFIG={"url":"https://usfeoerkpcafxxlyuldl.supabase.co","anonKey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVzZmVvZXJrcGNhZnh4bHl1bGRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxMTQ4NTYsImV4cCI6MjA5NDY5MDg1Nn0.Z1AsULSK9fNsVwjw7iRP_DkSodeTUdtb-eB5s66qtJU","daliaUrl":"https://orin1607-ctrl.github.io/future-craft-core/dashboard"};</script>
+<script>window.__gbBuild={"v":"5b61b3329f","at":"2026-12-08T13:25:36.821Z"};window.__gbLiveMode=true;window.GB_CONFIG={"url":"https://usfeoerkpcafxxlyuldl.supabase.co","anonKey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVzZmVvZXJrcGNhZnh4bHl1bGRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxMTQ4NTYsImV4cCI6MjA5NDY5MDg1Nn0.Z1AsULSK9fNsVwjw7iRP_DkSodeTUdtb-eB5s66qtJU","daliaUrl":"https://orin1607-ctrl.github.io/future-craft-core/dashboard"};</script>
 <script>
 "use strict";
 /* =====================================================================
@@ -483,7 +483,7 @@ function renderPicker(){
 function childDone(title,sub){
   const last=state.events[state.events.length-1];
   state.childScreen="done"; state._done={title,sub,last}; render();
-  if(!isProxy()&&state.childSettings.childCanEdit) toast(sub,()=>{ state.events=state.events.filter(e=>e!==last); audit({action:"ביטול דיווח: "+last.text,result:"הותר"}); toast("הדיווח בוטל"); });
+  if(!isProxy()&&state.childSettings.childCanEdit) toast(sub,async()=>{ if(window.__gbLive&&!(await window.__gbLive.cancelEvent(last))) return; state.events=state.events.filter(e=>e!==last); audit({action:"ביטול דיווח: "+last.text,result:"הותר"}); toast("הדיווח בוטל"); });
 }
 function childSub(s){
   if(s==="photo") return `<div class="big-q">מצלמים את האוכל 📷</div>
@@ -529,7 +529,7 @@ function bindChildSub(s){
   if(s==="done"){
     const who=state.current, proxyChild=isProxy()?CHILD.id:null;
     const db=$("#doneBack"); if(db) db.onclick=exitProxy;
-    const du=$("#doneUndo"); if(du) du.onclick=()=>{ const last=state._done.last; state.events=state.events.filter(e=>e!==last); audit({action:"ביטול דיווח: "+last.text,result:"הותר"}); exitProxy(); toast("הדיווח בוטל"); };
+    const du=$("#doneUndo"); if(du) du.onclick=async()=>{ const last=state._done.last; if(window.__gbLive&&!(await window.__gbLive.cancelEvent(last))) return; state.events=state.events.filter(e=>e!==last); audit({action:"ביטול דיווח: "+last.text,result:"הותר"}); exitProxy(); toast("הדיווח בוטל"); };
     setTimeout(()=>{ if(state.current!==who||state.childScreen!=="done") return; if(proxyChild){ if(isProxy()&&state.proxy.childId===proxyChild) exitProxy(); } else { state.childScreen="home"; render(); } },2600);
   }
 }
@@ -598,7 +598,7 @@ function parentView(tab){
     <div class="card" style="margin-top:14px"><div class="row space"><h3>היום · סוכר ואירועים</h3><span class="small muted">${window.__gbLiveMode?"עכשיו":"שעון דמו"} ${hhmm(DEMO_NOW_MIN%1440)}</span></div><div class="chart-wrap">${dailyChart()}</div></div>
     <div style="margin-top:14px">${kpis(metrics(CGM.slice(0,DAYS-1)),"13 הימים האחרונים")}</div>
     <div class="grid g2" style="margin-top:14px">
-      <div class="card"><h3>ממתין לאישורך (${pend.length})</h3>${pend.length?pend.map(e=>`<div class="row space" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${e.ic} ${e.t} · ${esc(e.text)} <span class="who-tag">· ${byLabel(e)}</span></span><button class="btn" data-approve="${e.id}">אשר כמות</button></div>`).join(""):'<div class="muted small">אין פריטים ממתינים.</div>'}</div>
+      <div class="card"><h3>ממתין לאישורך (${pend.length})</h3>${pend.length?pend.map(e=>`<div class="row space" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${e.ic} ${e.t} · ${esc(e.text)} <span class="who-tag">· ${byLabel(e)}</span></span><button class="btn" data-approve="${e.id}">${e.kind==="meal"?"אשר כמות":"אשר"}</button></div>`).join(""):'<div class="muted small">אין פריטים ממתינים.</div>'}</div>
       <div class="card"><h3>שאלה קצרה</h3><div class="muted small">שאלות המעקב עדיין לא מחוברות ב-STAGING, ולכן לא מוצגת שאלה. בהמשך יופיעו כאן שאלות על ארוחות ופעילות שדווחו בפועל.</div></div>
       <div class="card"><h3>חריגים טכניים</h3><ul class="small" style="margin:0;padding-inline-start:18px"><li>${lastReading()?`הנתון האחרון התקבל ב-${hhmm(LAST_SYNC_MIN%1440)}`:"עדיין לא התקבלו נתוני סוכר"}</li><li>צילום ארוחה נשמר ללא זיהוי: זיהוי AI אינו פעיל</li><li>זיהוי אוטומטי של פערי נתונים עדיין לא פעיל</li></ul></div>
       <div class="card"><h3>תקופת למידה</h3><div class="small muted">מנוע הלמידה עדיין לא פעיל. מסקנות יוצגו רק אחרי שיחושבו מהנתונים שלכם.</div></div>
@@ -747,7 +747,7 @@ function openApprove(id){
   state.modal={type:"approve",id}; renderModal();
   const upd=bindCalc("acalc");
   $("#doApprove").onclick=()=>{ const r=upd(); if(!r){toast("חסרה כמות — לא נשמר");return;}
-    guarded("meals","approve","אישור כמות פחמימות",()=>{ const before=ev.carbs!=null?ev.carbs+" גרם":"ללא כמות"; ev.carbs=r.carbs; ev.text=`${r.food.name} ×${r.qty}${r.food.mode==="g"?" גרם":""}`; ev.ic=r.food.ic; ev.pending=false; ev.status="מאושר"; ev.approvedBy=me().name; if(window.__gbLive) window.__gbLive.approveEvent(ev);
+    guarded("meals","approve","אישור כמות פחמימות",()=>{ const before=ev.carbs!=null?ev.carbs+" גרם":"ללא כמות"; ev.carbs=r.carbs; ev.text=`${r.food.name} ×${r.qty}${r.food.mode==="g"?" גרם":""}`; ev.ic=r.food.ic; ev.pending=false; ev.status="מאושר"; ev.food=r.food.id; ev.qty=r.qty; ev.approvedBy=me().name; if(window.__gbLive) window.__gbLive.approveEvent(ev);
       audit({action:"אישור ארוחה "+ev.t+(me().role==="parent"?" (הורה)":""),before,after:r.carbs+" גרם",result:"הותר"}); closeModal(); toast("הארוחה אושרה"); }); };
 }
 // ---------- modal ----------
@@ -840,6 +840,6 @@ function render(){
 window.__gbDemo={state,USERS,CHILDREN,DATA,CATALOG,PARENT_TABS,esc,hhmm,ageText,toast:(m,u)=>toast(m,u),render:()=>render(),setClock:(n,l)=>{DEMO_NOW_MIN=n;LAST_SYNC_MIN=l;},nowMin:()=>DEMO_NOW_MIN};
 if(!window.__gbLiveMode) render();
 </script>
-<script type="module" src="./live.js?v=65c4057501"></script>
+<script type="module" src="./live.js?v=5b61b3329f"></script>
 </body>
 </html>

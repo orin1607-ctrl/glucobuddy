@@ -84,23 +84,23 @@ var u = class {
 				m && m !== "any" && (p["x-region"] = m, h.searchParams.set("forceFunctionRegion", m));
 				let g, _ = !!n && Object.keys(n).some((e) => e.toLowerCase() === "content-type");
 				u && !_ ? typeof Blob < "u" && u instanceof Blob || u instanceof ArrayBuffer ? (p["Content-Type"] = u.type || "application/octet-stream", g = u) : typeof u == "string" ? (p["Content-Type"] = "text/plain", g = u) : typeof FormData < "u" && u instanceof FormData ? g = u : (p["Content-Type"] = "application/json", g = JSON.stringify(u)) : g = u && typeof u != "string" && !(typeof Blob < "u" && u instanceof Blob) && !(u instanceof ArrayBuffer) && !(typeof FormData < "u" && u instanceof FormData) ? JSON.stringify(u) : u;
-				let v = d;
-				f && (i = new AbortController(), r = setTimeout(() => i.abort(), f), d ? (v = i.signal, a = () => i.abort(), d.addEventListener("abort", a)) : v = i.signal);
-				let y = yield this.fetch(h.toString(), {
+				let ee = d;
+				f && (i = new AbortController(), r = setTimeout(() => i.abort(), f), d ? (ee = i.signal, a = () => i.abort(), d.addEventListener("abort", a)) : ee = i.signal);
+				let v = yield this.fetch(h.toString(), {
 					method: l || "POST",
 					headers: Object.assign(Object.assign(Object.assign({}, p), this.headers), n),
 					body: g,
-					signal: v
+					signal: ee
 				}).catch((e) => {
 					throw new o(e);
-				}), ee = y.headers.get("x-relay-error");
-				if (ee && ee === "true") throw new s(y);
-				if (!y.ok) throw new c(y);
-				let b = (y.headers.get("Content-Type") ?? "text/plain").split(";")[0].trim().toLowerCase(), x;
-				return x = b === "application/json" ? yield y.json() : b === "application/octet-stream" || b === "application/pdf" ? yield y.blob() : b === "text/event-stream" ? y : b === "multipart/form-data" ? yield y.formData() : yield y.text(), {
-					data: x,
+				}), te = v.headers.get("x-relay-error");
+				if (te && te === "true") throw new s(v);
+				if (!v.ok) throw new c(v);
+				let y = (v.headers.get("Content-Type") ?? "text/plain").split(";")[0].trim().toLowerCase(), b;
+				return b = y === "application/json" ? yield v.json() : y === "application/octet-stream" || y === "application/pdf" ? yield v.blob() : y === "text/event-stream" ? v : y === "multipart/form-data" ? yield v.formData() : yield v.text(), {
+					data: b,
 					error: null,
-					response: y
+					response: v
 				};
 			} catch (e) {
 				return {
@@ -149,19 +149,19 @@ function _(e, t) {
 	}
 	return (t === "string" ? String : Number)(e);
 }
-function v(e) {
+function ee(e) {
 	var t = _(e, "string");
 	return g(t) == "symbol" ? t : t + "";
 }
-function y(e, t, n) {
-	return (t = v(t)) in e ? Object.defineProperty(e, t, {
+function v(e, t, n) {
+	return (t = ee(t)) in e ? Object.defineProperty(e, t, {
 		value: n,
 		enumerable: !0,
 		configurable: !0,
 		writable: !0
 	}) : e[t] = n, e;
 }
-function ee(e, t) {
+function te(e, t) {
 	var n = Object.keys(e);
 	if (Object.getOwnPropertySymbols) {
 		var r = Object.getOwnPropertySymbols(e);
@@ -171,18 +171,18 @@ function ee(e, t) {
 	}
 	return n;
 }
-function b(e) {
+function y(e) {
 	for (var t = 1; t < arguments.length; t++) {
 		var n = arguments[t] == null ? {} : arguments[t];
-		t % 2 ? ee(Object(n), !0).forEach(function(t) {
-			y(e, t, n[t]);
-		}) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(n)) : ee(Object(n)).forEach(function(t) {
+		t % 2 ? te(Object(n), !0).forEach(function(t) {
+			v(e, t, n[t]);
+		}) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(n)) : te(Object(n)).forEach(function(t) {
 			Object.defineProperty(e, t, Object.getOwnPropertyDescriptor(n, t));
 		});
 	}
 	return e;
 }
-function x(e, t) {
+function b(e, t) {
 	return new Promise((n) => {
 		if (t?.aborted) {
 			n();
@@ -197,13 +197,13 @@ function x(e, t) {
 		t?.addEventListener("abort", i);
 	});
 }
-function te(e, t, n, r) {
+function ne(e, t, n, r) {
 	return !(!r || n >= f || !h.includes(e) || !m.includes(t));
 }
-async function ne(e, t, n, r) {
+async function x(e, t, n, r) {
 	let i = 0;
 	for (;;) {
-		let a = b({}, n.headers);
+		let a = y({}, n.headers);
 		i > 0 && (a["X-Retry-Count"] = String(i));
 		let o;
 		try {
@@ -217,14 +217,14 @@ async function ne(e, t, n, r) {
 			if (e?.name === "AbortError" || e?.code === "ABORT_ERR" || e?.name === "TimeoutError" && n.signal?.aborted || !h.includes(n.method)) throw e;
 			if (r && i < f) {
 				let e = p(i);
-				i++, await x(e, n.signal);
+				i++, await b(e, n.signal);
 				continue;
 			}
 			throw e;
 		}
-		if (te(n.method, o.status, i, r)) {
+		if (ne(n.method, o.status, i, r)) {
 			let e = o.headers?.get("Retry-After") ?? null, t = e === null ? p(i) : Math.max(0, parseInt(e, 10) || 0) * 1e3;
-			await o.text(), i++, await x(t, n.signal);
+			await o.text(), i++, await b(t, n.signal);
 		} else return o;
 	}
 }
@@ -256,7 +256,7 @@ var re = class {
 			n.headers.forEach((t, n) => {
 				e[n] = t;
 			});
-			let t = await ne(r, n.url.toString(), {
+			let t = await x(r, n.url.toString(), {
 				method: n.method,
 				headers: e,
 				body: JSON.stringify(n.body, (e, t) => typeof t == "bigint" ? t.toString() : t),
@@ -315,7 +315,7 @@ var re = class {
 						details: `Results contain ${r.length} rows, application/vnd.pgrst.object+json requires 1 row`,
 						hint: null,
 						message: "JSON object requested, multiple (or no) rows returned"
-					}, r = null, i = null, a = 406, o = "Not Acceptable", t.shouldThrowOnError) throw new d(b(b({}, n), {}, { hint: n.hint ?? "" }));
+					}, r = null, i = null, a = 406, o = "Not Acceptable", t.shouldThrowOnError) throw new d(y(y({}, n), {}, { hint: n.hint ?? "" }));
 				} else r = r.length === 1 ? r[0] : null;
 			}
 		} else {
@@ -397,7 +397,7 @@ var re = class {
 	maxAffected(e) {
 		return this.headers.append("Prefer", "handling=strict"), this.headers.append("Prefer", `max-affected=${e}`), this;
 	}
-}, ae = /* @__PURE__ */ RegExp("[,()]"), oe = class extends ie {
+}, ae = /* @__PURE__ */ RegExp("[,()]"), S = class extends ie {
 	throwOnError() {
 		return super.throwOnError();
 	}
@@ -502,7 +502,7 @@ var re = class {
 	filter(e, t, n) {
 		return this.url.searchParams.append(e, `${t}.${n}`), this;
 	}
-}, S = class {
+}, C = class {
 	constructor(e, { headers: t = {}, schema: n, fetch: r, urlLengthLimit: i = 8e3, retry: a }) {
 		this.url = e, this.headers = new Headers(t), this.schema = n, this.fetch = r, this.urlLengthLimit = i, this.retry = a;
 	}
@@ -514,7 +514,7 @@ var re = class {
 	}
 	select(e, t) {
 		let { head: n = !1, count: r } = t ?? {}, i = n ? "HEAD" : "GET", a = !1, o = (e ?? "*").split("").map((e) => /\s/.test(e) && !a ? "" : (e === "\"" && (a = !a), e)).join(""), { url: s, headers: c } = this.cloneRequestState();
-		return s.searchParams.set("select", o), r && c.append("Prefer", `count=${r}`), new oe({
+		return s.searchParams.set("select", o), r && c.append("Prefer", `count=${r}`), new S({
 			method: i,
 			url: s,
 			headers: c,
@@ -533,7 +533,7 @@ var re = class {
 				r.searchParams.set("columns", e.join(","));
 			}
 		}
-		return new oe({
+		return new S({
 			method: "POST",
 			url: r,
 			headers: i,
@@ -553,7 +553,7 @@ var re = class {
 				a.searchParams.set("columns", e.join(","));
 			}
 		}
-		return new oe({
+		return new S({
 			method: "POST",
 			url: a,
 			headers: o,
@@ -566,7 +566,7 @@ var re = class {
 	}
 	update(e, { count: t } = {}) {
 		let { url: n, headers: r } = this.cloneRequestState();
-		return t && r.append("Prefer", `count=${t}`), new oe({
+		return t && r.append("Prefer", `count=${t}`), new S({
 			method: "PATCH",
 			url: n,
 			headers: r,
@@ -579,7 +579,7 @@ var re = class {
 	}
 	delete({ count: e } = {}) {
 		let { url: t, headers: n } = this.cloneRequestState();
-		return e && n.append("Prefer", `count=${e}`), new oe({
+		return e && n.append("Prefer", `count=${e}`), new S({
 			method: "DELETE",
 			url: t,
 			headers: n,
@@ -590,7 +590,7 @@ var re = class {
 		});
 	}
 };
-function se(e, t) {
+function oe(e, t) {
 	try {
 		let t = JSON.parse(e);
 		if (t && typeof t == "object" && !Array.isArray(t)) return new d({
@@ -607,7 +607,7 @@ function se(e, t) {
 		code: ""
 	});
 }
-function ce(e, t, n) {
+function se(e, t, n) {
 	let r = e;
 	return {
 		success: !1,
@@ -623,7 +623,7 @@ function ce(e, t, n) {
 		statusText: n
 	};
 }
-function le(e, t) {
+function ce(e, t) {
 	return t === void 0 || t <= 0 ? e : (n, r) => {
 		let i = new AbortController(), a = setTimeout(() => i.abort(), t), o = r?.signal;
 		if (o) {
@@ -631,23 +631,23 @@ function le(e, t) {
 			let t = () => {
 				clearTimeout(a), i.abort();
 			};
-			return o.addEventListener("abort", t, { once: !0 }), e(n, b(b({}, r), {}, { signal: i.signal })).finally(() => {
+			return o.addEventListener("abort", t, { once: !0 }), e(n, y(y({}, r), {}, { signal: i.signal })).finally(() => {
 				clearTimeout(a), o.removeEventListener("abort", t);
 			});
 		}
-		return e(n, b(b({}, r), {}, { signal: i.signal })).finally(() => clearTimeout(a));
+		return e(n, y(y({}, r), {}, { signal: i.signal })).finally(() => clearTimeout(a));
 	};
 }
-var ue = class e {
+var le = class e {
 	constructor(e, { headers: t = {}, schema: n, fetch: r, timeout: i, urlLengthLimit: a = 8e3, retry: o, wrapFetch: s } = {}) {
 		this.url = e, this.headers = new Headers(t), this.schemaName = n, this.urlLengthLimit = a, this.timeout = i, this.wrapFetch = s, this.baseFetch = r ?? globalThis.fetch, this.fetch = this.baseFetch ? this.decorateFetch(this.baseFetch) : void 0, this.retry = o;
 	}
 	decorateFetch(e) {
-		return le(this.wrapFetch ? this.wrapFetch(e) : e, this.timeout);
+		return ce(this.wrapFetch ? this.wrapFetch(e) : e, this.timeout);
 	}
 	from(e, t) {
 		if (!e || typeof e != "string" || e.trim() === "") throw Error("Invalid relation name: relation must be a non-empty string.");
-		return new S(new URL(`${this.url}/${e}`), {
+		return new C(new URL(`${this.url}/${e}`), {
 			headers: new Headers(this.headers),
 			schema: this.schemaName,
 			fetch: t?.fetch ? this.decorateFetch(t.fetch) : this.fetch,
@@ -676,18 +676,18 @@ var ue = class e {
 		});
 		let r = e.fetch ?? globalThis.fetch, i;
 		try {
-			i = await ne(r, `${e.url}/`, {
+			i = await x(r, `${e.url}/`, {
 				method: "GET",
 				headers: n
 			}, e.retry ?? !0);
 		} catch (e) {
-			return ce(e, 0, "");
+			return se(e, 0, "");
 		}
 		let a;
 		try {
 			a = await i.text();
 		} catch (e) {
-			return ce(e, i.status, i.statusText);
+			return se(e, i.status, i.statusText);
 		}
 		if (i.ok) try {
 			return {
@@ -701,7 +701,7 @@ var ue = class e {
 		} catch {}
 		return {
 			success: !1,
-			error: se(a, i.statusText),
+			error: oe(a, i.statusText),
 			data: null,
 			count: null,
 			status: i.status,
@@ -714,7 +714,7 @@ var ue = class e {
 			o.searchParams.append(e, t);
 		})) : (a = "POST", s = t);
 		let u = new Headers(this.headers);
-		return l ? u.set("Prefer", i ? `count=${i},return=minimal` : "return=minimal") : i && u.set("Prefer", `count=${i}`), new oe({
+		return l ? u.set("Prefer", i ? `count=${i},return=minimal` : "return=minimal") : i && u.set("Prefer", `count=${i}`), new S({
 			method: a,
 			url: o,
 			headers: u,
@@ -725,7 +725,7 @@ var ue = class e {
 			retry: this.retry
 		});
 	}
-}, de = class {
+}, ue = class {
 	constructor() {}
 	static detectEnvironment() {
 		if (typeof WebSocket < "u") return {
@@ -780,25 +780,25 @@ var ue = class e {
 			return !1;
 		}
 	}
-}, fe = "realtime-js/2.120.0", pe = "1.0.0", me = "2.0.0", he = me, ge = 1e4, _e = 15e3, ve = 1e4, ye = {
+}, de = "realtime-js/2.120.0", fe = "1.0.0", pe = "2.0.0", me = pe, he = 1e4, ge = 15e3, _e = 1e4, ve = {
 	closed: "closed",
 	errored: "errored",
 	joined: "joined",
 	joining: "joining",
 	leaving: "leaving"
-}, be = {
+}, ye = {
 	close: "phx_close",
 	error: "phx_error",
 	join: "phx_join",
 	reply: "phx_reply",
 	leave: "phx_leave",
 	access_token: "access_token"
-}, xe = {
+}, be = {
 	connecting: "connecting",
 	open: "open",
 	closing: "closing",
 	closed: "closed"
-}, Se = class e {
+}, xe = class e {
 	constructor(t) {
 		this.HEADER_LENGTH = 1, this.USER_BROADCAST_PUSH_META_LENGTH = 6, this.KINDS = {
 			userBroadcastPush: 3,
@@ -886,67 +886,67 @@ var ue = class e {
 		return !e || typeof e != "object" ? {} : Object.fromEntries(Object.entries(e).filter(([e]) => t.includes(e)));
 	}
 };
-Se.DEFAULT_METADATA_KEYS = ["persist"];
+xe.DEFAULT_METADATA_KEYS = ["persist"];
 // node_modules/@supabase/realtime-js/dist/module/lib/transformers.js
-var C;
+var w;
 (function(e) {
 	e.abstime = "abstime", e.bool = "bool", e.date = "date", e.daterange = "daterange", e.float4 = "float4", e.float8 = "float8", e.int2 = "int2", e.int4 = "int4", e.int4range = "int4range", e.int8 = "int8", e.int8range = "int8range", e.json = "json", e.jsonb = "jsonb", e.money = "money", e.numeric = "numeric", e.oid = "oid", e.reltime = "reltime", e.text = "text", e.time = "time", e.timestamp = "timestamp", e.timestamptz = "timestamptz", e.timetz = "timetz", e.tsrange = "tsrange", e.tstzrange = "tstzrange";
-})(C ||= {});
-var Ce = (e, t, n = {}) => {
+})(w ||= {});
+var Se = (e, t, n = {}) => {
 	let r = n.skipTypes ?? [];
-	return t ? Object.keys(t).reduce((n, i) => (n[i] = we(i, e, t, r), n), {}) : {};
-}, we = (e, t, n, r) => {
+	return t ? Object.keys(t).reduce((n, i) => (n[i] = Ce(i, e, t, r), n), {}) : {};
+}, Ce = (e, t, n, r) => {
 	let i = t.find((t) => t.name === e)?.type, a = n[e];
-	return i && !r.includes(i) ? Te(i, a) : Ee(a);
-}, Te = (e, t) => {
-	if (e.charAt(0) === "_") return Ae(t, e.slice(1, e.length));
+	return i && !r.includes(i) ? we(i, a) : Te(a);
+}, we = (e, t) => {
+	if (e.charAt(0) === "_") return ke(t, e.slice(1, e.length));
 	switch (e) {
-		case C.bool: return De(t);
-		case C.float4:
-		case C.float8:
-		case C.int2:
-		case C.int4:
-		case C.int8:
-		case C.numeric:
-		case C.oid: return Oe(t);
-		case C.json:
-		case C.jsonb: return ke(t);
-		case C.timestamp: return je(t);
-		case C.abstime:
-		case C.date:
-		case C.daterange:
-		case C.int4range:
-		case C.int8range:
-		case C.money:
-		case C.reltime:
-		case C.text:
-		case C.time:
-		case C.timestamptz:
-		case C.timetz:
-		case C.tsrange:
-		case C.tstzrange:
-		default: return Ee(t);
+		case w.bool: return Ee(t);
+		case w.float4:
+		case w.float8:
+		case w.int2:
+		case w.int4:
+		case w.int8:
+		case w.numeric:
+		case w.oid: return De(t);
+		case w.json:
+		case w.jsonb: return Oe(t);
+		case w.timestamp: return Ae(t);
+		case w.abstime:
+		case w.date:
+		case w.daterange:
+		case w.int4range:
+		case w.int8range:
+		case w.money:
+		case w.reltime:
+		case w.text:
+		case w.time:
+		case w.timestamptz:
+		case w.timetz:
+		case w.tsrange:
+		case w.tstzrange:
+		default: return Te(t);
 	}
-}, Ee = (e) => e, De = (e) => {
+}, Te = (e) => e, Ee = (e) => {
 	switch (e) {
 		case "t": return !0;
 		case "f": return !1;
 		default: return e;
 	}
-}, Oe = (e) => {
+}, De = (e) => {
 	if (typeof e == "string") {
 		let t = parseFloat(e);
 		if (!Number.isNaN(t)) return t;
 	}
 	return e;
-}, ke = (e) => {
+}, Oe = (e) => {
 	if (typeof e == "string") try {
 		return JSON.parse(e);
 	} catch {
 		return e;
 	}
 	return e;
-}, Ae = (e, t) => {
+}, ke = (e, t) => {
 	if (typeof e != "string") return e;
 	let n = e.length - 1, r = e[n];
 	if (e[0] === "{" && r === "}") {
@@ -956,26 +956,26 @@ var Ce = (e, t, n = {}) => {
 		} catch {
 			r = i ? i.split(",") : [];
 		}
-		return r.map((e) => Te(t, e));
+		return r.map((e) => we(t, e));
 	}
 	return e;
-}, je = (e) => typeof e == "string" ? e.replace(" ", "T") : e, Me = (e) => {
+}, Ae = (e) => typeof e == "string" ? e.replace(" ", "T") : e, je = (e) => {
 	let t = new URL(e);
 	return t.protocol = t.protocol.replace(/^ws/i, "http"), t.pathname = t.pathname.replace(/\/+$/, "").replace(/\/socket\/websocket$/i, "").replace(/\/socket$/i, "").replace(/\/websocket$/i, ""), t.pathname === "" || t.pathname === "/" ? t.pathname = "/api/broadcast" : t.pathname += "/api/broadcast", t.href;
-}, Ne = (e) => typeof e == "function" ? e : function() {
+}, Me = (e) => typeof e == "function" ? e : function() {
 	return e;
-}, Pe = typeof self < "u" ? self : null, Fe = typeof window < "u" ? window : null, w = Pe || Fe || globalThis, Ie = "2.0.0", Le = 1e4, Re = 1e3, ze = 100, T = {
+}, Ne = typeof self < "u" ? self : null, Pe = typeof window < "u" ? window : null, T = Ne || Pe || globalThis, Fe = "2.0.0", Ie = 1e4, Le = 1e3, Re = 100, E = {
 	connecting: 0,
 	open: 1,
 	closing: 2,
 	closed: 3
-}, E = {
+}, D = {
 	closed: "closed",
 	errored: "errored",
 	joined: "joined",
 	joining: "joining",
 	leaving: "leaving"
-}, D = {
+}, ze = {
 	close: "phx_close",
 	error: "phx_error",
 	join: "phx_join",
@@ -1053,21 +1053,21 @@ var Ce = (e, t, n = {}) => {
 	}
 }, Ge = class {
 	constructor(e, t, n) {
-		this.state = E.closed, this.topic = e, this.params = Ne(t || {}), this.socket = n, this.bindings = [], this.bindingRef = 0, this.timeout = this.socket.timeout, this.joinedOnce = !1, this.joinPush = new Ue(this, D.join, this.params, this.timeout), this.pushBuffer = [], this.stateChangeRefs = [], this.rejoinTimer = new We(() => {
+		this.state = D.closed, this.topic = e, this.params = Me(t || {}), this.socket = n, this.bindings = [], this.bindingRef = 0, this.timeout = this.socket.timeout, this.joinedOnce = !1, this.joinPush = new Ue(this, ze.join, this.params, this.timeout), this.pushBuffer = [], this.stateChangeRefs = [], this.rejoinTimer = new We(() => {
 			this.socket.isConnected() && this.rejoin();
 		}, this.socket.rejoinAfterMs), this.stateChangeRefs.push(this.socket.onError(() => this.rejoinTimer.reset())), this.stateChangeRefs.push(this.socket.onOpen(() => {
 			this.rejoinTimer.reset(), this.isErrored() && this.rejoin();
 		})), this.joinPush.receive("ok", () => {
-			this.state = E.joined, this.rejoinTimer.reset(), this.pushBuffer.forEach((e) => e.send()), this.pushBuffer = [];
+			this.state = D.joined, this.rejoinTimer.reset(), this.pushBuffer.forEach((e) => e.send()), this.pushBuffer = [];
 		}), this.joinPush.receive("error", (e) => {
-			this.state = E.errored, this.socket.hasLogger() && this.socket.log("channel", `error ${this.topic}`, e), this.socket.isConnected() && this.rejoinTimer.scheduleTimeout();
+			this.state = D.errored, this.socket.hasLogger() && this.socket.log("channel", `error ${this.topic}`, e), this.socket.isConnected() && this.rejoinTimer.scheduleTimeout();
 		}), this.onClose(() => {
-			this.rejoinTimer.reset(), this.socket.hasLogger() && this.socket.log("channel", `close ${this.topic}`), this.state = E.closed, this.socket.remove(this);
+			this.rejoinTimer.reset(), this.socket.hasLogger() && this.socket.log("channel", `close ${this.topic}`), this.state = D.closed, this.socket.remove(this);
 		}), this.onError((e) => {
-			this.socket.hasLogger() && this.socket.log("channel", `error ${this.topic}`, e), this.isJoining() && this.joinPush.reset(), this.state = E.errored, this.socket.isConnected() && this.rejoinTimer.scheduleTimeout();
+			this.socket.hasLogger() && this.socket.log("channel", `error ${this.topic}`, e), this.isJoining() && this.joinPush.reset(), this.state = D.errored, this.socket.isConnected() && this.rejoinTimer.scheduleTimeout();
 		}), this.joinPush.receive("timeout", () => {
-			this.socket.hasLogger() && this.socket.log("channel", `timeout ${this.topic}`, this.joinPush.timeout), new Ue(this, D.leave, Ne({}), this.timeout).send(), this.state = E.errored, this.joinPush.reset(), this.socket.isConnected() && this.rejoinTimer.scheduleTimeout();
-		}), this.on(D.reply, (e, t) => {
+			this.socket.hasLogger() && this.socket.log("channel", `timeout ${this.topic}`, this.joinPush.timeout), new Ue(this, ze.leave, Me({}), this.timeout).send(), this.state = D.errored, this.joinPush.reset(), this.socket.isConnected() && this.rejoinTimer.scheduleTimeout();
+		}), this.on(ze.reply, (e, t) => {
 			this.trigger(this.replyEventName(t), e);
 		});
 	}
@@ -1076,13 +1076,13 @@ var Ce = (e, t, n = {}) => {
 		return this.timeout = e, this.joinedOnce = !0, this.rejoin(), this.joinPush;
 	}
 	teardown() {
-		this.pushBuffer.forEach((e) => e.destroy()), this.pushBuffer = [], this.rejoinTimer.reset(), this.joinPush.destroy(), this.state = E.closed, this.bindings = [];
+		this.pushBuffer.forEach((e) => e.destroy()), this.pushBuffer = [], this.rejoinTimer.reset(), this.joinPush.destroy(), this.state = D.closed, this.bindings = [];
 	}
 	onClose(e) {
-		this.on(D.close, e);
+		this.on(ze.close, e);
 	}
 	onError(e) {
-		return this.on(D.error, (t) => e(t));
+		return this.on(ze.error, (t) => e(t));
 	}
 	on(e, t) {
 		let n = this.bindingRef++;
@@ -1106,10 +1106,10 @@ var Ce = (e, t, n = {}) => {
 		return this.canPush() ? r.send() : (r.startTimeout(), this.pushBuffer.push(r)), r;
 	}
 	leave(e = this.timeout) {
-		this.rejoinTimer.reset(), this.joinPush.cancelTimeout(), this.state = E.leaving;
+		this.rejoinTimer.reset(), this.joinPush.cancelTimeout(), this.state = D.leaving;
 		let t = () => {
-			this.socket.hasLogger() && this.socket.log("channel", `leave ${this.topic}`), this.trigger(D.close, "leave");
-		}, n = new Ue(this, D.leave, Ne({}), e);
+			this.socket.hasLogger() && this.socket.log("channel", `leave ${this.topic}`), this.trigger(ze.close, "leave");
+		}, n = new Ue(this, ze.leave, Me({}), e);
 		return n.receive("ok", () => t()).receive("timeout", () => t()), n.send(), this.canPush() || n.trigger("ok", {}), n;
 	}
 	onMessage(e, t, n) {
@@ -1130,7 +1130,7 @@ var Ce = (e, t, n = {}) => {
 		return this.joinPush.ref;
 	}
 	rejoin(e = this.timeout) {
-		this.isLeaving() || (this.socket.leaveOpenTopic(this.topic), this.state = E.joining, this.joinPush.resend(e));
+		this.isLeaving() || (this.socket.leaveOpenTopic(this.topic), this.state = D.joining, this.joinPush.resend(e));
 	}
 	trigger(e, t, n, r) {
 		let i = this.onMessage(e, t, n, r);
@@ -1142,31 +1142,31 @@ var Ce = (e, t, n = {}) => {
 		return `chan_reply_${e}`;
 	}
 	isClosed() {
-		return this.state === E.closed;
+		return this.state === D.closed;
 	}
 	isErrored() {
-		return this.state === E.errored;
+		return this.state === D.errored;
 	}
 	isJoined() {
-		return this.state === E.joined;
+		return this.state === D.joined;
 	}
 	isJoining() {
-		return this.state === E.joining;
+		return this.state === D.joining;
 	}
 	isLeaving() {
-		return this.state === E.leaving;
+		return this.state === D.leaving;
 	}
 }, Ke = class {
 	static request(e, t, n, r, i, a, o) {
-		if (w.XDomainRequest) {
-			let n = new w.XDomainRequest();
+		if (T.XDomainRequest) {
+			let n = new T.XDomainRequest();
 			return this.xdomainRequest(n, e, t, r, i, a, o);
 		}
-		if (w.XMLHttpRequest) {
-			let s = new w.XMLHttpRequest();
+		if (T.XMLHttpRequest) {
+			let s = new T.XMLHttpRequest();
 			return this.xhrRequest(s, e, t, n, r, i, a, o);
 		}
-		if (w.fetch && w.AbortController) return this.fetchRequest(e, t, n, r, i, a, o);
+		if (T.fetch && T.AbortController) return this.fetchRequest(e, t, n, r, i, a, o);
 		throw Error("No suitable XMLHttpRequest implementation found");
 	}
 	static fetchRequest(e, t, n, r, i, a, o) {
@@ -1175,7 +1175,7 @@ var Ce = (e, t, n = {}) => {
 			headers: n,
 			body: r
 		}, c = null;
-		return i && (c = new AbortController(), setTimeout(() => c.abort(), i), s.signal = c.signal), w.fetch(t, s).then((e) => e.text()).then((e) => this.parseJSON(e)).then((e) => o && o(e)).catch((e) => {
+		return i && (c = new AbortController(), setTimeout(() => c.abort(), i), s.signal = c.signal), T.fetch(t, s).then((e) => e.text()).then((e) => this.parseJSON(e)).then((e) => o && o(e)).catch((e) => {
 			e.name === "AbortError" && a ? a() : o && o(null);
 		}), c;
 	}
@@ -1218,7 +1218,7 @@ var Ce = (e, t, n = {}) => {
 	return btoa(t);
 }, Je = class {
 	constructor(e, t) {
-		t && t.length === 2 && t[1].startsWith(He) && (this.authToken = atob(t[1].slice(He.length))), this.endPoint = null, this.token = null, this.skipHeartbeat = !0, this.reqs = /* @__PURE__ */ new Set(), this.awaitingBatchAck = !1, this.currentBatch = null, this.currentBatchTimer = null, this.batchBuffer = [], this.onopen = function() {}, this.onerror = function() {}, this.onmessage = function() {}, this.onclose = function() {}, this.pollEndpoint = this.normalizeEndpoint(e), this.readyState = T.connecting, setTimeout(() => this.poll(), 0);
+		t && t.length === 2 && t[1].startsWith(He) && (this.authToken = atob(t[1].slice(He.length))), this.endPoint = null, this.token = null, this.skipHeartbeat = !0, this.reqs = /* @__PURE__ */ new Set(), this.awaitingBatchAck = !1, this.currentBatch = null, this.currentBatchTimer = null, this.batchBuffer = [], this.onopen = function() {}, this.onerror = function() {}, this.onmessage = function() {}, this.onclose = function() {}, this.pollEndpoint = this.normalizeEndpoint(e), this.readyState = E.connecting, setTimeout(() => this.poll(), 0);
 	}
 	normalizeEndpoint(e) {
 		return e.replace("ws://", "http://").replace("wss://", "https://").replace(RegExp("(.*)/" + Be.websocket), "$1/" + Be.longpoll);
@@ -1227,13 +1227,13 @@ var Ce = (e, t, n = {}) => {
 		return Ke.appendParams(this.pollEndpoint, { token: this.token });
 	}
 	closeAndRetry(e, t, n) {
-		this.close(e, t, n), this.readyState = T.connecting;
+		this.close(e, t, n), this.readyState = E.connecting;
 	}
 	ontimeout() {
 		this.onerror("timeout"), this.closeAndRetry(1005, "timeout", !1);
 	}
 	isActive() {
-		return this.readyState === T.open || this.readyState === T.connecting;
+		return this.readyState === E.open || this.readyState === E.connecting;
 	}
 	poll() {
 		let e = { Accept: "application/json" };
@@ -1256,7 +1256,7 @@ var Ce = (e, t, n = {}) => {
 					this.poll();
 					break;
 				case 410:
-					this.readyState = T.open, this.onopen({}), this.poll();
+					this.readyState = E.open, this.onopen({}), this.poll();
 					break;
 				case 403:
 					this.onerror(403), this.close(1008, "forbidden", !1);
@@ -1276,14 +1276,14 @@ var Ce = (e, t, n = {}) => {
 	}
 	batchSend(e, t = 0) {
 		this.awaitingBatchAck = !0;
-		let n = t + ze, r = e.slice(t, n);
+		let n = t + Re, r = e.slice(t, n);
 		this.ajax("POST", { "Content-Type": "application/x-ndjson" }, r.join("\n"), () => this.onerror("timeout"), (t) => {
 			!t || t.status !== 200 ? (this.awaitingBatchAck = !1, this.onerror(t && t.status), this.closeAndRetry(1011, "internal server error", !1)) : n < e.length ? this.batchSend(e, n) : this.batchBuffer.length > 0 ? (this.batchSend(this.batchBuffer), this.batchBuffer = []) : this.awaitingBatchAck = !1;
 		});
 	}
 	close(e, t, n) {
 		for (let e of this.reqs) e.abort();
-		this.readyState = T.closed;
+		this.readyState = E.closed;
 		let r = Object.assign({
 			code: 1e3,
 			reason: void 0,
@@ -1474,7 +1474,7 @@ var Ce = (e, t, n = {}) => {
 			join_ref: c,
 			ref: l,
 			topic: u,
-			event: D.reply,
+			event: ze.reply,
 			payload: f
 		};
 	},
@@ -1497,18 +1497,18 @@ var Ce = (e, t, n = {}) => {
 			close: [],
 			error: [],
 			message: []
-		}, this.channels = [], this.sendBuffer = [], this.ref = 0, this.fallbackRef = null, this.timeout = t.timeout || Le, this.transport = t.transport || w.WebSocket || Je, this.conn = void 0, this.primaryPassedHealthCheck = !1, this.longPollFallbackMs = t.longPollFallbackMs, this.fallbackTimer = null;
+		}, this.channels = [], this.sendBuffer = [], this.ref = 0, this.fallbackRef = null, this.timeout = t.timeout || Ie, this.transport = t.transport || T.WebSocket || Je, this.conn = void 0, this.primaryPassedHealthCheck = !1, this.longPollFallbackMs = t.longPollFallbackMs, this.fallbackTimer = null;
 		let n = null;
 		try {
-			n = w && w.sessionStorage;
+			n = T && T.sessionStorage;
 		} catch {}
 		this.sessionStore = t.sessionStorage || n, this.establishedConnections = 0, this.defaultEncoder = Xe.encode.bind(Xe), this.defaultDecoder = Xe.decode.bind(Xe), this.closeWasClean = !0, this.disconnecting = !1, this.binaryType = t.binaryType || "arraybuffer", this.connectClock = 1, this.pageHidden = !1, this.encode = void 0, this.decode = void 0, this.transport === Je ? (this.encode = this.defaultEncoder, this.decode = this.defaultDecoder) : (this.encode = t.encode || this.defaultEncoder, this.decode = t.decode || this.defaultDecoder);
 		let r = null;
-		Fe && Fe.addEventListener && (Fe.addEventListener("pagehide", (e) => {
+		Pe && Pe.addEventListener && (Pe.addEventListener("pagehide", (e) => {
 			this.conn && (this.disconnect(), r = this.connectClock);
-		}), Fe.addEventListener("pageshow", (e) => {
+		}), Pe.addEventListener("pageshow", (e) => {
 			r === this.connectClock && (r = null, this.connect());
-		}), Fe.addEventListener("visibilitychange", () => {
+		}), Pe.addEventListener("visibilitychange", () => {
 			document.visibilityState === "hidden" ? this.pageHidden = !0 : (this.pageHidden = !1, !this.isConnected() && !this.closeWasClean && this.teardown(() => this.connect()));
 		})), this.heartbeatIntervalMs = t.heartbeatIntervalMs || 3e4, this.autoSendHeartbeat = t.autoSendHeartbeat ?? !0, this.heartbeatCallback = t.heartbeatCallback ?? (() => {}), this.rejoinAfterMs = (e) => t.rejoinAfterMs ? t.rejoinAfterMs(e) : [
 			1e3,
@@ -1526,11 +1526,11 @@ var Ce = (e, t, n = {}) => {
 			2e3
 		][e - 1] || 5e3, this.logger = t.logger || null, !this.logger && t.debug && (this.logger = (e, t, n) => {
 			console.log(`${e}: ${t}`, n);
-		}), this.longpollerTimeout = t.longpollerTimeout || 2e4, this.params = Ne(t.params || {}), this.endPoint = `${e}/${Be.websocket}`, this.vsn = t.vsn || Ie, this.heartbeatTimeoutTimer = null, this.heartbeatTimer = null, this.heartbeatSentAt = null, this.pendingHeartbeatRef = null, this.reconnectTimer = new We(() => {
+		}), this.longpollerTimeout = t.longpollerTimeout || 2e4, this.params = Me(t.params || {}), this.endPoint = `${e}/${Be.websocket}`, this.vsn = t.vsn || Fe, this.heartbeatTimeoutTimer = null, this.heartbeatTimer = null, this.heartbeatSentAt = null, this.pendingHeartbeatRef = null, this.reconnectTimer = new We(() => {
 			this.pageHidden ? (this.log("Not reconnecting as page is hidden!"), this.teardown()) : this.teardown(async () => {
 				t.beforeReconnect && await t.beforeReconnect(), this.connect();
 			});
-		}, this.reconnectAfterMs), this.authToken = t.authToken && Ne(t.authToken);
+		}, this.reconnectAfterMs), this.authToken = t.authToken && Me(t.authToken);
 	}
 	getLongPollTransport() {
 		return Je;
@@ -1551,7 +1551,7 @@ var Ce = (e, t, n = {}) => {
 		}, t, n);
 	}
 	connect(e) {
-		e && (console && console.log("passing params to connect is deprecated. Instead pass :params to the Socket constructor"), this.params = Ne(e)), (!this.conn || this.disconnecting) && (this.longPollFallbackMs && this.transport !== Je ? this.connectWithFallback(Je, this.longPollFallbackMs) : this.transportConnect());
+		e && (console && console.log("passing params to connect is deprecated. Instead pass :params to the Socket constructor"), this.params = Me(e)), (!this.conn || this.disconnecting) && (this.longPollFallbackMs && this.transport !== Je ? this.connectWithFallback(Je, this.longPollFallbackMs) : this.transportConnect());
 	}
 	log(e, t, n) {
 		this.logger && this.logger(e, t, n);
@@ -1638,7 +1638,7 @@ var Ce = (e, t, n = {}) => {
 			} catch (e) {
 				this.log("error", "error in heartbeat callback", e);
 			}
-			this.triggerChanError(/* @__PURE__ */ Error("heartbeat timeout")), this.closeWasClean = !1, this.teardown(() => this.reconnectTimer.scheduleTimeout(), Re, "heartbeat timeout");
+			this.triggerChanError(/* @__PURE__ */ Error("heartbeat timeout")), this.closeWasClean = !1, this.teardown(() => this.reconnectTimer.scheduleTimeout(), Le, "heartbeat timeout");
 		}
 	}
 	resetHeartbeat() {
@@ -1659,7 +1659,7 @@ var Ce = (e, t, n = {}) => {
 		}, 150 * n);
 	}
 	waitForSocketClosed(e, t, n = 1) {
-		n === 5 || e.readyState === T.closed ? t() : setTimeout(() => {
+		n === 5 || e.readyState === E.closed ? t() : setTimeout(() => {
 			this.waitForSocketClosed(e, t, n + 1);
 		}, 150 * n);
 	}
@@ -1673,14 +1673,14 @@ var Ce = (e, t, n = {}) => {
 	}
 	triggerChanError(e) {
 		this.channels.forEach((t) => {
-			t.isErrored() || t.isLeaving() || t.isClosed() || t.trigger(D.error, e);
+			t.isErrored() || t.isLeaving() || t.isClosed() || t.trigger(ze.error, e);
 		});
 	}
 	connectionState() {
 		switch (this.conn && this.conn.readyState) {
-			case T.connecting: return "connecting";
-			case T.open: return "open";
-			case T.closing: return "closing";
+			case E.connecting: return "connecting";
+			case E.open: return "open";
+			case E.closing: return "closing";
 			default: return "closed";
 		}
 	}
@@ -1909,19 +1909,19 @@ var ot = class {
 		this.channel.joinPush.payload = () => Object.assign(Object.assign({}, t), e);
 	}
 	canPush() {
-		return this.socket.isConnected() && this.state === ye.joined;
+		return this.socket.isConnected() && this.state === ve.joined;
 	}
 	isJoined() {
-		return this.state === ye.joined;
+		return this.state === ve.joined;
 	}
 	isJoining() {
-		return this.state === ye.joining;
+		return this.state === ve.joining;
 	}
 	isClosed() {
-		return this.state === ye.closed;
+		return this.state === ve.closed;
 	}
 	isLeaving() {
-		return this.state === ye.leaving;
+		return this.state === ve.leaving;
 	}
 	updateFilterBindings(e) {
 		this.channel.filterBindings = e;
@@ -2057,7 +2057,7 @@ var vt = class e {
 			private: !1
 		}, t.config), this.channelAdapter = new ot(this.socket.socketAdapter, e, this.params), this.presence = new it(this), this._onClose(() => {
 			this.socket._remove(this);
-		}), this._updateFilterTransform(), this.broadcastEndpointURL = Me(this.socket.socketAdapter.endPointURL()), this.private = this.params.config.private || !1, !this.private && this.params.config?.broadcast?.replay) throw Error(`tried to use replay on public channel '${this.topic}'. It must be a private channel.`);
+		}), this._updateFilterTransform(), this.broadcastEndpointURL = je(this.socket.socketAdapter.endPointURL()), this.private = this.params.config.private || !1, !this.private && this.params.config?.broadcast?.replay) throw Error(`tried to use replay on public channel '${this.topic}'. It must be a private channel.`);
 	}
 	subscribe(e, t = this.timeout) {
 		if (this.socket.isConnected() || this.socket.connect(), this.channelAdapter.isClosed()) {
@@ -2070,11 +2070,11 @@ var vt = class e {
 			this.socket.accessTokenValue && (c.access_token = this.socket.accessTokenValue), this._onError((t) => {
 				e?.(_t.CHANNEL_ERROR, at(t));
 			}), this._onClose(() => e?.(_t.CLOSED)), this.updateJoinPayload(Object.assign({ config: l }, c)), this._updateFilterMessage();
-			let u = a?.wait && o.length > 0 ? Math.max(t, (a.timeout ?? _e) + ve) : t;
+			let u = a?.wait && o.length > 0 ? Math.max(t, (a.timeout ?? ge) + _e) : t;
 			this.channelAdapter.subscribe(u).receive("ok", async ({ postgres_changes: t }) => {
 				this.socket._isManualToken() || this.socket.setAuth(), t === void 0 ? e?.(_t.SUBSCRIBED) : this._updatePostgresBindings(t, e);
 			}).receive("error", (t) => {
-				this.state = ye.errored;
+				this.state = ve.errored;
 				let n = Object.values(t).join(", ") || "error";
 				e?.(_t.CHANNEL_ERROR, Error(n, { cause: t }));
 			}).receive("timeout", () => {
@@ -2089,11 +2089,11 @@ var vt = class e {
 			let i = r[o], { filter: { event: s, schema: c, table: l, filter: u } } = i, d = t && t[o];
 			if (d && d.event === s && e.isFilterValueEqual(d.schema, c) && e.isFilterValueEqual(d.table, l) && e.isFilterValueEqual(d.filter, u)) a.push(Object.assign(Object.assign({}, i), { id: d.id }));
 			else {
-				this.unsubscribe(), this.state = ye.errored, n?.(_t.CHANNEL_ERROR, /* @__PURE__ */ Error("mismatch between server and client bindings for postgres changes"));
+				this.unsubscribe(), this.state = ve.errored, n?.(_t.CHANNEL_ERROR, /* @__PURE__ */ Error("mismatch between server and client bindings for postgres changes"));
 				return;
 			}
 		}
-		this.bindings.postgres_changes = a, this.state != ye.errored && n && n(_t.SUBSCRIBED);
+		this.bindings.postgres_changes = a, this.state != ve.errored && n && n(_t.SUBSCRIBED);
 	}
 	presenceState() {
 		return this.presence.state;
@@ -2239,7 +2239,7 @@ var vt = class e {
 		});
 	}
 	_notThisChannelEvent(e, t) {
-		let { close: n, error: r, leave: i, join: a } = be;
+		let { close: n, error: r, leave: i, join: a } = ye;
 		return t && [
 			n,
 			r,
@@ -2280,7 +2280,7 @@ var vt = class e {
 			new: {},
 			old: {}
 		};
-		return (e.type === "INSERT" || e.type === "UPDATE") && (t.new = Ce(e.columns, e.record)), (e.type === "UPDATE" || e.type === "DELETE") && (t.old = Ce(e.columns, e.old_record)), t;
+		return (e.type === "INSERT" || e.type === "UPDATE") && (t.new = Se(e.columns, e.record)), (e.type === "UPDATE" || e.type === "DELETE") && (t.old = Se(e.columns, e.old_record)), t;
 	}
 }, yt = class {
 	constructor(e, t) {
@@ -2369,10 +2369,10 @@ var vt = class e {
 		return this.socket.isConnected();
 	}
 	isConnecting() {
-		return this.socket.connectionState() == xe.connecting;
+		return this.socket.connectionState() == be.connecting;
 	}
 	isDisconnecting() {
-		return this.socket.connectionState() == xe.closing;
+		return this.socket.connectionState() == be.closing;
 	}
 	connectionState() {
 		return this.socket.connectionState();
@@ -2469,10 +2469,10 @@ var Tt = "\n  addEventListener(\"message\", (e) => {\n    if (e.data.event === \
 		return this.socketAdapter.stateChangeCallbacks;
 	}
 	constructor(e, t) {
-		if (this.channels = [], this.accessTokenValue = null, this.accessToken = null, this.apiKey = null, this.httpEndpoint = "", this.headers = {}, this.params = {}, this.ref = 0, this.serializer = new Se(), this._manuallySetToken = !1, this._authPromise = null, this._authGeneration = 0, this._workerHeartbeatTimer = void 0, this._pendingWorkerHeartbeatRef = null, this._pendingDisconnectTimer = null, this._disconnectOnEmptyChannelsAfterMs = 0, this._resolveFetch = (e) => e ? (...t) => e(...t) : (...e) => fetch(...e), !t?.params?.apikey) throw Error("API key is required to connect to Realtime");
+		if (this.channels = [], this.accessTokenValue = null, this.accessToken = null, this.apiKey = null, this.httpEndpoint = "", this.headers = {}, this.params = {}, this.ref = 0, this.serializer = new xe(), this._manuallySetToken = !1, this._authPromise = null, this._authGeneration = 0, this._workerHeartbeatTimer = void 0, this._pendingWorkerHeartbeatRef = null, this._pendingDisconnectTimer = null, this._disconnectOnEmptyChannelsAfterMs = 0, this._resolveFetch = (e) => e ? (...t) => e(...t) : (...e) => fetch(...e), !t?.params?.apikey) throw Error("API key is required to connect to Realtime");
 		this.apiKey = t.params.apikey;
 		let n = this._initializeOptions(t);
-		this.socketAdapter = new yt(e, n), this.httpEndpoint = Me(e), this.fetch = this._resolveFetch(t?.fetch);
+		this.socketAdapter = new yt(e, n), this.httpEndpoint = je(e), this.fetch = this._resolveFetch(t?.fetch);
 	}
 	connect() {
 		if (!(this.isConnecting() || this.isDisconnecting() || this.isConnected())) {
@@ -2515,7 +2515,7 @@ var Tt = "\n  addEventListener(\"message\", (e) => {\n    if (e.data.event === \
 		return this.socketAdapter.hasLogger();
 	}
 	connectionState() {
-		return this.socketAdapter.connectionState() || xe.closed;
+		return this.socketAdapter.connectionState() || be.closed;
 	}
 	isConnected() {
 		return this.socketAdapter.isConnected();
@@ -2581,9 +2581,9 @@ var Tt = "\n  addEventListener(\"message\", (e) => {\n    if (e.data.event === \
 		t === this._authGeneration && (this.accessToken ? this._manuallySetToken = !1 : r && (this._manuallySetToken = !0), this.accessTokenValue != n && (this.accessTokenValue = n, this.channels.forEach((e) => {
 			let t = {
 				access_token: n,
-				version: fe
+				version: de
 			};
-			e.updateJoinPayload(t), e.joinedOnce && e.channelAdapter.isJoined() && e.channelAdapter.push(be.access_token, { access_token: n });
+			e.updateJoinPayload(t), e.joinedOnce && e.channelAdapter.isJoined() && e.channelAdapter.push(ye.access_token, { access_token: n });
 		})));
 	}
 	async _waitForAuthIfNeeded() {
@@ -2640,13 +2640,13 @@ var Tt = "\n  addEventListener(\"message\", (e) => {\n    if (e.data.event === \
 	_initializeOptions(e) {
 		this.worker = e?.worker ?? !1, this.accessToken = e?.accessToken ?? null;
 		let t = {};
-		t.timeout = e?.timeout ?? ge, t.heartbeatIntervalMs = e?.heartbeatIntervalMs ?? bt.HEARTBEAT_INTERVAL, this._disconnectOnEmptyChannelsAfterMs = e?.disconnectOnEmptyChannelsAfterMs ?? 2 * (e?.heartbeatIntervalMs ?? bt.HEARTBEAT_INTERVAL), t.transport = e?.transport ?? de.getWebSocketConstructor(), t.params = e?.params, t.logger = e?.logger, t.heartbeatCallback = this._wrapHeartbeatCallback(e?.heartbeatCallback), t.sessionStorage = e?.sessionStorage ?? wt(), t.reconnectAfterMs = e?.reconnectAfterMs ?? ((e) => xt[e - 1] || St);
-		let n, r, i = e?.vsn ?? he;
+		t.timeout = e?.timeout ?? he, t.heartbeatIntervalMs = e?.heartbeatIntervalMs ?? bt.HEARTBEAT_INTERVAL, this._disconnectOnEmptyChannelsAfterMs = e?.disconnectOnEmptyChannelsAfterMs ?? 2 * (e?.heartbeatIntervalMs ?? bt.HEARTBEAT_INTERVAL), t.transport = e?.transport ?? ue.getWebSocketConstructor(), t.params = e?.params, t.logger = e?.logger, t.heartbeatCallback = this._wrapHeartbeatCallback(e?.heartbeatCallback), t.sessionStorage = e?.sessionStorage ?? wt(), t.reconnectAfterMs = e?.reconnectAfterMs ?? ((e) => xt[e - 1] || St);
+		let n, r, i = e?.vsn ?? me;
 		switch (i) {
-			case pe:
+			case fe:
 				n = (e, t) => t(JSON.stringify(e)), r = (e, t) => t(JSON.parse(e));
 				break;
-			case me:
+			case pe:
 				n = this.serializer.encode.bind(this.serializer), r = this.serializer.decode.bind(this.serializer);
 				break;
 			default: throw Error(`Unsupported serializer version: ${i}`);
@@ -8036,7 +8036,7 @@ var Ta = class extends Ii {
 			headers: this.headers,
 			accessToken: this._getAccessToken.bind(this),
 			fetch: this.fetch
-		}, o.realtime)), this.accessToken && Promise.resolve(this.accessToken()).then((e) => this.realtime.setAuth(e)).catch((e) => console.warn("Failed to set initial Realtime auth token:", e)), this.rest = new ue(new URL("rest/v1", r).href, {
+		}, o.realtime)), this.accessToken && Promise.resolve(this.accessToken()).then((e) => this.realtime.setAuth(e)).catch((e) => console.warn("Failed to set initial Realtime auth token:", e)), this.rest = new le(new URL("rest/v1", r).href, {
 			headers: this.headers,
 			schema: o.db.schema,
 			fetch: ia(o.global.fetch),
@@ -8258,14 +8258,14 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
 	}, h = (t) => {
 		let n = String(t?.message || t);
 		e.toast(Ma[n] || "שגיאה: " + n);
-	}, g = (e) => a.find((t) => t.id === e)?.name || "—", _ = (t = "") => `<option value="">— בחירת ילד —</option>${a.map((n) => `<option value="${n.id}" ${n.id === t ? "selected" : ""}>${e.esc(n.name)}</option>`).join("")}`, v = (e) => `<div class="row small">${ja.map(([t, n]) => `<label><input type="checkbox" data-${e}="${t}:view" ${["glucose", "meals"].includes(t) ? "checked" : ""}> ${n}</label>`).join("")}</div>
+	}, g = (e) => a.find((t) => t.id === e)?.name || "—", _ = (t = "") => `<option value="">— בחירת ילד —</option>${a.map((n) => `<option value="${n.id}" ${n.id === t ? "selected" : ""}>${e.esc(n.name)}</option>`).join("")}`, ee = (e) => `<div class="row small">${ja.map(([t, n]) => `<label><input type="checkbox" data-${e}="${t}:view" ${["glucose", "meals"].includes(t) ? "checked" : ""}> ${n}</label>`).join("")}</div>
     <div class="row small"><label><input type="checkbox" data-${e}x="meals:approve"> אישור ארוחות</label><label><input type="checkbox" data-${e}x="reports:export"> ייצוא דוחות</label><label><input type="checkbox" data-${e}x="notes:add"> הוספת הערות</label>
-    <label>תוקף <input type="number" id="${e}-days" value="30" min="1" max="365" style="width:70px"> ימים</label></div>`, y = (e) => [...document.querySelectorAll(`[data-${e}]:checked,[data-${e}x]:checked`)].map((t) => t.dataset[e] || t.dataset[e + "x"]);
-	function ee() {
+    <label>תוקף <input type="number" id="${e}-days" value="30" min="1" max="365" style="width:70px"> ימים</label></div>`, v = (e) => [...document.querySelectorAll(`[data-${e}]:checked,[data-${e}x]:checked`)].map((t) => t.dataset[e] || t.dataset[e + "x"]);
+	function te() {
 		let e = window.__gbBuild;
 		return `<div class="row space" style="margin-bottom:10px"><h2 style="margin:0">ניהול משתתפים</h2><button class="report-btn" type="button" id="gb-top-patient" style="width:auto">🩸 פתיחת משתמש חדש: חולי סוכרת</button></div><div id="gb-pm"><div class="card">טוען…</div></div>${e ? `<div class="small muted" style="margin-top:10px">גרסת אתר ${e.v} · פורסמה ${new Date(e.at).toLocaleString("he-IL")}</div>` : ""}`;
 	}
-	function b() {
+	function y() {
 		let t = document.getElementById("gb-pm");
 		if (!t) return;
 		let n = (t) => {
@@ -8280,15 +8280,15 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
         <td class="small">${c}${t.last_sign_in_at ? `<br>כניסה אחרונה ${s(t.last_sign_in_at)}` : ""}</td>
         <td><div class="row">${t.label === "patient" ? `<button class="btn" data-manage="${t.user_id}">ניהול חשבון</button>` : ""}${t.gb_only ? l ? `<button class="btn ghost" data-invite="${t.user_id}">📨 הכנת הזמנה</button>` : t.signin_blocked ? "" : `<button class="btn ghost" data-link="${t.user_id}">${t.last_sign_in_at ? "🔗 קישור כניסה חדש" : "📨 שליחת הזמנה"}</button>` : ""}
         ${o ? "" : t.status === "active" ? `<button class="btn ghost" data-st="${t.user_id}|suspended">השהיה</button><button class="btn danger" data-st="${t.user_id}|revoked">ביטול גישה</button>` : `<button class="btn" data-st="${t.user_id}|active">הפעלה</button>`}</div></td></tr>`;
-		}, p = i.filter((e) => !e.gb_only), m = i.filter((e) => e.gb_only && !e.synthetic), h = i.filter((e) => e.gb_only && e.synthetic), g = (e) => `<div style="overflow-x:auto"><table><tr><th>משתתף</th><th>תפקיד</th><th>משפחה / מטופלים</th><th>גישה</th><th>התחברות</th><th></th></tr>${e.map(n).join("")}</table></div>`, y = `<h3>👤 חשבון הדמו שלך (${p.length})</h3><div class="small muted" style="margin-bottom:6px">נשאר פעיל עם כל הנתונים שלו. כניסה: דרך אורין קר (או "↩ חזרה לחשבון הדמו").</div>${g(p)}
+		}, p = i.filter((e) => !e.gb_only), m = i.filter((e) => e.gb_only && !e.synthetic), h = i.filter((e) => e.gb_only && e.synthetic), g = (e) => `<div style="overflow-x:auto"><table><tr><th>משתתף</th><th>תפקיד</th><th>משפחה / מטופלים</th><th>גישה</th><th>התחברות</th><th></th></tr>${e.map(n).join("")}</table></div>`, v = `<h3>👤 חשבון הדמו שלך (${p.length})</h3><div class="small muted" style="margin-bottom:6px">נשאר פעיל עם כל הנתונים שלו. כניסה: דרך אורין קר (או "↩ חזרה לחשבון הדמו").</div>${g(p)}
       <h3 style="margin-top:16px">🆕 משתמשים חדשים (${m.length})</h3><div class="small muted" style="margin-bottom:6px">חשבונות GlucoBuddy אישיים עם מחיצה נפרדת. מתחילים ריקים, אלא אם סומן "מלא נתוני ניסיון".</div>${m.length ? g(m) : "<div class=\"small muted\">עוד אין. לחצו \"🩸 פתיחת משתמש חדש: חולי סוכרת\".</div>"}
-      <details style="margin-top:16px"><summary class="small"><b>🧪 חשבונות ניסיון סינתטיים (${h.length})</b>: חסומים לכניסה, לבדיקות הפרדה בלבד</summary>${g(h)}</details>`, ee = a.map((t) => `<tr><td><b>${e.esc(t.name)}</b></td><td class="small">${(t.guardians || []).map(e.esc).join(", ") || "—"}</td><td>${t.has_login ? "<span class=\"pill p-ok\">יש</span>" : "<span class=\"pill p-gray\">אין</span>"}</td>
+      <details style="margin-top:16px"><summary class="small"><b>🧪 חשבונות ניסיון סינתטיים (${h.length})</b>: חסומים לכניסה, לבדיקות הפרדה בלבד</summary>${g(h)}</details>`, te = a.map((t) => `<tr><td><b>${e.esc(t.name)}</b></td><td class="small">${(t.guardians || []).map(e.esc).join(", ") || "—"}</td><td>${t.has_login ? "<span class=\"pill p-ok\">יש</span>" : "<span class=\"pill p-gray\">אין</span>"}</td>
       <td class="small">${t.synthetic_readings} סינתטיים${t.other_readings ? ` · <span class="pill p-warn">${t.other_readings} אחרים</span>` : ""}</td>
-      <td>${!t.synthetic_readings && !t.other_readings ? `<button class="btn ghost" data-seed="${t.id}">מלא נתוני ניסיון</button>` : ""}</td></tr>`).join(""), b = i.filter((e) => [
+      <td>${!t.synthetic_readings && !t.other_readings ? `<button class="btn ghost" data-seed="${t.id}">מלא נתוני ניסיון</button>` : ""}</td></tr>`).join(""), y = i.filter((e) => [
 			"doctor",
 			"dietitian",
 			"nurse"
-		].includes(e.label) && e.status === "active"), x = i.filter((e) => e.label === "parent" && e.status === "active");
+		].includes(e.label) && e.status === "active"), b = i.filter((e) => e.label === "parent" && e.status === "active");
 		t.innerHTML = `${d ? f : ""}${c ? `<div class="locked" style="margin-bottom:14px"><b>🔒 ${e.esc(c)}</b></div>` : ""}
     ${l ? "<div class=\"locked\" style=\"margin-bottom:14px\"><b>🧪 מצב ניסיון סגור</b><div class=\"small\" style=\"margin-top:4px\">GlucoBuddy חולקת כרגע פרויקט Supabase עם דליה, ובבדיקת ההפרדה נמצאה חשיפה אפשרית לחלק מטבלאות דליה. לכן עד ההפרדה לפרויקט עצמאי: נוצרים רק משתתפי ניסיון סינתטיים (‎@example.invalid), הכניסה שלהם חסומה בשרת (אין סיסמה, אין קישור, החשבון חסום ב-Auth), וההזמנות מוכנות ונרשמות אך לא נשלחות לאף אחד.</div></div>" : ""}
     ${u ? `<div class="card" style="margin-bottom:14px;border-color:var(--navy)"><h3>📨 הזמנה מוכנה — ${e.esc(u.name)}</h3>
@@ -8298,8 +8298,8 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
     ${!l && !o ? "<div class=\"card\" style=\"margin-bottom:14px\"><h3>איך פותחים משתמש ושולחים הזמנה</h3>\n      <ol class=\"small\" style=\"margin:0;padding-inline-start:18px\"><li>לחצו <b>🩸 פתיחת משתמש חדש: חולי סוכרת</b>, הזינו שם וכתובת דוא״ל, ולחצו <b>יצירה והפקת קישור</b>.</li>\n      <li>נפתח חשבון GlucoBuddy אישי עם מחיצה נפרדת, ומופיע <b>קישור הזמנה אישי</b>: שלחו אותו בדוא״ל או בוואטסאפ בלחיצה, או העתיקו.</li>\n      <li>המשתמש פותח את הקישור, בוחר סיסמה ונכנס. מאז הוא נכנס בכתובת האתר עם דוא״ל וסיסמה.</li>\n      <li>מעקב בטבלת המשתתפים: <span class=\"pill p-warn\">📨 הוזמן/ה · ממתין לכניסה ראשונה</span> ← <span class=\"pill p-ok\">✅ נכנס/ה</span>. קישור שפג או אבד: <b>📨 שליחת הזמנה</b> מפיק קישור חדש.</li></ol></div>" : ""}
     ${o ? `<div class="card" style="margin-bottom:14px;border-color:var(--navy)"><h3>📨 הזמנה אישית מוכנה — ${e.esc(o.name)}</h3>
       <div class="row"><input type="text" id="gb-linkbox" readonly value="${e.esc(o.url)}" style="flex:1;min-width:0" dir="ltr"><button class="btn" id="gb-copy">העתקה</button></div>
-      <div class="row" style="margin-top:8px">${o.email ? `<a class="btn" href="mailto:${encodeURIComponent(o.email)}?subject=%D7%94%D7%96%D7%9E%D7%A0%D7%94%20%D7%9C-GlucoBuddy%20AI&body=${encodeURIComponent(oe(o))}">✉️ שליחה בדוא״ל</a>` : ""}
-        <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(oe(o))}">💬 שליחה בוואטסאפ</a></div>
+      <div class="row" style="margin-top:8px">${o.email ? `<a class="btn" href="mailto:${encodeURIComponent(o.email)}?subject=%D7%94%D7%96%D7%9E%D7%A0%D7%94%20%D7%9C-GlucoBuddy%20AI&body=${encodeURIComponent(S(o))}">✉️ שליחה בדוא״ל</a>` : ""}
+        <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(S(o))}">💬 שליחה בוואטסאפ</a></div>
       <div class="small muted" style="margin-top:6px">הקישור חד-פעמי ובתוקף לזמן מוגבל. השליחה נעשית מהדוא״ל או מהוואטסאפ שלכם (המערכת לא שולחת בעצמה). בכניסה הראשונה המשתמש בוחר סיסמה. אם הקישור פג, לחצו שוב "📨 שליחת הזמנה" בטבלה.</div></div>` : ""}
     <div class="grid g2">
       <div class="card"><h3>➕ הוספת משתתף</h3>
@@ -8314,45 +8314,45 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
       <div class="card"><h3>🔗 שיוכים</h3>
         <div class="small muted">איש מקצוע רואה רק ילד שהוגדר לו כאן במפורש, ורק את התחומים שסומנו, עד תאריך התפוגה.</div>
         <div class="grid" style="gap:8px;margin-top:8px">
-          <label>איש מקצוע<br><select id="a-pro"><option value="">— בחירה —</option>${b.map((t) => `<option value="${t.user_id}">${e.esc(t.display_name)} · ${ka[t.label]}</option>`).join("")}</select></label>
-          <label>ילד<br><select id="a-kid">${_()}</select></label>${v("ag")}
+          <label>איש מקצוע<br><select id="a-pro"><option value="">— בחירה —</option>${y.map((t) => `<option value="${t.user_id}">${e.esc(t.display_name)} · ${ka[t.label]}</option>`).join("")}</select></label>
+          <label>ילד<br><select id="a-kid">${_()}</select></label>${ee("ag")}
           <div class="row"><button class="btn" id="a-save">שיוך / עדכון הרשאות</button></div>
           <hr style="border:0;border-top:1px solid var(--line);width:100%">
-          <label>הורה נוסף למשפחה קיימת<br><select id="g-par"><option value="">— הורה —</option>${x.map((t) => `<option value="${t.user_id}">${e.esc(t.display_name)}</option>`).join("")}</select></label>
+          <label>הורה נוסף למשפחה קיימת<br><select id="g-par"><option value="">— הורה —</option>${b.map((t) => `<option value="${t.user_id}">${e.esc(t.display_name)}</option>`).join("")}</select></label>
           <label>ילד<br><select id="g-kid">${_()}</select></label>
           <div class="row"><button class="btn ghost" id="g-add">הוספה למשפחה</button><button class="btn danger" id="g-del">הסרה מהמשפחה</button></div>
         </div></div>
     </div>
-    <div class="card" style="margin-top:14px">${y}</div>
-    <div class="card" style="margin-top:14px"><h3>משפחות (${a.length})</h3><div style="overflow-x:auto"><table><tr><th>ילד</th><th>הורים</th><th>כניסת ילד</th><th>נתונים</th><th></th></tr>${ee}</table></div>
+    <div class="card" style="margin-top:14px">${v}</div>
+    <div class="card" style="margin-top:14px"><h3>משפחות (${a.length})</h3><div style="overflow-x:auto"><table><tr><th>ילד</th><th>הורים</th><th>כניסת ילד</th><th>נתונים</th><th></th></tr>${te}</table></div>
       <div class="small muted" style="margin-top:6px">כל משפחה מופרדת במסד הנתונים: הורה רואה רק את ילדיו, ילד רק את עצמו ורק מה שהותר לו, אנשי מקצוע רק מטופלים ששויכו במפורש. הבדיקה נעשית בשרת (RLS), גם בגישה ישירה ל-API.</div></div>`, re();
 	}
-	function x() {
+	function b() {
 		let e = G("n-label").value, t = G("n-extra");
 		t.innerHTML = e === "patient" ? "<div class=\"card\" style=\"background:var(--sky-l)\"><b>חשבון אישי של חולה סוכרת</b><div class=\"small\" style=\"margin-top:4px\">נוצרת מחיצה אישית ונפרדת עם הנתונים וההגדרות שלו. המשתתף הוא מנהל החשבון: יוכל להוסיף ילד / מטופל, להזמין הורה נוסף ואנשי מקצוע (רופא, דיאטנית, אחות), ולקבוע מה כל אחד רואה: מדידות סוכר, יומן אכילה, דפוסים, דוחות ופעילות גופנית.</div></div>\n        <label class=\"small\"><input type=\"checkbox\" id=\"n-seed\"> מלא 14 ימי נתוני ניסיון סינתטיים (לא מסומן = חשבון ריק, כמו לקוח חדש)</label>" : e === "parent" ? `<div class="row small"><label><input type="radio" name="n-mode" value="new" checked> משפחה חדשה (מחיצה נפרדת)</label><label><input type="radio" name="n-mode" value="join"> הצטרפות למשפחה קיימת</label></div>
         <div id="n-new"><label>שם הילד במשפחה החדשה (נתוני ניסיון)<br><input type="text" id="n-child" style="width:100%" maxlength="80" placeholder="למשל: דני (ניסיון)"></label><label class="small"><input type="checkbox" id="n-seed" checked> מלא 14 ימי נתוני ניסיון סינתטיים</label></div>
         <div id="n-join" style="display:none"><label>משפחה (לפי שם הילד)<br><select id="n-kid">${_()}</select></label></div>` : e === "child" ? `<div class="row small"><label><input type="radio" name="n-mode" value="join" checked> ילד במשפחה קיימת</label><label><input type="radio" name="n-mode" value="new"> מחיצה אישית (ללא משפחה)</label></div>
         <div id="n-join"><label>הילד במשפחה<br><select id="n-kid">${_()}</select></label></div>
-        <div id="n-new" style="display:none"><label class="small"><input type="checkbox" id="n-seed" checked> מלא 14 ימי נתוני ניסיון סינתטיים</label></div>` : `<label>מטופל ראשון (אפשר גם אחר כך)<br><select id="n-kid">${_()}</select></label>${v("ng")}`;
+        <div id="n-new" style="display:none"><label class="small"><input type="checkbox" id="n-seed" checked> מלא 14 ימי נתוני ניסיון סינתטיים</label></div>` : `<label>מטופל ראשון (אפשר גם אחר כך)<br><select id="n-kid">${_()}</select></label>${ee("ng")}`;
 	}
-	let te = () => document.querySelector("input[name=\"n-mode\"]:checked")?.value || "";
-	function ne() {
+	let ne = () => document.querySelector("input[name=\"n-mode\"]:checked")?.value || "";
+	function x() {
 		document.querySelectorAll("input[name=\"n-mode\"]").forEach((e) => e.onchange = () => {
-			let e = te();
+			let e = ne();
 			G("n-new") && (G("n-new").style.display = e === "new" ? "" : "none"), G("n-join") && (G("n-join").style.display = e === "join" ? "" : "none");
 		});
 	}
 	function re() {
-		x(), ne(), G("n-label").onchange = () => {
-			x(), ne();
+		b(), x(), G("n-label").onchange = () => {
+			b(), x();
 		};
 		let t = G("gb-top-patient");
 		t && (t.onclick = () => G("gb-new-patient").onclick()), G("gb-new-patient").onclick = () => {
-			G("n-label").value = "patient", x(), ne(), G("n-name").focus(), G("gb-new").scrollIntoView({ block: "nearest" });
+			G("n-label").value = "patient", b(), x(), G("n-name").focus(), G("gb-new").scrollIntoView({ block: "nearest" });
 		}, document.querySelectorAll("[data-manage]").forEach((e) => e.onclick = () => ie(e.dataset.manage));
 		let n = G("gb-manage-close");
 		n && (n.onclick = () => {
-			d = "", b();
+			d = "", y();
 		});
 		let r = G("gb-copy");
 		r && (r.onclick = async () => {
@@ -8373,8 +8373,8 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
 				label: n
 			};
 			i.email = i.contact;
-			let a = te(), c = "";
-			if (n === "patient" ? c = "מחיצה אישית (מנהל/ת החשבון)" : n === "parent" && a === "new" ? (i.new_child_name = (G("n-child")?.value || "").trim(), c = i.new_child_name ? `משפחה חדשה: ${i.new_child_name}` : "ללא ילד עדיין") : n === "child" && a === "new" ? (i.personal = !0, c = "מחיצה אישית") : (i.child_id = G("n-kid")?.value || null, c = i.child_id ? g(i.child_id) : "—", n !== "parent" && n !== "child" && (i.grants = y("ng"), i.days = Number(G("ng-days")?.value || 30), i.child_id && (c = `מטופל: ${c} (${i.grants.length} הרשאות, ${i.days} ימים)`))), (n === "parent" && a === "join" || n === "child" && a === "join") && !i.child_id) return s = !1, e.toast("בחרו משפחה");
+			let a = ne(), c = "";
+			if (n === "patient" ? c = "מחיצה אישית (מנהל/ת החשבון)" : n === "parent" && a === "new" ? (i.new_child_name = (G("n-child")?.value || "").trim(), c = i.new_child_name ? `משפחה חדשה: ${i.new_child_name}` : "ללא ילד עדיין") : n === "child" && a === "new" ? (i.personal = !0, c = "מחיצה אישית") : (i.child_id = G("n-kid")?.value || null, c = i.child_id ? g(i.child_id) : "—", n !== "parent" && n !== "child" && (i.grants = v("ng"), i.days = Number(G("ng-days")?.value || 30), i.child_id && (c = `מטופל: ${c} (${i.grants.length} הרשאות, ${i.days} ימים)`))), (n === "parent" && a === "join" || n === "child" && a === "join") && !i.child_id) return s = !1, e.toast("בחרו משפחה");
 			try {
 				let t = await p(i);
 				if (t.child_id && (a === "new" || n === "patient") && G("n-seed")?.checked) try {
@@ -8397,11 +8397,11 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
 			} catch (e) {
 				h(e);
 			}
-			s = !1, await S();
+			s = !1, await C();
 		}, document.querySelectorAll("[data-link]").forEach((e) => e.onclick = async () => {
 			let t = i.find((t) => t.user_id === e.dataset.link);
 			try {
-				await ae(e.dataset.link, t?.display_name || ""), b();
+				await ae(e.dataset.link, t?.display_name || ""), y();
 			} catch (e) {
 				h(e);
 			}
@@ -8420,7 +8420,7 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
 			} catch (e) {
 				h(e);
 			}
-			S();
+			C();
 		}), document.querySelectorAll("[data-st]").forEach((t) => t.onclick = async () => {
 			let [n, r] = t.dataset.st.split("|"), a = i.find((e) => e.user_id === n);
 			if (r !== "revoked" || confirm(`לבטל את הגישה של ${a?.display_name}? הגישה תיחסם מיד.`)) {
@@ -8432,7 +8432,7 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
 				} catch (e) {
 					h(e);
 				}
-				S();
+				C();
 			}
 		}), document.querySelectorAll("[data-revg]").forEach((t) => t.onclick = async () => {
 			let [n, r] = t.dataset.revg.split("|");
@@ -8445,7 +8445,7 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
 				} catch (e) {
 					h(e);
 				}
-				S();
+				C();
 			}
 		}), document.querySelectorAll("[data-seed]").forEach((t) => t.onclick = async () => {
 			t.setAttribute("disabled", "");
@@ -8457,7 +8457,7 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
 			} catch (e) {
 				h(e);
 			}
-			S();
+			C();
 		}), G("a-save").onclick = async () => {
 			let t = G("a-pro").value, n = G("a-kid").value;
 			if (!t || !n) return e.toast("בחרו איש מקצוע וילד");
@@ -8465,14 +8465,14 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
 				let r = await m("gb_admin_set_grants", {
 					p_user: t,
 					p_child: n,
-					p_grants: y("ag"),
+					p_grants: v("ag"),
 					p_days: Number(G("ag-days").value || 30)
 				});
 				e.toast(`נשמרו ${r} הרשאות`);
 			} catch (e) {
 				h(e);
 			}
-			S();
+			C();
 		};
 		let a = async (t) => {
 			let n = G("g-par").value, r = G("g-kid").value;
@@ -8486,7 +8486,7 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
 			} catch (e) {
 				h(e);
 			}
-			S();
+			C();
 		};
 		G("g-add").onclick = () => a(!0), G("g-del").onclick = () => a(!1);
 	}
@@ -8514,7 +8514,7 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
       <tr><th>גישה</th><td><span class="pill ${(Aa[n.status] || ["", "p-gray"])[1]}">${(Aa[n.status] || [n.status])[0]}</span></td></tr></table>
       <h3 style="margin-top:12px">המחיצה והצוות שהמשתתף מנהל</h3>
       <div style="overflow-x:auto"><table><tr><th>רשומה</th><th>מנהלים / הורים</th><th>אנשי מקצוע והרשאות</th></tr>${o.join("")}</table></div>
-      <div class="small muted" style="margin-top:6px">המשתתף מנהל את הצוות בעצמו, בלשונית "הרשאות ושיתוף" בחשבון שלו: הוספת ילד / מטופל, הזמנת הורה נוסף ואנשי מקצוע, ובחירת מה כל אחד רואה. ההזמנות שלו מוכנות ולא נשלחות כל עוד הכניסה חסומה.</div></div>`, b(), document.getElementById("gb-pm")?.scrollIntoView({ block: "start" });
+      <div class="small muted" style="margin-top:6px">המשתתף מנהל את הצוות בעצמו, בלשונית "הרשאות ושיתוף" בחשבון שלו: הוספת ילד / מטופל, הזמנת הורה נוסף ואנשי מקצוע, ובחירת מה כל אחד רואה. ההזמנות שלו מוכנות ולא נשלחות כל עוד הכניסה חסומה.</div></div>`, y(), document.getElementById("gb-pm")?.scrollIntoView({ block: "start" });
 	}
 	async function ae(e, t) {
 		let n = await p({
@@ -8527,10 +8527,10 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
 			url: `${location.origin}${location.pathname}?join=${encodeURIComponent(n.token_hash)}`
 		};
 	}
-	function oe(e) {
+	function S(e) {
 		return `שלום ${e.name},\nהוזמנת להצטרף ל-GlucoBuddy AI (סביבת ניסיון).\nלכניסה ובחירת סיסמה: ${e.url}\nהקישור אישי, חד-פעמי ובתוקף לזמן מוגבל.`;
 	}
-	async function S() {
+	async function C() {
 		try {
 			[i, a] = await Promise.all([m("gb_admin_list_participants"), m("gb_admin_list_children")]), c = "";
 		} catch (e) {
@@ -8541,11 +8541,11 @@ function Ra({ D: e, cfg: t, sb: n, meId: r }) {
 		} catch {
 			l = !0;
 		}
-		b();
+		y();
 	}
 	return {
-		view: ee,
-		load: S
+		view: te,
+		load: C
 	};
 }
 // live/team.ts
@@ -8844,7 +8844,7 @@ function Ka({ D: e, cfg: t, sb: n, adminName: r, onView: i }) {
 				d(t);
 			}
 		});
-		let v = (e) => i({
+		let ee = (e) => i({
 			uid: t,
 			name: a.display_name,
 			session: e,
@@ -8854,14 +8854,14 @@ function Ka({ D: e, cfg: t, sb: n, adminName: r, onView: i }) {
 			let n = String(o("sp-reason").value || "").trim();
 			if (n.length < 5) return e.toast("נא לכתוב סיבה (5 תווים לפחות)");
 			try {
-				v(await s("gb_support_start", {
+				ee(await s("gb_support_start", {
 					p_owner: t,
 					p_reason: n
 				}));
 			} catch (n) {
 				e.toast(/no_customer_consent/.test(n.message) ? "אין הסכמת לקוח בתוקף" : "לא בוצע: " + n.message), d(t);
 			}
-		}), o("sp-continue") && (o("sp-continue").onclick = () => v(f.session.id)), o("sp-end") && (o("sp-end").onclick = async () => {
+		}), o("sp-continue") && (o("sp-continue").onclick = () => ee(f.session.id)), o("sp-end") && (o("sp-end").onclick = async () => {
 			try {
 				await s("gb_support_end", { p_session: f.session.id });
 			} catch {}
@@ -9140,7 +9140,7 @@ async function So() {
 async function $() {
 	if (await So()) return;
 	let e = new URLSearchParams(location.search).get("join");
-	if (e) return Do(e);
+	if (e) return Ao(e);
 	let t = new URLSearchParams(location.search).get("account");
 	if (t) return Za({
 		D: J,
@@ -9151,7 +9151,7 @@ async function $() {
 	let { data: { session: n } } = await Y.auth.getSession();
 	X = Y, eo = !1;
 	let r = await $a.auth.getSession();
-	if (to = !!r.data.session, !n && r.data.session && (n = r.data.session, X = $a, eo = !0), !n) return Eo();
+	if (to = !!r.data.session, !n && r.data.session && (n = r.data.session, X = $a, eo = !0), !n) return ko();
 	Q = n.user.id;
 	let i = await X.rpc("gb_feature_state");
 	if (i.error) return vo("לא ניתן לאמת את מצב המערכת", "החיבור למסד הנתונים של GlucoBuddy אינו זמין כרגע, ולכן המערכת מוצגת ככבויה. הגישה למידע חסומה.");
@@ -9165,7 +9165,7 @@ async function $() {
 	let s = new URLSearchParams(location.search).get("support");
 	if (s) {
 		if (!po) return vo("אין הרשאה", "ניהול חשבון לקוח מותר למנהל־על מורשה בלבד. ההרשאה נבדקת בשרת.", !1);
-		if (!Z || Z.uid !== s) return Z = null, Oo.manage(s);
+		if (!Z || Z.uid !== s) return Z = null, jo.manage(s);
 	} else Z = null;
 	if (!Z && !ro && (i.data?.label === "parent" || i.data?.label === "patient")) {
 		let e = await X.rpc("gb_my_pending_offers");
@@ -9222,7 +9222,7 @@ async function $() {
 		};
 	}
 	J.setClock(h, g);
-	let _ = l.map((e) => e.id), [v, y, ee, b] = _.length ? await Promise.all([
+	let _ = l.map((e) => e.id), [ee, v, te, y] = _.length ? await Promise.all([
 		X.from("gb_events").select("id,child_id,type,occurred_at,payload,status,on_behalf,reported_by").in("child_id", _).gte("occurred_at", m.toISOString()).order("occurred_at"),
 		X.from("care_team_permissions").select("child_id,user_id,domain,action,expires_at,revoked_at").in("child_id", _),
 		X.from("gb_insulin_entries").select("child_id,units_delivered,kind,delivered_at").in("child_id", _).gte("delivered_at", m.toISOString()).order("delivered_at"),
@@ -9232,9 +9232,9 @@ async function $() {
 		{ data: [] },
 		{ data: [] },
 		{ data: [] }
-	];
-	J.state.events = (v.data || []).map(xo), J.state.grants = {};
-	for (let e of y.data || []) {
+	], b = (ee.data || []).filter((e) => e.status !== "rejected" && !e.payload?.cancelled);
+	J.state.events = b.map(xo), J.state.grants = {};
+	for (let e of v.data || []) {
 		let t = J.state.grants[e.user_id] ||= {
 			childId: e.child_id,
 			label: "איש מקצוע",
@@ -9244,11 +9244,11 @@ async function $() {
 		};
 		t.perms[`${e.domain}.${e.action}`] = 1;
 	}
-	o.key === "parent" && await ko.loadGrants(_), J.state.gbFlags = Object.fromEntries(l.map((e) => [e.id, {
+	o.key === "parent" && await Mo.loadGrants(_), J.state.gbFlags = Object.fromEntries(l.map((e) => [e.id, {
 		showSugar: !!e.show_sugar,
 		childCanEdit: !!e.child_can_edit
 	}])), J.state.insulinBy = {};
-	for (let e of ee.data || []) {
+	for (let e of te.data || []) {
 		let t = new Date(e.delivered_at);
 		(J.state.insulinBy[e.child_id] ||= []).push({
 			t: `${lo(t.getHours())}:${lo(t.getMinutes())}`,
@@ -9257,7 +9257,7 @@ async function $() {
 		});
 	}
 	J.state.notes = [];
-	let x = {
+	let ne = {
 		support_session_started: "מנהל המערכת פתח צפייה לצורך תמיכה (קריאה בלבד)",
 		support_viewed: "צפייה במסך במצב תמיכה",
 		support_session_ended: "צפיית התמיכה הסתיימה",
@@ -9265,29 +9265,44 @@ async function $() {
 		support_consent_revoked: "בוטלה גישת תמיכה",
 		additional_account_accepted: "נפתח חשבון נוסף (באישורך)"
 	};
-	J.state.audit = (b.data || []).map((e) => ({
+	J.state.audit = (y.data || []).map((e) => ({
 		at: new Date(e.at).toLocaleString("he-IL"),
 		actor: e.actor_id === Q ? a.data.display_name : /^support_(session|viewed)/.test(e.what) ? "מנהל המערכת (תמיכה)" : "—",
 		role: "",
 		child: J.CHILDREN[e.child_id]?.name || "—",
-		action: x[e.what] || e.what,
+		action: ne[e.what] || e.what,
 		result: "הותר"
 	}));
-	let te = l[0]?.id;
-	J.state.sport = Object.fromEntries(_.map((e) => [e, {
-		active: !1,
-		since: null
-	}])), J.state.sleep = Object.fromEntries(_.map((e) => [e, {
-		active: !1,
-		since: null
-	}])), te && (J.state.childSettings.showSugar = !!l[0].show_sugar, J.state.childSettings.childCanEdit = !!l[0].child_can_edit);
-	let ne = J.PARENT_TABS, re = ne.findIndex((e) => e.k === "participants");
-	Z && re >= 0 ? ne.splice(re, 1) : !Z && po && o.key === "parent" && re < 0 && ne.push({
+	let x = l[0]?.id, re = (e) => {
+		let t = new Date(e);
+		return `${lo(t.getHours())}:${lo(t.getMinutes())}`;
+	}, ie = (e, t) => b.filter((n) => n.child_id === e && t(n)).pop();
+	J.state.sport = Object.fromEntries(_.map((e) => {
+		let t = ie(e, (e) => e.type === "activity" && /^(התחיל|סיים) ספורט/.test(e.payload?.text || ""));
+		return [e, t && /^התחיל ספורט/.test(t.payload.text) ? {
+			active: !0,
+			since: re(t.occurred_at)
+		} : {
+			active: !1,
+			since: null
+		}];
+	})), J.state.sleep = Object.fromEntries(_.map((e) => {
+		let t = ie(e, (e) => e.type === "sleep_start" || e.type === "sleep_end");
+		return [e, t?.type === "sleep_start" ? {
+			active: !0,
+			since: re(t.occurred_at)
+		} : {
+			active: !1,
+			since: null
+		}];
+	})), x && (J.state.childSettings.showSugar = !!l[0].show_sugar, J.state.childSettings.childCanEdit = !!l[0].child_can_edit);
+	let ae = J.PARENT_TABS, S = ae.findIndex((e) => e.k === "participants");
+	Z && S >= 0 ? ae.splice(S, 1) : !Z && po && o.key === "parent" && S < 0 && ae.push({
 		k: "participants",
 		n: "ניהול משתתפים",
 		ic: "👥"
-	}), Z && J.state.adultTab.parent === "participants" && (J.state.adultTab.parent = "overview"), ho = y.data || [], mo = o.key === "parent" || o.key === "child" ? [] : [...new Set(ho.filter((e) => e.user_id === Q && !e.revoked_at && new Date(e.expires_at) > u).map((e) => e.child_id))], mo.length > 1 && go(mo.includes(J.state.gbPatient) ? J.state.gbPatient : mo[0], ho);
-	let ie = l.find((e) => e.user_id === Q)?.id;
+	}), Z && J.state.adultTab.parent === "participants" && (J.state.adultTab.parent = "overview"), ho = v.data || [], mo = o.key === "parent" || o.key === "child" ? [] : [...new Set(ho.filter((e) => e.user_id === Q && !e.revoked_at && new Date(e.expires_at) > u).map((e) => e.child_id))], mo.length > 1 && go(mo.includes(J.state.gbPatient) ? J.state.gbPatient : mo[0], ho);
+	let C = l.find((e) => e.user_id === Q)?.id;
 	if (J.USERS[o.key] = {
 		id: Q,
 		name: Z ? Z.name : a.data.display_name,
@@ -9295,14 +9310,14 @@ async function $() {
 		role: o.key === "diet" ? "dietitian" : o.key,
 		icon: o.icon,
 		children: _,
-		childId: ie || te
-	}, J.state.current = o.key, J.state.parentChild = _.includes(J.state.parentChild) ? J.state.parentChild : te, wo = "", o.key !== "parent" && o.key !== "child" && !J.state.grants[Q] && (J.state.grants[Q] = {
-		childId: te,
+		childId: C || x
+	}, J.state.current = o.key, J.state.parentChild = _.includes(J.state.parentChild) ? J.state.parentChild : x, wo = "", o.key !== "parent" && o.key !== "child" && !J.state.grants[Q] && (J.state.grants[Q] = {
+		childId: x,
 		label: a.data.display_name,
 		expires: "1970-01-01",
 		revoked: !0,
 		perms: {}
-	}), !te) return vo("אין עדיין ילדים", "לא נמצאו ילדים המשויכים למשתמש שלך.");
+	}), !x) return vo("אין עדיין ילדים", "לא נמצאו ילדים המשויכים למשתמש שלך.");
 	J.render();
 }
 var Co = {
@@ -9310,12 +9325,13 @@ var Co = {
 	addEvent: K.addEvent,
 	lastValueCard: K.lastValueCard,
 	kpis: K.kpis,
-	render: K.render
+	render: K.render,
+	openApprove: K.openApprove
 };
 K.renderSwitcher = () => {
 	let e = document.getElementById("switcher"), t = J.USERS[J.state.current];
 	if (Z) {
-		e.innerHTML = `<button aria-pressed="true">🛡️ ${J.esc(Z.name)} · צפייה כמנהל־על</button><button class="cov-btn" id="gb-sp-end">סיום צפייה</button><a class="cov-btn" href="${Oo.usersUrl}" style="text-decoration:none">↩ ניהול המשתמשים</a>`, document.getElementById("gb-sp-end").onclick = async () => {
+		e.innerHTML = `<button aria-pressed="true">🛡️ ${J.esc(Z.name)} · צפייה כמנהל־על</button><button class="cov-btn" id="gb-sp-end">סיום צפייה</button><a class="cov-btn" href="${jo.usersUrl}" style="text-decoration:none">↩ ניהול המשתמשים</a>`, document.getElementById("gb-sp-end").onclick = async () => {
 			try {
 				await X.rpc("gb_support_end", { p_session: Z.session });
 			} catch {}
@@ -9350,15 +9366,15 @@ K.renderSwitcher = () => {
 };
 var wo = "";
 K.render = () => {
-	J.state.current === "parent" && J.state.gbFlags && wo !== J.state.parentChild && J.state.gbFlags[J.state.parentChild] && (wo = J.state.parentChild, Object.assign(J.state.childSettings, J.state.gbFlags[J.state.parentChild])), Co.render();
+	To && J.state.childScreen !== "sportType" && Do(), J.state.current === "parent" && J.state.gbFlags && wo !== J.state.parentChild && J.state.gbFlags[J.state.parentChild] && (wo = J.state.parentChild, Object.assign(J.state.childSettings, J.state.gbFlags[J.state.parentChild])), Co.render();
 	let e = J.USERS[J.state.current];
 	document.title = `GlucoBuddy AI — ${e ? e.name : ""} (STAGING)`;
 	let t = document.getElementById("main");
 	if (t && e && e.role !== "parent" && e.role !== "child" && mo.length > 1 && (t.insertAdjacentHTML("afterbegin", `<div class="kid-chips" aria-label="בחירת מטופל">${mo.map((e) => `<button data-gbpatient="${e}" aria-pressed="${J.state.gbPatient === e}">${J.CHILDREN[e]?.ic || "🧒"} ${J.esc(J.CHILDREN[e]?.name || "")}</button>`).join("")}</div>`), t.querySelectorAll("[data-gbpatient]").forEach((e) => e.onclick = () => {
 		go(e.dataset.gbpatient, ho), K.render();
-	})), t && e?.role === "parent" && J.state.adultTab.parent === "participants" && (t.querySelector(".kid-chips")?.remove(), Ao.load()), Z) {
+	})), t && e?.role === "parent" && J.state.adultTab.parent === "participants" && (t.querySelector(".kid-chips")?.remove(), No.load()), Z) {
 		let e = document.getElementById("app");
-		e && !document.getElementById("gb-support-banner") && e.insertAdjacentHTML("afterbegin", Oo.banner(Z.name, " <b>מצב צפייה: קריאה בלבד.</b>"));
+		e && !document.getElementById("gb-support-banner") && e.insertAdjacentHTML("afterbegin", jo.banner(Z.name, " <b>מצב צפייה: קריאה בלבד.</b>"));
 		let t = J.state.adultTab.parent || "overview";
 		no !== t && (no = t, X.rpc("gb_support_log_view", {
 			p_session: Z.session,
@@ -9366,7 +9382,7 @@ K.render = () => {
 		}).then((e) => {
 			e.error && (J.toast("תם זמן הצפייה"), Z = null, $());
 		}));
-	} else t && e?.role === "parent" && J.state.adultTab.parent === "perms" && (ko.decorate(), Xa({
+	} else t && e?.role === "parent" && J.state.adultTab.parent === "perms" && (Mo.decorate(), Xa({
 		D: J,
 		sb: () => X,
 		anchor: document.getElementById("gb-addchild")
@@ -9380,39 +9396,74 @@ K.render = () => {
 	let t = Co.addEvent(e);
 	if (!t) return t;
 	let n = so[t.kind];
-	if (!n) return J.state.events = J.state.events.filter((e) => e !== t), J.toast("סוג דיווח זה עדיין לא נשמר במסד הנתונים — לא נשמר"), t;
-	let r = {
-		text: t.text,
-		ic: t.ic
+	return n ? t.kind === "sport" && t.text === "התחיל ספורט" ? (t.deferred = !0, t.at = (/* @__PURE__ */ new Date()).toISOString(), To = t, t) : (Eo(t, n), t) : (J.state.events = J.state.events.filter((e) => e !== t), J.toast("סוג דיווח זה עדיין לא נשמר במסד הנתונים — לא נשמר"), t);
+};
+var To = null;
+function Eo(e, t) {
+	let n = {
+		text: e.text,
+		ic: e.ic
 	};
-	return t.carbs != null && (r.carbs_g = t.carbs), t.food && (r.food = t.food, r.qty = t.qty), X.from("gb_events").insert({
-		child_id: t.childId,
-		type: n,
-		occurred_at: (/* @__PURE__ */ new Date()).toISOString(),
-		payload: r
-	}).select("id,status").single().then((e) => {
-		e.error ? (J.state.events = J.state.events.filter((e) => e !== t), J.toast("לא נשמר: " + e.error.message), K.render()) : (t.dbId = e.data.id, t.status = co[e.data.status] || t.status, t.pending = e.data.status === "pending");
-	}), t;
-}, K.__gbLive = { approveEvent(e) {
-	if (Z) {
-		J.toast("מצב תמיכה: קריאה בלבד."), $();
-		return;
-	}
-	let t = e.dbId || e.id;
-	X.from("gb_events").update({
-		status: "approved",
-		payload: {
+	e.carbs != null && (n.carbs_g = e.carbs), e.food && (n.food = e.food, n.qty = e.qty), e.saved = X.from("gb_events").insert({
+		child_id: e.childId,
+		type: t,
+		occurred_at: e.at || (/* @__PURE__ */ new Date()).toISOString(),
+		payload: n
+	}).select("id,status").single().then((t) => t.error ? (J.state.events = J.state.events.filter((t) => t !== e), J.toast("לא נשמר: " + t.error.message), K.render(), !1) : (e.dbId = t.data.id, e.status = co[t.data.status] || e.status, e.pending = t.data.status === "pending", !0));
+}
+function Do() {
+	let e = To;
+	To = null, e && e.deferred && (e.deferred = !1, Eo(e, "activity"));
+}
+K.__gbLive = {
+	approveEvent(e) {
+		if (Z) {
+			J.toast("מצב תמיכה: קריאה בלבד."), $();
+			return;
+		}
+		let t = e.dbId || e.id;
+		X.from("gb_events").update({
+			status: "approved",
+			payload: {
+				text: e.text,
+				ic: e.ic,
+				carbs_g: e.carbs,
+				food: e.food,
+				qty: e.qty
+			}
+		}).eq("id", t).select("id").single().then((e) => {
+			e.error && (J.toast("האישור לא נשמר: " + e.error.message), $());
+		});
+	},
+	sportChosen() {
+		Do();
+	},
+	async cancelEvent(e) {
+		if (Z) return J.toast("מצב תמיכה: קריאה בלבד."), !1;
+		if (!e) return !1;
+		if (e.deferred) return e.deferred = !1, To = null, !0;
+		if (e.saved && !await e.saved) return !0;
+		let t = e.dbId || e.id, n = J.state.current === "child" && !J.state.proxy ? await X.from("gb_events").update({ payload: {
 			text: e.text,
 			ic: e.ic,
-			carbs_g: e.carbs,
-			food: e.food,
-			qty: e.qty
-		}
-	}).eq("id", t).select("id").single().then((e) => {
-		e.error && (J.toast("האישור לא נשמר: " + e.error.message), $());
+			...e.carbs == null ? {} : { carbs_g: e.carbs },
+			...e.food ? {
+				food: e.food,
+				qty: e.qty
+			} : {},
+			cancelled: !0,
+			cancelled_at: (/* @__PURE__ */ new Date()).toISOString()
+		} }).eq("id", t).select("id").single() : await X.from("gb_events").update({ status: "rejected" }).eq("id", t).select("id").single();
+		return n.error ? (J.toast("הביטול לא נשמר: " + n.error.message), !1) : (J.state.events = J.state.events.filter((t) => t !== e), !0);
+	}
+}, K.openApprove = (e) => {
+	let t = J.state.events.find((t) => t.id === e || t.dbId === e);
+	if (!t || t.kind === "meal") return Co.openApprove(e);
+	Z ? J.toast("מצב תמיכה: קריאה בלבד.") : X.from("gb_events").update({ status: "approved" }).eq("id", t.dbId || t.id).select("id").single().then((e) => {
+		e.error ? J.toast("האישור לא נשמר: " + e.error.message) : (t.pending = !1, t.status = "מאושר", J.toast("הדיווח אושר"), K.render());
 	});
-} };
-var To = {
+};
+var Oo = {
 	"notes.add": "הוספת הערות",
 	"gallery.edit": "עריכת מאגר המאכלים",
 	"reports.export": "ייצוא דוחות",
@@ -9420,33 +9471,33 @@ var To = {
 };
 K.guarded = (e, t, n, r) => {
 	if (Z) return J.toast("מצב תמיכה: קריאה בלבד. לא ניתן לשנות נתונים או הרשאות מכאן."), K.render(), !1;
-	let i = To[`${e}.${t}`];
+	let i = Oo[`${e}.${t}`];
 	if (i) return J.toast(`${i}: עדיין לא מחובר למסד הנתונים ב-STAGING — לא נשמר שינוי`), K.render(), !1;
 	let a = Co.guarded(e, t, n, r);
 	return a && `${e}.${t}` == "users.users" && J.state.current === "parent" && (J.state.gbFlags && (J.state.gbFlags[J.state.parentChild] = {
 		showSugar: !!J.state.childSettings.showSugar,
 		childCanEdit: !!J.state.childSettings.childCanEdit
-	}), ko.schedulePersist()), a;
+	}), Mo.schedulePersist()), a;
 };
-function Eo() {
+function ko() {
 	return Ia({
 		D: J,
 		cfg: q,
 		gbAuth: Y,
-		onDone: () => Po()
+		onDone: () => Lo()
 	});
 }
-function Do(e) {
+function Ao(e) {
 	return La({
 		D: J,
 		gbAuth: Y,
 		hash: e,
 		onDone: () => {
-			history.replaceState(null, "", location.pathname), Po();
+			history.replaceState(null, "", location.pathname), Lo();
 		}
 	});
 }
-var Oo = Ka({
+var jo = Ka({
 	D: J,
 	cfg: q,
 	sb: () => X,
@@ -9454,20 +9505,20 @@ var Oo = Ka({
 	onView: (e) => {
 		Z = e, no = "", J.state.parentChild = e.records[0], J.state.adultTab.parent = "overview", $();
 	}
-}), ko = Ua({
+}), Mo = Ua({
 	D: J,
 	sb: () => X,
 	reboot: () => $()
-}), Ao = Ra({
+}), No = Ra({
 	D: J,
 	cfg: q,
 	sb: () => X,
 	meId: () => Q,
 	viaOrin: () => eo
 });
-K.__gbLive.participantsView = () => Ao.view();
-var jo = 25e3, Mo = 0;
-function No(e, t) {
+K.__gbLive.participantsView = () => No.view();
+var Po = 25e3, Fo = 0;
+function Io(e, t) {
 	let n = document.getElementById("app"), r = document.getElementById("switcher");
 	r && (r.innerHTML = ""), document.title = "GlucoBuddy AI", n.innerHTML = `<div style="max-width:560px;margin:40px auto;padding:0 16px"><div class="card" id="gb-fail"><h2 style="margin-top:0">${e ? "הטעינה נמשכת יותר מהרגיל" : "לא הצלחנו לטעון את GlucoBuddy"}</h2>
     <p>${e ? "השרת לא ענה בזמן. ייתכן שהחיבור לאינטרנט חלש כרגע." : "אירעה שגיאה בזמן הטעינה."} הנתונים שלך לא נפגעו.</p>
@@ -9479,16 +9530,16 @@ function No(e, t) {
 		location.reload();
 	};
 }
-async function Po() {
-	let e = ++Mo, t = !1, n = setTimeout(() => {
-		!t && e === Mo && No(!0, "");
-	}, jo);
+async function Lo() {
+	let e = ++Fo, t = !1, n = setTimeout(() => {
+		!t && e === Fo && Io(!0, "");
+	}, Po);
 	try {
 		await $();
 	} catch (t) {
-		e === Mo && No(!1, String(t?.message || t).slice(0, 200));
+		e === Fo && Io(!1, String(t?.message || t).slice(0, 200));
 	} finally {
 		t = !0, clearTimeout(n);
 	}
 }
-Po();
+Lo();
