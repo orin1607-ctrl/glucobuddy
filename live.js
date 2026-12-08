@@ -8901,8 +8901,43 @@ async function Ya({ D: e, sb: t, anchor: n }) {
 	let l = document.getElementById("gb-consent-off");
 	l && (l.onclick = () => s(0));
 }
+async function Xa({ D: e, gbAuth: t, key: n, onDone: r }) {
+	let i = document.getElementById("switcher");
+	i && (i.innerHTML = ""), document.title = "GlucoBuddy AI — חשבון נוסף (STAGING)";
+	let a = document.getElementById("app"), o = await t.rpc("gb_offer_preview", { p_key: n }), s = o.data || {};
+	if (o.error || !s.ok) {
+		a.innerHTML = Ka(`<div class="card"><h2 style="margin-top:0">הקישור אינו בתוקף</h2><p>${s.status === "accepted" ? "החשבון הזה כבר שויך." : s.expired ? "תוקף הקישור פג." : "הקישור שגוי או בוטל."} פנו למנהל המערכת לקישור חדש.</p><a class="btn ghost" href="${location.pathname}">לכניסה ל-GlucoBuddy</a></div>`);
+		return;
+	}
+	let c = async (i) => {
+		let a = await t.rpc("gb_claim_account_offer", { p_key: n });
+		a.error ? i.innerHTML = /wrong_account/.test(a.error.message) ? `<span class="pill p-bad">המשתמש שהתחבר אינו בעל החשבון שאליו נשלח הקישור (${e.esc(s.email_hint || "")}). החשבון לא שויך.</span>` : `<span class="pill p-bad">לא בוצע: ${e.esc(a.error.message)}</span>` : (e.state.gbAccount = a.data, e.toast("החשבון הנוסף נפתח ושויך לפרטי ההתחברות שלך"), history.replaceState(null, "", location.pathname), r());
+	}, l = async () => {
+		let { data: { session: n } } = await t.auth.getSession(), r = `<h2 style="margin-top:0">חשבון GlucoBuddy נוסף: ${e.esc(s.name)}</h2>
+      <p class="small">מנהל המערכת פתח עבורך חשבון נוסף ונפרד (נתונים, משפחה ואנשי מקצוע משלו). הוא ישויך לחשבון הקיים של <b dir="ltr">${e.esc(s.email_hint || "")}</b>, עם אותם פרטי התחברות.</p>`;
+		n ? (a.innerHTML = Ka(`<div class="card">${r}<p class="small">מחובר/ת כעת כ-<b dir="ltr">${e.esc(n.user.email || "")}</b>.</p>
+        <div class="row"><button class="btn" id="cl-ok">אישור שיוך החשבון</button><button class="btn ghost" id="cl-other">התחברות עם חשבון אחר</button></div><div id="cl-msg" class="small" style="margin-top:8px"></div></div>`), document.getElementById("cl-ok").onclick = () => c(document.getElementById("cl-msg")), document.getElementById("cl-other").onclick = async () => {
+			await t.auth.signOut({ scope: "local" }), l();
+		}) : (a.innerHTML = Ka(`<div class="card">${r}
+      <p class="small">כדי לשייך, התחברו עם פרטי ההתחברות של החשבון הקיים:</p>
+      <form id="cl-form" class="grid" style="gap:10px">
+        <label>דוא״ל<br><input type="text" inputmode="email" autocomplete="username" id="cl-email" style="width:100%" dir="ltr" placeholder="${e.esc(s.email_hint || "")}" required></label>
+        <label>סיסמה<br><input type="password" autocomplete="current-password" id="cl-pass" style="width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff" required></label>
+        <div class="row"><button class="btn" type="submit">כניסה ואישור שיוך</button></div><div id="cl-msg" class="small"></div>
+      </form>
+      <div class="small muted" style="margin-top:8px">עוד לא הגדרתם סיסמה לחשבון הקיים? פתחו קודם את קישור ההזמנה המקורי שקיבלתם, או בקשו ממנהל המערכת קישור הזמנה חדש.</div></div>`), document.getElementById("cl-form").onsubmit = async (e) => {
+			e.preventDefault();
+			let n = document.getElementById("cl-msg");
+			n.textContent = "מתחבר…", (await t.auth.signInWithPassword({
+				email: document.getElementById("cl-email").value.trim(),
+				password: document.getElementById("cl-pass").value
+			})).error ? n.innerHTML = "<span class=\"pill p-bad\">פרטי התחברות שגויים</span>" : c(n);
+		});
+	};
+	l();
+}
 // live/live.ts
-var K = window, q = K.GB_CONFIG, J = K.__gbDemo, Xa = Da(q.url, q.anonKey, {
+var K = window, q = K.GB_CONFIG, J = K.__gbDemo, Za = Da(q.url, q.anonKey, {
 	db: { schema: "glucobuddy" },
 	auth: {
 		storageKey: "gb-participant-auth",
@@ -8910,14 +8945,14 @@ var K = window, q = K.GB_CONFIG, J = K.__gbDemo, Xa = Da(q.url, q.anonKey, {
 		autoRefreshToken: !0,
 		detectSessionInUrl: !1
 	}
-}), Za = Da(q.url, q.anonKey, {
+}), Qa = Da(q.url, q.anonKey, {
 	db: { schema: "glucobuddy" },
 	auth: {
 		persistSession: !0,
 		autoRefreshToken: !0,
 		detectSessionInUrl: !1
 	}
-}), Y = Xa, Qa = !1, $a = !1, X = null, eo = "", to = !1, no = 0, ro = {
+}), Y = Za, $a = !1, eo = !1, X = null, to = "", no = !1, ro = 0, io = {
 	gb_guardian: {
 		key: "parent",
 		title: "הורה",
@@ -8943,7 +8978,7 @@ var K = window, q = K.GB_CONFIG, J = K.__gbDemo, Xa = Da(q.url, q.anonKey, {
 		title: "איש מקצוע",
 		icon: "🩺"
 	}
-}, io = {
+}, ao = {
 	meal: {
 		kind: "meal",
 		ic: "🍽️"
@@ -8964,18 +8999,18 @@ var K = window, q = K.GB_CONFIG, J = K.__gbDemo, Xa = Da(q.url, q.anonKey, {
 		kind: "sick",
 		ic: "🤒"
 	}
-}, ao = {
+}, oo = {
 	meal: "meal",
 	sport: "activity",
 	sleep: "sleep_start",
 	wake: "sleep_end",
 	sick: "illness"
-}, oo = {
+}, so = {
 	approved: "מאושר",
 	pending: "ממתין",
 	rejected: "נדחה"
-}, so = (e) => String(e).padStart(2, "0"), co = (e) => e.getHours() * 60 + e.getMinutes(), lo = (e) => new Date(e.getFullYear(), e.getMonth(), e.getDate()), Z = "", uo = !1, fo = [], po = [];
-function mo(e, t) {
+}, co = (e) => String(e).padStart(2, "0"), lo = (e) => e.getHours() * 60 + e.getMinutes(), uo = (e) => new Date(e.getFullYear(), e.getMonth(), e.getDate()), Z = "", fo = !1, po = [], mo = [];
+function ho(e, t) {
 	J.state.gbPatient = e;
 	let n = {
 		childId: e,
@@ -8987,14 +9022,14 @@ function mo(e, t) {
 	for (let r of t) r.user_id === Z && r.child_id === e && !r.revoked_at && (n.perms[`${r.domain}.${r.action}`] = 1, n.expires = String(r.expires_at).slice(0, 10));
 	J.state.grants[Z] = n;
 }
-var ho = null;
+var go = null;
 function Q(e, t, n = !0) {
 	let r = document.getElementById("app");
 	r.innerHTML = `<div style="max-width:560px;margin:40px auto;padding:0 16px"><div class="card"><h2 style="margin-top:0">${J.esc(e)}</h2><p>${J.esc(t)}</p>${n ? `<a class="btn" href="${q.daliaUrl}">↩ חזרה לאורין קר</a>` : ""}</div></div>`;
 	let i = document.getElementById("switcher");
 	i && (i.innerHTML = ""), document.title = "GlucoBuddy AI";
 }
-async function go(e, t) {
+async function _o(e, t) {
 	let n = [];
 	for (let r = 0;; r += 1e3) {
 		let i = await Y.from("gb_readings").select("value_mgdl,measured_at,source").eq("child_id", e).gte("measured_at", t.toISOString()).order("measured_at").range(r, r + 999);
@@ -9003,12 +9038,12 @@ async function go(e, t) {
 	}
 	return n;
 }
-function _o(e, t, n) {
+function vo(e, t, n) {
 	let r = [...Array(14)].map(() => Array(288).fill(null)), i = -1;
 	for (let n of e) {
-		let e = new Date(n.measured_at), a = 13 - Math.round((lo(e).getTime() - t.getTime()) / -864e5);
+		let e = new Date(n.measured_at), a = 13 - Math.round((uo(e).getTime() - t.getTime()) / -864e5);
 		if (a < 0 || a > 13) continue;
-		let o = Math.min(287, Math.floor(co(e) / 5));
+		let o = Math.min(287, Math.floor(lo(e) / 5));
 		r[a][o] = Math.round(Number(n.value_mgdl)), a === 13 && (i = Math.max(i, o));
 	}
 	let a = i >= 0 ? i : Math.floor(n / 5);
@@ -9018,8 +9053,8 @@ function _o(e, t, n) {
 		lastSlot: i
 	};
 }
-function vo(e) {
-	let t = io[e.type] || {
+function yo(e) {
+	let t = ao[e.type] || {
 		kind: e.type,
 		ic: "•"
 	}, n = new Date(e.occurred_at);
@@ -9027,7 +9062,7 @@ function vo(e) {
 		id: e.id,
 		dbId: e.id,
 		childId: e.child_id,
-		t: `${so(n.getHours())}:${so(n.getMinutes())}`,
+		t: `${co(n.getHours())}:${co(n.getMinutes())}`,
 		kind: t.kind,
 		ic: e.payload?.ic || t.ic,
 		text: e.payload?.text || t.kind,
@@ -9036,11 +9071,11 @@ function vo(e) {
 		qty: e.payload?.qty,
 		by: e.reported_by,
 		onBehalf: !!e.on_behalf,
-		status: oo[e.status] || e.status,
+		status: so[e.status] || e.status,
 		pending: e.status === "pending"
 	};
 }
-async function yo() {
+async function bo() {
 	try {
 		let e = (K.__gbBuild || {}).v;
 		if (!e) return !1;
@@ -9050,72 +9085,79 @@ async function yo() {
 	return !1;
 }
 async function $() {
-	if (await yo()) return;
+	if (await bo()) return;
 	let e = new URLSearchParams(location.search).get("join");
-	if (e) return wo(e);
-	let { data: { session: t } } = await Xa.auth.getSession();
-	Y = Xa, Qa = !1;
-	let n = await Za.auth.getSession();
-	if ($a = !!n.data.session, !t && n.data.session && (t = n.data.session, Y = Za, Qa = !0), !t) return Co();
-	Z = t.user.id;
-	let r = await Y.rpc("gb_feature_state");
-	if (r.error) return Q("לא ניתן לאמת את מצב המערכת", "החיבור למסד הנתונים של GlucoBuddy אינו זמין כרגע, ולכן המערכת מוצגת ככבויה. הגישה למידע חסומה.");
-	if (!r.data?.enabled) return Q("המערכת כבויה", "GlucoBuddy כבויה כרגע במתג. הגישה למידע ולפעולות חסומה לכל המשתמשים.");
-	if (!r.data?.label) return Q("אין שיוך", "המשתמש שלך אינו משויך לתפקיד ב-GlucoBuddy. פנו למנהל המערכת.");
-	let i = await Y.from("gb_users").select("id,role,display_name").eq("id", Z).maybeSingle();
-	if (i.error || !i.data) return Q("ההרשמה לא הושלמה", "המשתמש שלך משויך, אבל עדיין לא נוצר לו פרופיל GlucoBuddy.");
-	let a = ro[i.data.role];
-	if (!a) return Q("אין גישה", "לתפקיד שלך אין ממשק במערכת זו.");
-	uo = r.data?.can_administer === !0;
-	let o = new URLSearchParams(location.search).get("support");
-	if (o) {
-		if (!uo) return Q("אין הרשאה", "ניהול חשבון לקוח מותר למנהל־על מורשה בלבד. ההרשאה נבדקת בשרת.", !1);
-		if (!X || X.uid !== o) return X = null, To.manage(o);
+	if (e) return To(e);
+	let t = new URLSearchParams(location.search).get("account");
+	if (t) return Xa({
+		D: J,
+		gbAuth: Za,
+		key: t,
+		onDone: () => $()
+	});
+	let { data: { session: n } } = await Za.auth.getSession();
+	Y = Za, $a = !1;
+	let r = await Qa.auth.getSession();
+	if (eo = !!r.data.session, !n && r.data.session && (n = r.data.session, Y = Qa, $a = !0), !n) return wo();
+	Z = n.user.id;
+	let i = await Y.rpc("gb_feature_state");
+	if (i.error) return Q("לא ניתן לאמת את מצב המערכת", "החיבור למסד הנתונים של GlucoBuddy אינו זמין כרגע, ולכן המערכת מוצגת ככבויה. הגישה למידע חסומה.");
+	if (!i.data?.enabled) return Q("המערכת כבויה", "GlucoBuddy כבויה כרגע במתג. הגישה למידע ולפעולות חסומה לכל המשתמשים.");
+	if (!i.data?.label) return Q("אין שיוך", "המשתמש שלך אינו משויך לתפקיד ב-GlucoBuddy. פנו למנהל המערכת.");
+	let a = await Y.from("gb_users").select("id,role,display_name").eq("id", Z).maybeSingle();
+	if (a.error || !a.data) return Q("ההרשמה לא הושלמה", "המשתמש שלך משויך, אבל עדיין לא נוצר לו פרופיל GlucoBuddy.");
+	let o = io[a.data.role];
+	if (!o) return Q("אין גישה", "לתפקיד שלך אין ממשק במערכת זו.");
+	fo = i.data?.can_administer === !0;
+	let s = new URLSearchParams(location.search).get("support");
+	if (s) {
+		if (!fo) return Q("אין הרשאה", "ניהול חשבון לקוח מותר למנהל־על מורשה בלבד. ההרשאה נבדקת בשרת.", !1);
+		if (!X || X.uid !== s) return X = null, Eo.manage(s);
 	} else X = null;
-	if (!X && !to && (r.data?.label === "parent" || r.data?.label === "patient")) {
+	if (!X && !no && (i.data?.label === "parent" || i.data?.label === "patient")) {
 		let e = await Y.rpc("gb_my_pending_offers");
 		if (!e.error && Array.isArray(e.data) && e.data.length) return qa({
 			D: J,
 			sb: () => Y,
 			offers: e.data,
 			onDone: (e) => {
-				to = e, $();
+				no = e, $();
 			}
 		});
 	}
-	let s = await Y.from("gb_children").select("id,display_name,show_sugar,child_can_edit,user_id,is_account,account_root").order("created_at");
-	if (s.error) return Q("שגיאה בטעינה", s.error.message);
-	let c = s.data || [];
-	if (no = 0, J.state.gbAccountRoot = null, X) c = c.filter((e) => X.records.includes(e.id));
-	else if (a.key === "parent") {
-		let e = c.filter((e) => e.is_account && !e.account_root);
-		if (no = e.length, e.length >= 2) {
+	let c = await Y.from("gb_children").select("id,display_name,show_sugar,child_can_edit,user_id,is_account,account_root").order("created_at");
+	if (c.error) return Q("שגיאה בטעינה", c.error.message);
+	let l = c.data || [];
+	if (ro = 0, J.state.gbAccountRoot = null, X) l = l.filter((e) => X.records.includes(e.id));
+	else if (o.key === "parent") {
+		let e = l.filter((e) => e.is_account && !e.account_root);
+		if (ro = e.length, e.length >= 2) {
 			if (!e.some((e) => e.id === J.state.gbAccount)) return Ja({
 				D: J,
 				accounts: e.map((e) => ({
 					id: e.id,
 					name: e.display_name,
-					count: 1 + c.filter((t) => t.account_root === e.id).length
+					count: 1 + l.filter((t) => t.account_root === e.id).length
 				})),
 				onPick: (e) => {
 					J.state.gbAccount = e, J.state.parentChild = e, $();
 				}
 			});
-			c = c.filter((e) => e.id === J.state.gbAccount || e.account_root === J.state.gbAccount), J.state.gbAccountRoot = J.state.gbAccount;
+			l = l.filter((e) => e.id === J.state.gbAccount || e.account_root === J.state.gbAccount), J.state.gbAccountRoot = J.state.gbAccount;
 		} else e.length === 1 && (J.state.gbAccountRoot = e[0].id);
 	}
-	let l = /* @__PURE__ */ new Date();
+	let u = /* @__PURE__ */ new Date();
 	for (let e of Object.keys(J.CHILDREN)) delete J.CHILDREN[e];
 	for (let e of Object.keys(J.DATA)) delete J.DATA[e];
 	for (let e of Object.keys(J.USERS)) delete J.USERS[e];
-	let u = /* @__PURE__ */ new Date(lo(l).getTime() - 11232e5), d = {};
-	for (let e of c) d[e.id] = await go(e.id, u);
-	let f = Object.values(d).flat();
-	ho = f.length ? new Date(f[f.length - 1].measured_at) : null;
-	let p = lo(ho && ho < lo(l) ? ho : l), m = Math.round((l.getTime() - p.getTime()) / 6e4), h = 0;
-	for (let e of c) {
-		let t = _o(d[e.id], p, m);
-		t.lastSlot >= 0 && (h = Math.max(h, t.lastSlot * 5)), J.DATA[e.id] = {
+	let d = /* @__PURE__ */ new Date(uo(u).getTime() - 11232e5), f = {};
+	for (let e of l) f[e.id] = await _o(e.id, d);
+	let p = Object.values(f).flat();
+	go = p.length ? new Date(p[p.length - 1].measured_at) : null;
+	let m = uo(go && go < uo(u) ? go : u), h = Math.round((u.getTime() - m.getTime()) / 6e4), g = 0;
+	for (let e of l) {
+		let t = vo(f[e.id], m, h);
+		t.lastSlot >= 0 && (g = Math.max(g, t.lastSlot * 5)), J.DATA[e.id] = {
 			cgm: t.cgm,
 			today: t.today
 		}, J.CHILDREN[e.id] = {
@@ -9126,11 +9168,11 @@ async function $() {
 			ic: "🧒"
 		};
 	}
-	J.setClock(m, h);
-	let g = c.map((e) => e.id), [_, v, y, ee] = g.length ? await Promise.all([
-		Y.from("gb_events").select("id,child_id,type,occurred_at,payload,status,on_behalf,reported_by").in("child_id", g).gte("occurred_at", p.toISOString()).order("occurred_at"),
-		Y.from("care_team_permissions").select("child_id,user_id,domain,action,expires_at,revoked_at").in("child_id", g),
-		Y.from("gb_insulin_entries").select("child_id,units_delivered,kind,delivered_at").in("child_id", g).gte("delivered_at", p.toISOString()).order("delivered_at"),
+	J.setClock(h, g);
+	let _ = l.map((e) => e.id), [v, y, ee, b] = _.length ? await Promise.all([
+		Y.from("gb_events").select("id,child_id,type,occurred_at,payload,status,on_behalf,reported_by").in("child_id", _).gte("occurred_at", m.toISOString()).order("occurred_at"),
+		Y.from("care_team_permissions").select("child_id,user_id,domain,action,expires_at,revoked_at").in("child_id", _),
+		Y.from("gb_insulin_entries").select("child_id,units_delivered,kind,delivered_at").in("child_id", _).gte("delivered_at", m.toISOString()).order("delivered_at"),
 		Y.from("gb_access_log").select("at,actor_id,child_id,what").order("at", { ascending: !1 }).limit(100)
 	]) : [
 		{ data: [] },
@@ -9138,8 +9180,8 @@ async function $() {
 		{ data: [] },
 		{ data: [] }
 	];
-	J.state.events = (_.data || []).map(vo), J.state.grants = {};
-	for (let e of v.data || []) {
+	J.state.events = (v.data || []).map(yo), J.state.grants = {};
+	for (let e of y.data || []) {
 		let t = J.state.grants[e.user_id] ||= {
 			childId: e.child_id,
 			label: "איש מקצוע",
@@ -9149,20 +9191,20 @@ async function $() {
 		};
 		t.perms[`${e.domain}.${e.action}`] = 1;
 	}
-	a.key === "parent" && await Eo.loadGrants(g), J.state.gbFlags = Object.fromEntries(c.map((e) => [e.id, {
+	o.key === "parent" && await Do.loadGrants(_), J.state.gbFlags = Object.fromEntries(l.map((e) => [e.id, {
 		showSugar: !!e.show_sugar,
 		childCanEdit: !!e.child_can_edit
 	}])), J.state.insulinBy = {};
-	for (let e of y.data || []) {
+	for (let e of ee.data || []) {
 		let t = new Date(e.delivered_at);
 		(J.state.insulinBy[e.child_id] ||= []).push({
-			t: `${so(t.getHours())}:${so(t.getMinutes())}`,
+			t: `${co(t.getHours())}:${co(t.getMinutes())}`,
 			type: e.kind === "bolus" ? "בולוס" : e.kind === "basal" ? "בזאלי" : "אחר",
 			u: String(e.units_delivered)
 		});
 	}
 	J.state.notes = [];
-	let b = {
+	let x = {
 		support_session_started: "מנהל המערכת פתח צפייה לצורך תמיכה (קריאה בלבד)",
 		support_viewed: "צפייה במסך במצב תמיכה",
 		support_session_ended: "צפיית התמיכה הסתיימה",
@@ -9170,47 +9212,47 @@ async function $() {
 		support_consent_revoked: "בוטלה גישת תמיכה",
 		additional_account_accepted: "נפתח חשבון נוסף (באישורך)"
 	};
-	J.state.audit = (ee.data || []).map((e) => ({
+	J.state.audit = (b.data || []).map((e) => ({
 		at: new Date(e.at).toLocaleString("he-IL"),
-		actor: e.actor_id === Z ? i.data.display_name : /^support_(session|viewed)/.test(e.what) ? "מנהל המערכת (תמיכה)" : "—",
+		actor: e.actor_id === Z ? a.data.display_name : /^support_(session|viewed)/.test(e.what) ? "מנהל המערכת (תמיכה)" : "—",
 		role: "",
 		child: J.CHILDREN[e.child_id]?.name || "—",
-		action: b[e.what] || e.what,
+		action: x[e.what] || e.what,
 		result: "הותר"
 	}));
-	let x = c[0]?.id;
-	J.state.sport = Object.fromEntries(g.map((e) => [e, {
+	let te = l[0]?.id;
+	J.state.sport = Object.fromEntries(_.map((e) => [e, {
 		active: !1,
 		since: null
-	}])), J.state.sleep = Object.fromEntries(g.map((e) => [e, {
+	}])), J.state.sleep = Object.fromEntries(_.map((e) => [e, {
 		active: !1,
 		since: null
-	}])), x && (J.state.childSettings.showSugar = !!c[0].show_sugar, J.state.childSettings.childCanEdit = !!c[0].child_can_edit);
-	let te = J.PARENT_TABS, ne = te.findIndex((e) => e.k === "participants");
-	X && ne >= 0 ? te.splice(ne, 1) : !X && uo && a.key === "parent" && ne < 0 && te.push({
+	}])), te && (J.state.childSettings.showSugar = !!l[0].show_sugar, J.state.childSettings.childCanEdit = !!l[0].child_can_edit);
+	let ne = J.PARENT_TABS, re = ne.findIndex((e) => e.k === "participants");
+	X && re >= 0 ? ne.splice(re, 1) : !X && fo && o.key === "parent" && re < 0 && ne.push({
 		k: "participants",
 		n: "ניהול משתתפים",
 		ic: "👥"
-	}), X && J.state.adultTab.parent === "participants" && (J.state.adultTab.parent = "overview"), po = v.data || [], fo = a.key === "parent" || a.key === "child" ? [] : [...new Set(po.filter((e) => e.user_id === Z && !e.revoked_at && new Date(e.expires_at) > l).map((e) => e.child_id))], fo.length > 1 && mo(fo.includes(J.state.gbPatient) ? J.state.gbPatient : fo[0], po);
-	let re = c.find((e) => e.user_id === Z)?.id;
-	if (J.USERS[a.key] = {
+	}), X && J.state.adultTab.parent === "participants" && (J.state.adultTab.parent = "overview"), mo = y.data || [], po = o.key === "parent" || o.key === "child" ? [] : [...new Set(mo.filter((e) => e.user_id === Z && !e.revoked_at && new Date(e.expires_at) > u).map((e) => e.child_id))], po.length > 1 && ho(po.includes(J.state.gbPatient) ? J.state.gbPatient : po[0], mo);
+	let ie = l.find((e) => e.user_id === Z)?.id;
+	if (J.USERS[o.key] = {
 		id: Z,
-		name: X ? X.name : i.data.display_name,
-		title: X ? "צפייה כמנהל־על · קריאה בלבד" : r.data?.label === "patient" ? "חולי סוכרת · מנהל/ת החשבון" : a.title,
-		role: a.key === "diet" ? "dietitian" : a.key,
-		icon: a.icon,
-		children: g,
-		childId: re || x
-	}, J.state.current = a.key, J.state.parentChild = g.includes(J.state.parentChild) ? J.state.parentChild : x, xo = "", a.key !== "parent" && a.key !== "child" && !J.state.grants[Z] && (J.state.grants[Z] = {
-		childId: x,
-		label: i.data.display_name,
+		name: X ? X.name : a.data.display_name,
+		title: X ? "צפייה כמנהל־על · קריאה בלבד" : i.data?.label === "patient" ? "חולי סוכרת · מנהל/ת החשבון" : o.title,
+		role: o.key === "diet" ? "dietitian" : o.key,
+		icon: o.icon,
+		children: _,
+		childId: ie || te
+	}, J.state.current = o.key, J.state.parentChild = _.includes(J.state.parentChild) ? J.state.parentChild : te, So = "", o.key !== "parent" && o.key !== "child" && !J.state.grants[Z] && (J.state.grants[Z] = {
+		childId: te,
+		label: a.data.display_name,
 		expires: "1970-01-01",
 		revoked: !0,
 		perms: {}
-	}), !x) return Q("אין עדיין ילדים", "לא נמצאו ילדים המשויכים למשתמש שלך.");
+	}), !te) return Q("אין עדיין ילדים", "לא נמצאו ילדים המשויכים למשתמש שלך.");
 	J.render();
 }
-var bo = {
+var xo = {
 	guarded: K.guarded,
 	addEvent: K.addEvent,
 	lastValueCard: K.lastValueCard,
@@ -9220,7 +9262,7 @@ var bo = {
 K.renderSwitcher = () => {
 	let e = document.getElementById("switcher"), t = J.USERS[J.state.current];
 	if (X) {
-		e.innerHTML = `<button aria-pressed="true">🛡️ ${J.esc(X.name)} · צפייה כמנהל־על</button><button class="cov-btn" id="gb-sp-end">סיום צפייה</button><a class="cov-btn" href="${To.usersUrl}" style="text-decoration:none">↩ ניהול המשתמשים</a>`, document.getElementById("gb-sp-end").onclick = async () => {
+		e.innerHTML = `<button aria-pressed="true">🛡️ ${J.esc(X.name)} · צפייה כמנהל־על</button><button class="cov-btn" id="gb-sp-end">סיום צפייה</button><a class="cov-btn" href="${Eo.usersUrl}" style="text-decoration:none">↩ ניהול המשתמשים</a>`, document.getElementById("gb-sp-end").onclick = async () => {
 			try {
 				await Y.rpc("gb_support_end", { p_session: X.session });
 			} catch {}
@@ -9228,11 +9270,11 @@ K.renderSwitcher = () => {
 		};
 		return;
 	}
-	let n = (no >= 2 ? "<button class=\"cov-btn\" id=\"gb-switch-acc\">🔀 החלפת חשבון</button>" : "") + (Qa ? `<button class="cov-btn" id="gb-other">🔑 כניסה לחשבון אחר</button><a class="cov-btn" href="${q.daliaUrl}" style="text-decoration:none">↩ אורין קר</a>` : `<button class="cov-btn" id="gb-logout">${$a ? "↩ חזרה לחשבון הדמו" : "התנתקות"}</button>`);
+	let n = (ro >= 2 ? "<button class=\"cov-btn\" id=\"gb-switch-acc\">🔀 החלפת חשבון</button>" : "") + ($a ? `<button class="cov-btn" id="gb-other">🔑 כניסה לחשבון אחר</button><a class="cov-btn" href="${q.daliaUrl}" style="text-decoration:none">↩ אורין קר</a>` : `<button class="cov-btn" id="gb-logout">${eo ? "↩ חזרה לחשבון הדמו" : "התנתקות"}</button>`);
 	e.innerHTML = `${t ? `<button aria-pressed="true">${t.icon} ${J.esc(t.name)} · ${J.esc(t.title)}</button>` : ""}${n}`;
 	let r = document.getElementById("gb-logout");
 	r && (r.onclick = async () => {
-		await Xa.auth.signOut({ scope: "local" }), location.reload();
+		await Za.auth.signOut({ scope: "local" }), location.reload();
 	});
 	let i = document.getElementById("gb-switch-acc");
 	i && (i.onclick = () => {
@@ -9242,30 +9284,30 @@ K.renderSwitcher = () => {
 	a && (a.onclick = () => Fa({
 		D: J,
 		cfg: q,
-		gbAuth: Xa,
+		gbAuth: Za,
 		onDone: () => $(),
 		back: () => $()
 	}));
 };
-var xo = "";
+var So = "";
 K.render = () => {
-	J.state.current === "parent" && J.state.gbFlags && xo !== J.state.parentChild && J.state.gbFlags[J.state.parentChild] && (xo = J.state.parentChild, Object.assign(J.state.childSettings, J.state.gbFlags[J.state.parentChild])), bo.render();
+	J.state.current === "parent" && J.state.gbFlags && So !== J.state.parentChild && J.state.gbFlags[J.state.parentChild] && (So = J.state.parentChild, Object.assign(J.state.childSettings, J.state.gbFlags[J.state.parentChild])), xo.render();
 	let e = J.USERS[J.state.current];
 	document.title = `GlucoBuddy AI — ${e ? e.name : ""} (STAGING)`;
 	let t = document.getElementById("main");
-	if (t && e && e.role !== "parent" && e.role !== "child" && fo.length > 1 && (t.insertAdjacentHTML("afterbegin", `<div class="kid-chips" aria-label="בחירת מטופל">${fo.map((e) => `<button data-gbpatient="${e}" aria-pressed="${J.state.gbPatient === e}">${J.CHILDREN[e]?.ic || "🧒"} ${J.esc(J.CHILDREN[e]?.name || "")}</button>`).join("")}</div>`), t.querySelectorAll("[data-gbpatient]").forEach((e) => e.onclick = () => {
-		mo(e.dataset.gbpatient, po), K.render();
-	})), t && e?.role === "parent" && J.state.adultTab.parent === "participants" && (t.querySelector(".kid-chips")?.remove(), Do.load()), X) {
+	if (t && e && e.role !== "parent" && e.role !== "child" && po.length > 1 && (t.insertAdjacentHTML("afterbegin", `<div class="kid-chips" aria-label="בחירת מטופל">${po.map((e) => `<button data-gbpatient="${e}" aria-pressed="${J.state.gbPatient === e}">${J.CHILDREN[e]?.ic || "🧒"} ${J.esc(J.CHILDREN[e]?.name || "")}</button>`).join("")}</div>`), t.querySelectorAll("[data-gbpatient]").forEach((e) => e.onclick = () => {
+		ho(e.dataset.gbpatient, mo), K.render();
+	})), t && e?.role === "parent" && J.state.adultTab.parent === "participants" && (t.querySelector(".kid-chips")?.remove(), Oo.load()), X) {
 		let e = document.getElementById("app");
-		e && !document.getElementById("gb-support-banner") && e.insertAdjacentHTML("afterbegin", To.banner(X.name, " <b>מצב צפייה: קריאה בלבד.</b>"));
+		e && !document.getElementById("gb-support-banner") && e.insertAdjacentHTML("afterbegin", Eo.banner(X.name, " <b>מצב צפייה: קריאה בלבד.</b>"));
 		let t = J.state.adultTab.parent || "overview";
-		eo !== t && (eo = t, Y.rpc("gb_support_log_view", {
+		to !== t && (to = t, Y.rpc("gb_support_log_view", {
 			p_session: X.session,
 			p_what: t
 		}).then((e) => {
 			e.error && (J.toast("תם זמן הצפייה"), X = null, $());
 		}));
-	} else t && e?.role === "parent" && J.state.adultTab.parent === "perms" && (Eo.decorate(), Ya({
+	} else t && e?.role === "parent" && J.state.adultTab.parent === "perms" && (Do.decorate(), Ya({
 		D: J,
 		sb: () => Y,
 		anchor: document.getElementById("gb-addchild")
@@ -9274,11 +9316,11 @@ K.render = () => {
 	let e = K.lastReading();
 	return `<div class="card"><h3>מצב סנכרון</h3><table><tr><th>מקור</th><th>נתון אחרון</th><th>מצב</th></tr>${e ? `<tr><td>נתוני ניסיון סינתטיים</td><td>${J.hhmm(e.min)} · ${J.ageText(J.nowMin() - e.min)}</td><td><span class="pill p-gray">⏳ לא עדכני</span></td></tr>` : "<tr><td>נתוני ניסיון סינתטיים</td><td>—</td><td><span class=\"pill p-gray\">אין נתונים</span></td></tr>"}<tr><td>Dexcom</td><td>—</td><td><span class="pill p-warn">לא מחובר</span></td></tr></table>
   <div class="small muted" style="margin-top:6px">STAGING: מוצגים נתוני ניסיון סינתטיים בלבד. הנתון האחרון אינו מדידה חיה ואינו משמש להמלצות.</div></div>`;
-}, K.lastValueCard = () => K.lastReading() ? bo.lastValueCard() : "<div class=\"card stale-box\"><div class=\"small muted\">ערך אחרון שהתקבל</div><div style=\"font-size:20px;font-weight:800;color:#4b5263\">אין נתוני סוכר להיום</div></div>", K.kpis = (e, t) => e ? bo.kpis(e, t) : `<div class="card small muted">אין מספיק נתונים לחישוב מדדים (${J.esc(t)}).</div>`, K.addEvent = (e) => {
+}, K.lastValueCard = () => K.lastReading() ? xo.lastValueCard() : "<div class=\"card stale-box\"><div class=\"small muted\">ערך אחרון שהתקבל</div><div style=\"font-size:20px;font-weight:800;color:#4b5263\">אין נתוני סוכר להיום</div></div>", K.kpis = (e, t) => e ? xo.kpis(e, t) : `<div class="card small muted">אין מספיק נתונים לחישוב מדדים (${J.esc(t)}).</div>`, K.addEvent = (e) => {
 	if (X) return J.toast("מצב תמיכה: קריאה בלבד. לא נשמר שינוי."), null;
-	let t = bo.addEvent(e);
+	let t = xo.addEvent(e);
 	if (!t) return t;
-	let n = ao[t.kind];
+	let n = oo[t.kind];
 	if (!n) return J.state.events = J.state.events.filter((e) => e !== t), J.toast("סוג דיווח זה עדיין לא נשמר במסד הנתונים — לא נשמר"), t;
 	let r = {
 		text: t.text,
@@ -9290,7 +9332,7 @@ K.render = () => {
 		occurred_at: (/* @__PURE__ */ new Date()).toISOString(),
 		payload: r
 	}).select("id,status").single().then((e) => {
-		e.error ? (J.state.events = J.state.events.filter((e) => e !== t), J.toast("לא נשמר: " + e.error.message), K.render()) : (t.dbId = e.data.id, t.status = oo[e.data.status] || t.status, t.pending = e.data.status === "pending");
+		e.error ? (J.state.events = J.state.events.filter((e) => e !== t), J.toast("לא נשמר: " + e.error.message), K.render()) : (t.dbId = e.data.id, t.status = so[e.data.status] || t.status, t.pending = e.data.status === "pending");
 	}), t;
 }, K.__gbLive = { approveEvent(e) {
 	if (X) {
@@ -9311,7 +9353,7 @@ K.render = () => {
 		e.error && (J.toast("האישור לא נשמר: " + e.error.message), $());
 	});
 } };
-var So = {
+var Co = {
 	"notes.add": "הוספת הערות",
 	"gallery.edit": "עריכת מאגר המאכלים",
 	"reports.export": "ייצוא דוחות",
@@ -9319,49 +9361,49 @@ var So = {
 };
 K.guarded = (e, t, n, r) => {
 	if (X) return J.toast("מצב תמיכה: קריאה בלבד. לא ניתן לשנות נתונים או הרשאות מכאן."), K.render(), !1;
-	let i = So[`${e}.${t}`];
+	let i = Co[`${e}.${t}`];
 	if (i) return J.toast(`${i}: עדיין לא מחובר למסד הנתונים ב-STAGING — לא נשמר שינוי`), K.render(), !1;
-	let a = bo.guarded(e, t, n, r);
+	let a = xo.guarded(e, t, n, r);
 	return a && `${e}.${t}` == "users.users" && J.state.current === "parent" && (J.state.gbFlags && (J.state.gbFlags[J.state.parentChild] = {
 		showSugar: !!J.state.childSettings.showSugar,
 		childCanEdit: !!J.state.childSettings.childCanEdit
-	}), Eo.schedulePersist()), a;
+	}), Do.schedulePersist()), a;
 };
-function Co() {
+function wo() {
 	return Fa({
 		D: J,
 		cfg: q,
-		gbAuth: Xa,
+		gbAuth: Za,
 		onDone: () => $()
 	});
 }
-function wo(e) {
+function To(e) {
 	return Ia({
 		D: J,
-		gbAuth: Xa,
+		gbAuth: Za,
 		hash: e,
 		onDone: () => {
 			history.replaceState(null, "", location.pathname), $();
 		}
 	});
 }
-var To = Ga({
+var Eo = Ga({
 	D: J,
 	cfg: q,
 	sb: () => Y,
 	adminName: () => "מנהל המערכת",
 	onView: (e) => {
-		X = e, eo = "", J.state.parentChild = e.records[0], J.state.adultTab.parent = "overview", $();
+		X = e, to = "", J.state.parentChild = e.records[0], J.state.adultTab.parent = "overview", $();
 	}
-}), Eo = Ha({
+}), Do = Ha({
 	D: J,
 	sb: () => Y,
 	reboot: () => $()
-}), Do = La({
+}), Oo = La({
 	D: J,
 	cfg: q,
 	sb: () => Y,
 	meId: () => Z,
-	viaOrin: () => Qa
+	viaOrin: () => $a
 });
-K.__gbLive.participantsView = () => Do.view(), $().catch((e) => Q("שגיאה בטעינה", String(e?.message || e)));
+K.__gbLive.participantsView = () => Oo.view(), $().catch((e) => Q("שגיאה בטעינה", String(e?.message || e)));
