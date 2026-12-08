@@ -158,7 +158,7 @@ textarea{width:100%;min-height:70px}
 <div id="modal-root"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script>window.__gbBuild={"v":"e01dcac2cb","at":"2026-12-08T21:11:38.170Z"};window.__gbLiveMode=true;window.GB_CONFIG={"url":"https://usfeoerkpcafxxlyuldl.supabase.co","anonKey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVzZmVvZXJrcGNhZnh4bHl1bGRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxMTQ4NTYsImV4cCI6MjA5NDY5MDg1Nn0.Z1AsULSK9fNsVwjw7iRP_DkSodeTUdtb-eB5s66qtJU","daliaUrl":"https://orin1607-ctrl.github.io/future-craft-core/dashboard"};</script>
+<script>window.__gbBuild={"v":"e38800a7db","at":"2026-12-08T21:33:10.836Z"};window.__gbLiveMode=true;window.GB_CONFIG={"url":"https://usfeoerkpcafxxlyuldl.supabase.co","anonKey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVzZmVvZXJrcGNhZnh4bHl1bGRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxMTQ4NTYsImV4cCI6MjA5NDY5MDg1Nn0.Z1AsULSK9fNsVwjw7iRP_DkSodeTUdtb-eB5s66qtJU","daliaUrl":"https://orin1607-ctrl.github.io/future-craft-core/dashboard"};</script>
 <script>
 "use strict";
 /* =====================================================================
@@ -591,7 +591,7 @@ function kpis(m,label){
   return `<div class="grid g3">${[["זמן בטווח",m.tir+"%"],["מתחת לטווח",m.tbr+"%"],["מעל הטווח",m.tar+"%"],["ממוצע",m.mean+" mg/dL"],["תנודתיות (CV)",m.cv+"%"],["שלמות נתונים",m.complete+"%"]].map(([l,v])=>`<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("")}</div><div class="small muted" style="margin-top:4px">${label} · טווח דמו ${RANGE.low}–${RANGE.high} mg/dL · מחושב בקוד מנתוני דמו</div>`;
 }
 function eventsTable(list){
-  return `<table><tr><th>שעה</th><th>אירוע</th><th>פחמימות</th><th>סטטוס</th><th>מי הזין</th><th></th></tr>${list.slice().sort((a,b)=>a.t<b.t?1:-1).map(e=>`<tr><td>${e.t}</td><td><span class="ev-icon" aria-hidden="true">${e.ic}</span> ${esc(e.text)}</td><td>${e.carbs!=null?e.carbs+" גרם":"—"}</td><td>${e.pending?'<span class="pill p-warn">ממתין לאישור</span>':`<span class="pill ${/מאושר/.test(e.status)?"p-ok":"p-blue"}">${esc(e.status)}</span>`}</td><td class="who-tag">${byLabel(e)}</td><td>${e.pending&&state.current==="parent"?`<button class="btn" data-approve="${e.id}">אשר</button>`:""}</td></tr>`).join("")}</table>`;
+  return `<table><tr><th>שעה</th><th>אירוע</th><th>פחמימות</th><th>סטטוס</th><th>מי הזין</th><th></th></tr>${list.slice().sort((a,b)=>a.t<b.t?1:-1).map(e=>`<tr><td>${e.t}</td><td><span class="ev-icon" aria-hidden="true">${e.ic}</span> ${esc(e.text)}</td><td>${e.carbs!=null?e.carbs+" גרם":"—"}</td><td>${e.pending?'<span class="pill p-warn">ממתין לאישור</span>':`<span class="pill ${/מאושר/.test(e.status)?"p-ok":"p-blue"}">${esc(e.status)}</span>`}</td><td class="who-tag">${byLabel(e)}</td><td>${e.pending&&state.current==="parent"?`<button class="btn" data-approve="${e.id}">אשר</button>`:""}${window.__gbLive&&window.__gbLive.editCell?window.__gbLive.editCell(e):""}</td></tr>`).join("")}</table>`;
 }
 
 // =====================================================================
@@ -866,6 +866,6 @@ function render(){
 window.__gbDemo={state,USERS,CHILDREN,DATA,CATALOG,PARENT_TABS,esc,hhmm,ageText,toast:(m,u)=>toast(m,u),render:()=>render(),setClock:(n,l)=>{DEMO_NOW_MIN=n;LAST_SYNC_MIN=l;},nowMin:()=>DEMO_NOW_MIN};
 if(!window.__gbLiveMode) render();
 </script>
-<script type="module" src="./live.js?v=e01dcac2cb"></script>
+<script type="module" src="./live.js?v=e38800a7db"></script>
 </body>
 </html>
