@@ -135,42 +135,42 @@ var y = class {
 			code: this.code
 		};
 	}
-}, x = 3, S = (e) => Math.min(1e3 * 2 ** e, 3e4), C = [520, 503], ee = [
+}, x = 3, S = (e) => Math.min(1e3 * 2 ** e, 3e4), ee = [520, 503], te = [
 	"GET",
 	"HEAD",
 	"OPTIONS"
 ];
-function w(e) {
+function C(e) {
 	"@babel/helpers - typeof";
-	return w = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {
+	return C = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {
 		return typeof e;
 	} : function(e) {
 		return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
-	}, w(e);
+	}, C(e);
 }
-function te(e, t) {
-	if (w(e) != "object" || !e) return e;
+function ne(e, t) {
+	if (C(e) != "object" || !e) return e;
 	var n = e[Symbol.toPrimitive];
 	if (n !== void 0) {
 		var r = n.call(e, t || "default");
-		if (w(r) != "object") return r;
+		if (C(r) != "object") return r;
 		throw TypeError("@@toPrimitive must return a primitive value.");
 	}
 	return (t === "string" ? String : Number)(e);
 }
-function T(e) {
-	var t = te(e, "string");
-	return w(t) == "symbol" ? t : t + "";
+function re(e) {
+	var t = ne(e, "string");
+	return C(t) == "symbol" ? t : t + "";
 }
-function ne(e, t, n) {
-	return (t = T(t)) in e ? Object.defineProperty(e, t, {
+function ie(e, t, n) {
+	return (t = re(t)) in e ? Object.defineProperty(e, t, {
 		value: n,
 		enumerable: !0,
 		configurable: !0,
 		writable: !0
 	}) : e[t] = n, e;
 }
-function E(e, t) {
+function w(e, t) {
 	var n = Object.keys(e);
 	if (Object.getOwnPropertySymbols) {
 		var r = Object.getOwnPropertySymbols(e);
@@ -180,18 +180,18 @@ function E(e, t) {
 	}
 	return n;
 }
-function D(e) {
+function T(e) {
 	for (var t = 1; t < arguments.length; t++) {
 		var n = arguments[t] == null ? {} : arguments[t];
-		t % 2 ? E(Object(n), !0).forEach(function(t) {
-			ne(e, t, n[t]);
-		}) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(n)) : E(Object(n)).forEach(function(t) {
+		t % 2 ? w(Object(n), !0).forEach(function(t) {
+			ie(e, t, n[t]);
+		}) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(n)) : w(Object(n)).forEach(function(t) {
 			Object.defineProperty(e, t, Object.getOwnPropertyDescriptor(n, t));
 		});
 	}
 	return e;
 }
-function re(e, t) {
+function ae(e, t) {
 	return new Promise((n) => {
 		if (t?.aborted) {
 			n();
@@ -206,13 +206,13 @@ function re(e, t) {
 		t?.addEventListener("abort", i);
 	});
 }
-function ie(e, t, n, r) {
-	return !(!r || n >= x || !ee.includes(e) || !C.includes(t));
+function oe(e, t, n, r) {
+	return !(!r || n >= x || !te.includes(e) || !ee.includes(t));
 }
-async function ae(e, t, n, r) {
+async function se(e, t, n, r) {
 	let i = 0;
 	for (;;) {
-		let a = D({}, n.headers);
+		let a = T({}, n.headers);
 		i > 0 && (a["X-Retry-Count"] = String(i));
 		let o;
 		try {
@@ -223,21 +223,21 @@ async function ae(e, t, n, r) {
 				signal: n.signal
 			});
 		} catch (e) {
-			if (e?.name === "AbortError" || e?.code === "ABORT_ERR" || e?.name === "TimeoutError" && n.signal?.aborted || !ee.includes(n.method)) throw e;
+			if (e?.name === "AbortError" || e?.code === "ABORT_ERR" || e?.name === "TimeoutError" && n.signal?.aborted || !te.includes(n.method)) throw e;
 			if (r && i < x) {
 				let e = S(i);
-				i++, await re(e, n.signal);
+				i++, await ae(e, n.signal);
 				continue;
 			}
 			throw e;
 		}
-		if (ie(n.method, o.status, i, r)) {
+		if (oe(n.method, o.status, i, r)) {
 			let e = o.headers?.get("Retry-After") ?? null, t = e === null ? S(i) : Math.max(0, parseInt(e, 10) || 0) * 1e3;
-			await o.text(), i++, await re(t, n.signal);
+			await o.text(), i++, await ae(t, n.signal);
 		} else return o;
 	}
 }
-var oe = class {
+var ce = class {
 	constructor(e) {
 		this.shouldThrowOnError = !1, this.retryEnabled = !0, this.method = e.method, this.url = e.url, this.headers = new Headers(e.headers), this.schema = e.schema, this.body = e.body, this.shouldThrowOnError = e.shouldThrowOnError ?? !1, this.signal = e.signal, this.isMaybeSingle = e.isMaybeSingle ?? !1, this.shouldStripNulls = e.shouldStripNulls ?? !1, this.urlLengthLimit = e.urlLengthLimit ?? 8e3, this.retryEnabled = e.retry ?? !0, this.fetch = e.fetch ? e.fetch : fetch;
 	}
@@ -265,7 +265,7 @@ var oe = class {
 			n.headers.forEach((t, n) => {
 				e[n] = t;
 			});
-			let t = await ae(r, n.url.toString(), {
+			let t = await se(r, n.url.toString(), {
 				method: n.method,
 				headers: e,
 				body: JSON.stringify(n.body, (e, t) => typeof t == "bigint" ? t.toString() : t),
@@ -324,7 +324,7 @@ var oe = class {
 						details: `Results contain ${r.length} rows, application/vnd.pgrst.object+json requires 1 row`,
 						hint: null,
 						message: "JSON object requested, multiple (or no) rows returned"
-					}, r = null, i = null, a = 406, o = "Not Acceptable", t.shouldThrowOnError) throw new b(D(D({}, n), {}, { hint: n.hint ?? "" }));
+					}, r = null, i = null, a = 406, o = "Not Acceptable", t.shouldThrowOnError) throw new b(T(T({}, n), {}, { hint: n.hint ?? "" }));
 				} else r = r.length === 1 ? r[0] : null;
 			}
 		} else {
@@ -352,7 +352,7 @@ var oe = class {
 	overrideTypes() {
 		return this;
 	}
-}, se = class extends oe {
+}, le = class extends ce {
 	throwOnError() {
 		return super.throwOnError();
 	}
@@ -406,7 +406,7 @@ var oe = class {
 	maxAffected(e) {
 		return this.headers.append("Prefer", "handling=strict"), this.headers.append("Prefer", `max-affected=${e}`), this;
 	}
-}, ce = /* @__PURE__ */ RegExp("[,()]"), le = class extends se {
+}, ue = /* @__PURE__ */ RegExp("[,()]"), de = class extends le {
 	throwOnError() {
 		return super.throwOnError();
 	}
@@ -459,11 +459,11 @@ var oe = class {
 		return this.url.searchParams.append(e, `isdistinct.${t}`), this;
 	}
 	in(e, t) {
-		let n = Array.from(new Set(t)).map((e) => typeof e == "string" && ce.test(e) ? `"${e}"` : `${e}`).join(",");
+		let n = Array.from(new Set(t)).map((e) => typeof e == "string" && ue.test(e) ? `"${e}"` : `${e}`).join(",");
 		return this.url.searchParams.append(e, `in.(${n})`), this;
 	}
 	notIn(e, t) {
-		let n = Array.from(new Set(t)).map((e) => typeof e == "string" && ce.test(e) ? `"${e}"` : `${e}`).join(",");
+		let n = Array.from(new Set(t)).map((e) => typeof e == "string" && ue.test(e) ? `"${e}"` : `${e}`).join(",");
 		return this.url.searchParams.append(e, `not.in.(${n})`), this;
 	}
 	contains(e, t) {
@@ -511,7 +511,7 @@ var oe = class {
 	filter(e, t, n) {
 		return this.url.searchParams.append(e, `${t}.${n}`), this;
 	}
-}, ue = class {
+}, fe = class {
 	constructor(e, { headers: t = {}, schema: n, fetch: r, urlLengthLimit: i = 8e3, retry: a }) {
 		this.url = e, this.headers = new Headers(t), this.schema = n, this.fetch = r, this.urlLengthLimit = i, this.retry = a;
 	}
@@ -523,7 +523,7 @@ var oe = class {
 	}
 	select(e, t) {
 		let { head: n = !1, count: r } = t ?? {}, i = n ? "HEAD" : "GET", a = !1, o = (e ?? "*").split("").map((e) => /\s/.test(e) && !a ? "" : (e === "\"" && (a = !a), e)).join(""), { url: s, headers: c } = this.cloneRequestState();
-		return s.searchParams.set("select", o), r && c.append("Prefer", `count=${r}`), new le({
+		return s.searchParams.set("select", o), r && c.append("Prefer", `count=${r}`), new de({
 			method: i,
 			url: s,
 			headers: c,
@@ -542,7 +542,7 @@ var oe = class {
 				r.searchParams.set("columns", e.join(","));
 			}
 		}
-		return new le({
+		return new de({
 			method: "POST",
 			url: r,
 			headers: i,
@@ -562,7 +562,7 @@ var oe = class {
 				a.searchParams.set("columns", e.join(","));
 			}
 		}
-		return new le({
+		return new de({
 			method: "POST",
 			url: a,
 			headers: o,
@@ -575,7 +575,7 @@ var oe = class {
 	}
 	update(e, { count: t } = {}) {
 		let { url: n, headers: r } = this.cloneRequestState();
-		return t && r.append("Prefer", `count=${t}`), new le({
+		return t && r.append("Prefer", `count=${t}`), new de({
 			method: "PATCH",
 			url: n,
 			headers: r,
@@ -588,7 +588,7 @@ var oe = class {
 	}
 	delete({ count: e } = {}) {
 		let { url: t, headers: n } = this.cloneRequestState();
-		return e && n.append("Prefer", `count=${e}`), new le({
+		return e && n.append("Prefer", `count=${e}`), new de({
 			method: "DELETE",
 			url: t,
 			headers: n,
@@ -599,7 +599,7 @@ var oe = class {
 		});
 	}
 };
-function de(e, t) {
+function pe(e, t) {
 	try {
 		let t = JSON.parse(e);
 		if (t && typeof t == "object" && !Array.isArray(t)) return new b({
@@ -616,7 +616,7 @@ function de(e, t) {
 		code: ""
 	});
 }
-function fe(e, t, n) {
+function me(e, t, n) {
 	let r = e;
 	return {
 		success: !1,
@@ -632,7 +632,7 @@ function fe(e, t, n) {
 		statusText: n
 	};
 }
-function pe(e, t) {
+function he(e, t) {
 	return t === void 0 || t <= 0 ? e : (n, r) => {
 		let i = new AbortController(), a = setTimeout(() => i.abort(), t), o = r?.signal;
 		if (o) {
@@ -640,23 +640,23 @@ function pe(e, t) {
 			let t = () => {
 				clearTimeout(a), i.abort();
 			};
-			return o.addEventListener("abort", t, { once: !0 }), e(n, D(D({}, r), {}, { signal: i.signal })).finally(() => {
+			return o.addEventListener("abort", t, { once: !0 }), e(n, T(T({}, r), {}, { signal: i.signal })).finally(() => {
 				clearTimeout(a), o.removeEventListener("abort", t);
 			});
 		}
-		return e(n, D(D({}, r), {}, { signal: i.signal })).finally(() => clearTimeout(a));
+		return e(n, T(T({}, r), {}, { signal: i.signal })).finally(() => clearTimeout(a));
 	};
 }
-var me = class e {
+var ge = class e {
 	constructor(e, { headers: t = {}, schema: n, fetch: r, timeout: i, urlLengthLimit: a = 8e3, retry: o, wrapFetch: s } = {}) {
 		this.url = e, this.headers = new Headers(t), this.schemaName = n, this.urlLengthLimit = a, this.timeout = i, this.wrapFetch = s, this.baseFetch = r ?? globalThis.fetch, this.fetch = this.baseFetch ? this.decorateFetch(this.baseFetch) : void 0, this.retry = o;
 	}
 	decorateFetch(e) {
-		return pe(this.wrapFetch ? this.wrapFetch(e) : e, this.timeout);
+		return he(this.wrapFetch ? this.wrapFetch(e) : e, this.timeout);
 	}
 	from(e, t) {
 		if (!e || typeof e != "string" || e.trim() === "") throw Error("Invalid relation name: relation must be a non-empty string.");
-		return new ue(new URL(`${this.url}/${e}`), {
+		return new fe(new URL(`${this.url}/${e}`), {
 			headers: new Headers(this.headers),
 			schema: this.schemaName,
 			fetch: t?.fetch ? this.decorateFetch(t.fetch) : this.fetch,
@@ -685,18 +685,18 @@ var me = class e {
 		});
 		let r = e.fetch ?? globalThis.fetch, i;
 		try {
-			i = await ae(r, `${e.url}/`, {
+			i = await se(r, `${e.url}/`, {
 				method: "GET",
 				headers: n
 			}, e.retry ?? !0);
 		} catch (e) {
-			return fe(e, 0, "");
+			return me(e, 0, "");
 		}
 		let a;
 		try {
 			a = await i.text();
 		} catch (e) {
-			return fe(e, i.status, i.statusText);
+			return me(e, i.status, i.statusText);
 		}
 		if (i.ok) try {
 			return {
@@ -710,7 +710,7 @@ var me = class e {
 		} catch {}
 		return {
 			success: !1,
-			error: de(a, i.statusText),
+			error: pe(a, i.statusText),
 			data: null,
 			count: null,
 			status: i.status,
@@ -723,7 +723,7 @@ var me = class e {
 			o.searchParams.append(e, t);
 		})) : (a = "POST", s = t);
 		let u = new Headers(this.headers);
-		return l ? u.set("Prefer", i ? `count=${i},return=minimal` : "return=minimal") : i && u.set("Prefer", `count=${i}`), new le({
+		return l ? u.set("Prefer", i ? `count=${i},return=minimal` : "return=minimal") : i && u.set("Prefer", `count=${i}`), new de({
 			method: a,
 			url: o,
 			headers: u,
@@ -734,7 +734,7 @@ var me = class e {
 			retry: this.retry
 		});
 	}
-}, he = class {
+}, _e = class {
 	constructor() {}
 	static detectEnvironment() {
 		if (typeof WebSocket < "u") return {
@@ -789,25 +789,25 @@ var me = class e {
 			return !1;
 		}
 	}
-}, ge = "realtime-js/2.120.0", _e = "1.0.0", ve = "2.0.0", ye = ve, be = 1e4, xe = 15e3, Se = 1e4, Ce = {
+}, ve = "realtime-js/2.120.0", ye = "1.0.0", be = "2.0.0", xe = be, Se = 1e4, Ce = 15e3, we = 1e4, Te = {
 	closed: "closed",
 	errored: "errored",
 	joined: "joined",
 	joining: "joining",
 	leaving: "leaving"
-}, we = {
+}, Ee = {
 	close: "phx_close",
 	error: "phx_error",
 	join: "phx_join",
 	reply: "phx_reply",
 	leave: "phx_leave",
 	access_token: "access_token"
-}, Te = {
+}, De = {
 	connecting: "connecting",
 	open: "open",
 	closing: "closing",
 	closed: "closed"
-}, Ee = class e {
+}, Oe = class e {
 	constructor(t) {
 		this.HEADER_LENGTH = 1, this.USER_BROADCAST_PUSH_META_LENGTH = 6, this.KINDS = {
 			userBroadcastPush: 3,
@@ -895,67 +895,67 @@ var me = class e {
 		return !e || typeof e != "object" ? {} : Object.fromEntries(Object.entries(e).filter(([e]) => t.includes(e)));
 	}
 };
-Ee.DEFAULT_METADATA_KEYS = ["persist"];
+Oe.DEFAULT_METADATA_KEYS = ["persist"];
 // node_modules/@supabase/realtime-js/dist/module/lib/transformers.js
-var O;
+var E;
 (function(e) {
 	e.abstime = "abstime", e.bool = "bool", e.date = "date", e.daterange = "daterange", e.float4 = "float4", e.float8 = "float8", e.int2 = "int2", e.int4 = "int4", e.int4range = "int4range", e.int8 = "int8", e.int8range = "int8range", e.json = "json", e.jsonb = "jsonb", e.money = "money", e.numeric = "numeric", e.oid = "oid", e.reltime = "reltime", e.text = "text", e.time = "time", e.timestamp = "timestamp", e.timestamptz = "timestamptz", e.timetz = "timetz", e.tsrange = "tsrange", e.tstzrange = "tstzrange";
-})(O ||= {});
-var De = (e, t, n = {}) => {
+})(E ||= {});
+var ke = (e, t, n = {}) => {
 	let r = n.skipTypes ?? [];
-	return t ? Object.keys(t).reduce((n, i) => (n[i] = Oe(i, e, t, r), n), {}) : {};
-}, Oe = (e, t, n, r) => {
+	return t ? Object.keys(t).reduce((n, i) => (n[i] = Ae(i, e, t, r), n), {}) : {};
+}, Ae = (e, t, n, r) => {
 	let i = t.find((t) => t.name === e)?.type, a = n[e];
-	return i && !r.includes(i) ? ke(i, a) : Ae(a);
-}, ke = (e, t) => {
-	if (e.charAt(0) === "_") return Pe(t, e.slice(1, e.length));
+	return i && !r.includes(i) ? je(i, a) : Me(a);
+}, je = (e, t) => {
+	if (e.charAt(0) === "_") return Ie(t, e.slice(1, e.length));
 	switch (e) {
-		case O.bool: return je(t);
-		case O.float4:
-		case O.float8:
-		case O.int2:
-		case O.int4:
-		case O.int8:
-		case O.numeric:
-		case O.oid: return Me(t);
-		case O.json:
-		case O.jsonb: return Ne(t);
-		case O.timestamp: return Fe(t);
-		case O.abstime:
-		case O.date:
-		case O.daterange:
-		case O.int4range:
-		case O.int8range:
-		case O.money:
-		case O.reltime:
-		case O.text:
-		case O.time:
-		case O.timestamptz:
-		case O.timetz:
-		case O.tsrange:
-		case O.tstzrange:
-		default: return Ae(t);
+		case E.bool: return Ne(t);
+		case E.float4:
+		case E.float8:
+		case E.int2:
+		case E.int4:
+		case E.int8:
+		case E.numeric:
+		case E.oid: return Pe(t);
+		case E.json:
+		case E.jsonb: return Fe(t);
+		case E.timestamp: return Le(t);
+		case E.abstime:
+		case E.date:
+		case E.daterange:
+		case E.int4range:
+		case E.int8range:
+		case E.money:
+		case E.reltime:
+		case E.text:
+		case E.time:
+		case E.timestamptz:
+		case E.timetz:
+		case E.tsrange:
+		case E.tstzrange:
+		default: return Me(t);
 	}
-}, Ae = (e) => e, je = (e) => {
+}, Me = (e) => e, Ne = (e) => {
 	switch (e) {
 		case "t": return !0;
 		case "f": return !1;
 		default: return e;
 	}
-}, Me = (e) => {
+}, Pe = (e) => {
 	if (typeof e == "string") {
 		let t = parseFloat(e);
 		if (!Number.isNaN(t)) return t;
 	}
 	return e;
-}, Ne = (e) => {
+}, Fe = (e) => {
 	if (typeof e == "string") try {
 		return JSON.parse(e);
 	} catch {
 		return e;
 	}
 	return e;
-}, Pe = (e, t) => {
+}, Ie = (e, t) => {
 	if (typeof e != "string") return e;
 	let n = e.length - 1, r = e[n];
 	if (e[0] === "{" && r === "}") {
@@ -965,15 +965,15 @@ var De = (e, t, n = {}) => {
 		} catch {
 			r = i ? i.split(",") : [];
 		}
-		return r.map((e) => ke(t, e));
+		return r.map((e) => je(t, e));
 	}
 	return e;
-}, Fe = (e) => typeof e == "string" ? e.replace(" ", "T") : e, Ie = (e) => {
+}, Le = (e) => typeof e == "string" ? e.replace(" ", "T") : e, Re = (e) => {
 	let t = new URL(e);
 	return t.protocol = t.protocol.replace(/^ws/i, "http"), t.pathname = t.pathname.replace(/\/+$/, "").replace(/\/socket\/websocket$/i, "").replace(/\/socket$/i, "").replace(/\/websocket$/i, ""), t.pathname === "" || t.pathname === "/" ? t.pathname = "/api/broadcast" : t.pathname += "/api/broadcast", t.href;
-}, Le = (e) => typeof e == "function" ? e : function() {
+}, ze = (e) => typeof e == "function" ? e : function() {
 	return e;
-}, Re = typeof self < "u" ? self : null, ze = typeof window < "u" ? window : null, Be = Re || ze || globalThis, Ve = "2.0.0", He = 1e4, Ue = 1e3, We = 100, Ge = {
+}, Be = typeof self < "u" ? self : null, Ve = typeof window < "u" ? window : null, D = Be || Ve || globalThis, He = "2.0.0", Ue = 1e4, We = 1e3, Ge = 100, O = {
 	connecting: 0,
 	open: 1,
 	closing: 2,
@@ -1062,7 +1062,7 @@ var De = (e, t, n = {}) => {
 	}
 }, Qe = class {
 	constructor(e, t, n) {
-		this.state = k.closed, this.topic = e, this.params = Le(t || {}), this.socket = n, this.bindings = [], this.bindingRef = 0, this.timeout = this.socket.timeout, this.joinedOnce = !1, this.joinPush = new Xe(this, Ke.join, this.params, this.timeout), this.pushBuffer = [], this.stateChangeRefs = [], this.rejoinTimer = new Ze(() => {
+		this.state = k.closed, this.topic = e, this.params = ze(t || {}), this.socket = n, this.bindings = [], this.bindingRef = 0, this.timeout = this.socket.timeout, this.joinedOnce = !1, this.joinPush = new Xe(this, Ke.join, this.params, this.timeout), this.pushBuffer = [], this.stateChangeRefs = [], this.rejoinTimer = new Ze(() => {
 			this.socket.isConnected() && this.rejoin();
 		}, this.socket.rejoinAfterMs), this.stateChangeRefs.push(this.socket.onError(() => this.rejoinTimer.reset())), this.stateChangeRefs.push(this.socket.onOpen(() => {
 			this.rejoinTimer.reset(), this.isErrored() && this.rejoin();
@@ -1075,7 +1075,7 @@ var De = (e, t, n = {}) => {
 		}), this.onError((e) => {
 			this.socket.hasLogger() && this.socket.log("channel", `error ${this.topic}`, e), this.isJoining() && this.joinPush.reset(), this.state = k.errored, this.socket.isConnected() && this.rejoinTimer.scheduleTimeout();
 		}), this.joinPush.receive("timeout", () => {
-			this.socket.hasLogger() && this.socket.log("channel", `timeout ${this.topic}`, this.joinPush.timeout), new Xe(this, Ke.leave, Le({}), this.timeout).send(), this.state = k.errored, this.joinPush.reset(), this.socket.isConnected() && this.rejoinTimer.scheduleTimeout();
+			this.socket.hasLogger() && this.socket.log("channel", `timeout ${this.topic}`, this.joinPush.timeout), new Xe(this, Ke.leave, ze({}), this.timeout).send(), this.state = k.errored, this.joinPush.reset(), this.socket.isConnected() && this.rejoinTimer.scheduleTimeout();
 		}), this.on(Ke.reply, (e, t) => {
 			this.trigger(this.replyEventName(t), e);
 		});
@@ -1118,7 +1118,7 @@ var De = (e, t, n = {}) => {
 		this.rejoinTimer.reset(), this.joinPush.cancelTimeout(), this.state = k.leaving;
 		let t = () => {
 			this.socket.hasLogger() && this.socket.log("channel", `leave ${this.topic}`), this.trigger(Ke.close, "leave");
-		}, n = new Xe(this, Ke.leave, Le({}), e);
+		}, n = new Xe(this, Ke.leave, ze({}), e);
 		return n.receive("ok", () => t()).receive("timeout", () => t()), n.send(), this.canPush() || n.trigger("ok", {}), n;
 	}
 	onMessage(e, t, n) {
@@ -1167,15 +1167,15 @@ var De = (e, t, n = {}) => {
 	}
 }, $e = class {
 	static request(e, t, n, r, i, a, o) {
-		if (Be.XDomainRequest) {
-			let n = new Be.XDomainRequest();
+		if (D.XDomainRequest) {
+			let n = new D.XDomainRequest();
 			return this.xdomainRequest(n, e, t, r, i, a, o);
 		}
-		if (Be.XMLHttpRequest) {
-			let s = new Be.XMLHttpRequest();
+		if (D.XMLHttpRequest) {
+			let s = new D.XMLHttpRequest();
 			return this.xhrRequest(s, e, t, n, r, i, a, o);
 		}
-		if (Be.fetch && Be.AbortController) return this.fetchRequest(e, t, n, r, i, a, o);
+		if (D.fetch && D.AbortController) return this.fetchRequest(e, t, n, r, i, a, o);
 		throw Error("No suitable XMLHttpRequest implementation found");
 	}
 	static fetchRequest(e, t, n, r, i, a, o) {
@@ -1184,7 +1184,7 @@ var De = (e, t, n = {}) => {
 			headers: n,
 			body: r
 		}, c = null;
-		return i && (c = new AbortController(), setTimeout(() => c.abort(), i), s.signal = c.signal), Be.fetch(t, s).then((e) => e.text()).then((e) => this.parseJSON(e)).then((e) => o && o(e)).catch((e) => {
+		return i && (c = new AbortController(), setTimeout(() => c.abort(), i), s.signal = c.signal), D.fetch(t, s).then((e) => e.text()).then((e) => this.parseJSON(e)).then((e) => o && o(e)).catch((e) => {
 			e.name === "AbortError" && a ? a() : o && o(null);
 		}), c;
 	}
@@ -1227,7 +1227,7 @@ var De = (e, t, n = {}) => {
 	return btoa(t);
 }, tt = class {
 	constructor(e, t) {
-		t && t.length === 2 && t[1].startsWith(Ye) && (this.authToken = atob(t[1].slice(Ye.length))), this.endPoint = null, this.token = null, this.skipHeartbeat = !0, this.reqs = /* @__PURE__ */ new Set(), this.awaitingBatchAck = !1, this.currentBatch = null, this.currentBatchTimer = null, this.batchBuffer = [], this.onopen = function() {}, this.onerror = function() {}, this.onmessage = function() {}, this.onclose = function() {}, this.pollEndpoint = this.normalizeEndpoint(e), this.readyState = Ge.connecting, setTimeout(() => this.poll(), 0);
+		t && t.length === 2 && t[1].startsWith(Ye) && (this.authToken = atob(t[1].slice(Ye.length))), this.endPoint = null, this.token = null, this.skipHeartbeat = !0, this.reqs = /* @__PURE__ */ new Set(), this.awaitingBatchAck = !1, this.currentBatch = null, this.currentBatchTimer = null, this.batchBuffer = [], this.onopen = function() {}, this.onerror = function() {}, this.onmessage = function() {}, this.onclose = function() {}, this.pollEndpoint = this.normalizeEndpoint(e), this.readyState = O.connecting, setTimeout(() => this.poll(), 0);
 	}
 	normalizeEndpoint(e) {
 		return e.replace("ws://", "http://").replace("wss://", "https://").replace(RegExp("(.*)/" + qe.websocket), "$1/" + qe.longpoll);
@@ -1236,13 +1236,13 @@ var De = (e, t, n = {}) => {
 		return $e.appendParams(this.pollEndpoint, { token: this.token });
 	}
 	closeAndRetry(e, t, n) {
-		this.close(e, t, n), this.readyState = Ge.connecting;
+		this.close(e, t, n), this.readyState = O.connecting;
 	}
 	ontimeout() {
 		this.onerror("timeout"), this.closeAndRetry(1005, "timeout", !1);
 	}
 	isActive() {
-		return this.readyState === Ge.open || this.readyState === Ge.connecting;
+		return this.readyState === O.open || this.readyState === O.connecting;
 	}
 	poll() {
 		let e = { Accept: "application/json" };
@@ -1265,7 +1265,7 @@ var De = (e, t, n = {}) => {
 					this.poll();
 					break;
 				case 410:
-					this.readyState = Ge.open, this.onopen({}), this.poll();
+					this.readyState = O.open, this.onopen({}), this.poll();
 					break;
 				case 403:
 					this.onerror(403), this.close(1008, "forbidden", !1);
@@ -1285,14 +1285,14 @@ var De = (e, t, n = {}) => {
 	}
 	batchSend(e, t = 0) {
 		this.awaitingBatchAck = !0;
-		let n = t + We, r = e.slice(t, n);
+		let n = t + Ge, r = e.slice(t, n);
 		this.ajax("POST", { "Content-Type": "application/x-ndjson" }, r.join("\n"), () => this.onerror("timeout"), (t) => {
 			!t || t.status !== 200 ? (this.awaitingBatchAck = !1, this.onerror(t && t.status), this.closeAndRetry(1011, "internal server error", !1)) : n < e.length ? this.batchSend(e, n) : this.batchBuffer.length > 0 ? (this.batchSend(this.batchBuffer), this.batchBuffer = []) : this.awaitingBatchAck = !1;
 		});
 	}
 	close(e, t, n) {
 		for (let e of this.reqs) e.abort();
-		this.readyState = Ge.closed;
+		this.readyState = O.closed;
 		let r = Object.assign({
 			code: 1e3,
 			reason: void 0,
@@ -1506,18 +1506,18 @@ var De = (e, t, n = {}) => {
 			close: [],
 			error: [],
 			message: []
-		}, this.channels = [], this.sendBuffer = [], this.ref = 0, this.fallbackRef = null, this.timeout = t.timeout || He, this.transport = t.transport || Be.WebSocket || tt, this.conn = void 0, this.primaryPassedHealthCheck = !1, this.longPollFallbackMs = t.longPollFallbackMs, this.fallbackTimer = null;
+		}, this.channels = [], this.sendBuffer = [], this.ref = 0, this.fallbackRef = null, this.timeout = t.timeout || Ue, this.transport = t.transport || D.WebSocket || tt, this.conn = void 0, this.primaryPassedHealthCheck = !1, this.longPollFallbackMs = t.longPollFallbackMs, this.fallbackTimer = null;
 		let n = null;
 		try {
-			n = Be && Be.sessionStorage;
+			n = D && D.sessionStorage;
 		} catch {}
 		this.sessionStore = t.sessionStorage || n, this.establishedConnections = 0, this.defaultEncoder = rt.encode.bind(rt), this.defaultDecoder = rt.decode.bind(rt), this.closeWasClean = !0, this.disconnecting = !1, this.binaryType = t.binaryType || "arraybuffer", this.connectClock = 1, this.pageHidden = !1, this.encode = void 0, this.decode = void 0, this.transport === tt ? (this.encode = this.defaultEncoder, this.decode = this.defaultDecoder) : (this.encode = t.encode || this.defaultEncoder, this.decode = t.decode || this.defaultDecoder);
 		let r = null;
-		ze && ze.addEventListener && (ze.addEventListener("pagehide", (e) => {
+		Ve && Ve.addEventListener && (Ve.addEventListener("pagehide", (e) => {
 			this.conn && (this.disconnect(), r = this.connectClock);
-		}), ze.addEventListener("pageshow", (e) => {
+		}), Ve.addEventListener("pageshow", (e) => {
 			r === this.connectClock && (r = null, this.connect());
-		}), ze.addEventListener("visibilitychange", () => {
+		}), Ve.addEventListener("visibilitychange", () => {
 			document.visibilityState === "hidden" ? this.pageHidden = !0 : (this.pageHidden = !1, !this.isConnected() && !this.closeWasClean && this.teardown(() => this.connect()));
 		})), this.heartbeatIntervalMs = t.heartbeatIntervalMs || 3e4, this.autoSendHeartbeat = t.autoSendHeartbeat ?? !0, this.heartbeatCallback = t.heartbeatCallback ?? (() => {}), this.rejoinAfterMs = (e) => t.rejoinAfterMs ? t.rejoinAfterMs(e) : [
 			1e3,
@@ -1535,11 +1535,11 @@ var De = (e, t, n = {}) => {
 			2e3
 		][e - 1] || 5e3, this.logger = t.logger || null, !this.logger && t.debug && (this.logger = (e, t, n) => {
 			console.log(`${e}: ${t}`, n);
-		}), this.longpollerTimeout = t.longpollerTimeout || 2e4, this.params = Le(t.params || {}), this.endPoint = `${e}/${qe.websocket}`, this.vsn = t.vsn || Ve, this.heartbeatTimeoutTimer = null, this.heartbeatTimer = null, this.heartbeatSentAt = null, this.pendingHeartbeatRef = null, this.reconnectTimer = new Ze(() => {
+		}), this.longpollerTimeout = t.longpollerTimeout || 2e4, this.params = ze(t.params || {}), this.endPoint = `${e}/${qe.websocket}`, this.vsn = t.vsn || He, this.heartbeatTimeoutTimer = null, this.heartbeatTimer = null, this.heartbeatSentAt = null, this.pendingHeartbeatRef = null, this.reconnectTimer = new Ze(() => {
 			this.pageHidden ? (this.log("Not reconnecting as page is hidden!"), this.teardown()) : this.teardown(async () => {
 				t.beforeReconnect && await t.beforeReconnect(), this.connect();
 			});
-		}, this.reconnectAfterMs), this.authToken = t.authToken && Le(t.authToken);
+		}, this.reconnectAfterMs), this.authToken = t.authToken && ze(t.authToken);
 	}
 	getLongPollTransport() {
 		return tt;
@@ -1560,7 +1560,7 @@ var De = (e, t, n = {}) => {
 		}, t, n);
 	}
 	connect(e) {
-		e && (console && console.log("passing params to connect is deprecated. Instead pass :params to the Socket constructor"), this.params = Le(e)), (!this.conn || this.disconnecting) && (this.longPollFallbackMs && this.transport !== tt ? this.connectWithFallback(tt, this.longPollFallbackMs) : this.transportConnect());
+		e && (console && console.log("passing params to connect is deprecated. Instead pass :params to the Socket constructor"), this.params = ze(e)), (!this.conn || this.disconnecting) && (this.longPollFallbackMs && this.transport !== tt ? this.connectWithFallback(tt, this.longPollFallbackMs) : this.transportConnect());
 	}
 	log(e, t, n) {
 		this.logger && this.logger(e, t, n);
@@ -1647,7 +1647,7 @@ var De = (e, t, n = {}) => {
 			} catch (e) {
 				this.log("error", "error in heartbeat callback", e);
 			}
-			this.triggerChanError(/* @__PURE__ */ Error("heartbeat timeout")), this.closeWasClean = !1, this.teardown(() => this.reconnectTimer.scheduleTimeout(), Ue, "heartbeat timeout");
+			this.triggerChanError(/* @__PURE__ */ Error("heartbeat timeout")), this.closeWasClean = !1, this.teardown(() => this.reconnectTimer.scheduleTimeout(), We, "heartbeat timeout");
 		}
 	}
 	resetHeartbeat() {
@@ -1668,7 +1668,7 @@ var De = (e, t, n = {}) => {
 		}, 150 * n);
 	}
 	waitForSocketClosed(e, t, n = 1) {
-		n === 5 || e.readyState === Ge.closed ? t() : setTimeout(() => {
+		n === 5 || e.readyState === O.closed ? t() : setTimeout(() => {
 			this.waitForSocketClosed(e, t, n + 1);
 		}, 150 * n);
 	}
@@ -1687,9 +1687,9 @@ var De = (e, t, n = {}) => {
 	}
 	connectionState() {
 		switch (this.conn && this.conn.readyState) {
-			case Ge.connecting: return "connecting";
-			case Ge.open: return "open";
-			case Ge.closing: return "closing";
+			case O.connecting: return "connecting";
+			case O.open: return "open";
+			case O.closing: return "closing";
 			default: return "closed";
 		}
 	}
@@ -1918,19 +1918,19 @@ var pt = class {
 		this.channel.joinPush.payload = () => Object.assign(Object.assign({}, t), e);
 	}
 	canPush() {
-		return this.socket.isConnected() && this.state === Ce.joined;
+		return this.socket.isConnected() && this.state === Te.joined;
 	}
 	isJoined() {
-		return this.state === Ce.joined;
+		return this.state === Te.joined;
 	}
 	isJoining() {
-		return this.state === Ce.joining;
+		return this.state === Te.joining;
 	}
 	isClosed() {
-		return this.state === Ce.closed;
+		return this.state === Te.closed;
 	}
 	isLeaving() {
-		return this.state === Ce.leaving;
+		return this.state === Te.leaving;
 	}
 	updateFilterBindings(e) {
 		this.channel.filterBindings = e;
@@ -2066,7 +2066,7 @@ var Tt = class e {
 			private: !1
 		}, t.config), this.channelAdapter = new pt(this.socket.socketAdapter, e, this.params), this.presence = new dt(this), this._onClose(() => {
 			this.socket._remove(this);
-		}), this._updateFilterTransform(), this.broadcastEndpointURL = Ie(this.socket.socketAdapter.endPointURL()), this.private = this.params.config.private || !1, !this.private && this.params.config?.broadcast?.replay) throw Error(`tried to use replay on public channel '${this.topic}'. It must be a private channel.`);
+		}), this._updateFilterTransform(), this.broadcastEndpointURL = Re(this.socket.socketAdapter.endPointURL()), this.private = this.params.config.private || !1, !this.private && this.params.config?.broadcast?.replay) throw Error(`tried to use replay on public channel '${this.topic}'. It must be a private channel.`);
 	}
 	subscribe(e, t = this.timeout) {
 		if (this.socket.isConnected() || this.socket.connect(), this.channelAdapter.isClosed()) {
@@ -2079,11 +2079,11 @@ var Tt = class e {
 			this.socket.accessTokenValue && (c.access_token = this.socket.accessTokenValue), this._onError((t) => {
 				e?.(wt.CHANNEL_ERROR, ft(t));
 			}), this._onClose(() => e?.(wt.CLOSED)), this.updateJoinPayload(Object.assign({ config: l }, c)), this._updateFilterMessage();
-			let u = a?.wait && o.length > 0 ? Math.max(t, (a.timeout ?? xe) + Se) : t;
+			let u = a?.wait && o.length > 0 ? Math.max(t, (a.timeout ?? Ce) + we) : t;
 			this.channelAdapter.subscribe(u).receive("ok", async ({ postgres_changes: t }) => {
 				this.socket._isManualToken() || this.socket.setAuth(), t === void 0 ? e?.(wt.SUBSCRIBED) : this._updatePostgresBindings(t, e);
 			}).receive("error", (t) => {
-				this.state = Ce.errored;
+				this.state = Te.errored;
 				let n = Object.values(t).join(", ") || "error";
 				e?.(wt.CHANNEL_ERROR, Error(n, { cause: t }));
 			}).receive("timeout", () => {
@@ -2098,11 +2098,11 @@ var Tt = class e {
 			let i = r[o], { filter: { event: s, schema: c, table: l, filter: u } } = i, d = t && t[o];
 			if (d && d.event === s && e.isFilterValueEqual(d.schema, c) && e.isFilterValueEqual(d.table, l) && e.isFilterValueEqual(d.filter, u)) a.push(Object.assign(Object.assign({}, i), { id: d.id }));
 			else {
-				this.unsubscribe(), this.state = Ce.errored, n?.(wt.CHANNEL_ERROR, /* @__PURE__ */ Error("mismatch between server and client bindings for postgres changes"));
+				this.unsubscribe(), this.state = Te.errored, n?.(wt.CHANNEL_ERROR, /* @__PURE__ */ Error("mismatch between server and client bindings for postgres changes"));
 				return;
 			}
 		}
-		this.bindings.postgres_changes = a, this.state != Ce.errored && n && n(wt.SUBSCRIBED);
+		this.bindings.postgres_changes = a, this.state != Te.errored && n && n(wt.SUBSCRIBED);
 	}
 	presenceState() {
 		return this.presence.state;
@@ -2248,7 +2248,7 @@ var Tt = class e {
 		});
 	}
 	_notThisChannelEvent(e, t) {
-		let { close: n, error: r, leave: i, join: a } = we;
+		let { close: n, error: r, leave: i, join: a } = Ee;
 		return t && [
 			n,
 			r,
@@ -2289,7 +2289,7 @@ var Tt = class e {
 			new: {},
 			old: {}
 		};
-		return (e.type === "INSERT" || e.type === "UPDATE") && (t.new = De(e.columns, e.record)), (e.type === "UPDATE" || e.type === "DELETE") && (t.old = De(e.columns, e.old_record)), t;
+		return (e.type === "INSERT" || e.type === "UPDATE") && (t.new = ke(e.columns, e.record)), (e.type === "UPDATE" || e.type === "DELETE") && (t.old = ke(e.columns, e.old_record)), t;
 	}
 }, Et = class {
 	constructor(e, t) {
@@ -2378,10 +2378,10 @@ var Tt = class e {
 		return this.socket.isConnected();
 	}
 	isConnecting() {
-		return this.socket.connectionState() == Te.connecting;
+		return this.socket.connectionState() == De.connecting;
 	}
 	isDisconnecting() {
-		return this.socket.connectionState() == Te.closing;
+		return this.socket.connectionState() == De.closing;
 	}
 	connectionState() {
 		return this.socket.connectionState();
@@ -2478,10 +2478,10 @@ var Mt = "\n  addEventListener(\"message\", (e) => {\n    if (e.data.event === \
 		return this.socketAdapter.stateChangeCallbacks;
 	}
 	constructor(e, t) {
-		if (this.channels = [], this.accessTokenValue = null, this.accessToken = null, this.apiKey = null, this.httpEndpoint = "", this.headers = {}, this.params = {}, this.ref = 0, this.serializer = new Ee(), this._manuallySetToken = !1, this._authPromise = null, this._authGeneration = 0, this._workerHeartbeatTimer = void 0, this._pendingWorkerHeartbeatRef = null, this._pendingDisconnectTimer = null, this._disconnectOnEmptyChannelsAfterMs = 0, this._resolveFetch = (e) => e ? (...t) => e(...t) : (...e) => fetch(...e), !t?.params?.apikey) throw Error("API key is required to connect to Realtime");
+		if (this.channels = [], this.accessTokenValue = null, this.accessToken = null, this.apiKey = null, this.httpEndpoint = "", this.headers = {}, this.params = {}, this.ref = 0, this.serializer = new Oe(), this._manuallySetToken = !1, this._authPromise = null, this._authGeneration = 0, this._workerHeartbeatTimer = void 0, this._pendingWorkerHeartbeatRef = null, this._pendingDisconnectTimer = null, this._disconnectOnEmptyChannelsAfterMs = 0, this._resolveFetch = (e) => e ? (...t) => e(...t) : (...e) => fetch(...e), !t?.params?.apikey) throw Error("API key is required to connect to Realtime");
 		this.apiKey = t.params.apikey;
 		let n = this._initializeOptions(t);
-		this.socketAdapter = new Et(e, n), this.httpEndpoint = Ie(e), this.fetch = this._resolveFetch(t?.fetch);
+		this.socketAdapter = new Et(e, n), this.httpEndpoint = Re(e), this.fetch = this._resolveFetch(t?.fetch);
 	}
 	connect() {
 		if (!(this.isConnecting() || this.isDisconnecting() || this.isConnected())) {
@@ -2524,7 +2524,7 @@ var Mt = "\n  addEventListener(\"message\", (e) => {\n    if (e.data.event === \
 		return this.socketAdapter.hasLogger();
 	}
 	connectionState() {
-		return this.socketAdapter.connectionState() || Te.closed;
+		return this.socketAdapter.connectionState() || De.closed;
 	}
 	isConnected() {
 		return this.socketAdapter.isConnected();
@@ -2590,9 +2590,9 @@ var Mt = "\n  addEventListener(\"message\", (e) => {\n    if (e.data.event === \
 		t === this._authGeneration && (this.accessToken ? this._manuallySetToken = !1 : r && (this._manuallySetToken = !0), this.accessTokenValue != n && (this.accessTokenValue = n, this.channels.forEach((e) => {
 			let t = {
 				access_token: n,
-				version: ge
+				version: ve
 			};
-			e.updateJoinPayload(t), e.joinedOnce && e.channelAdapter.isJoined() && e.channelAdapter.push(we.access_token, { access_token: n });
+			e.updateJoinPayload(t), e.joinedOnce && e.channelAdapter.isJoined() && e.channelAdapter.push(Ee.access_token, { access_token: n });
 		})));
 	}
 	async _waitForAuthIfNeeded() {
@@ -2649,13 +2649,13 @@ var Mt = "\n  addEventListener(\"message\", (e) => {\n    if (e.data.event === \
 	_initializeOptions(e) {
 		this.worker = e?.worker ?? !1, this.accessToken = e?.accessToken ?? null;
 		let t = {};
-		t.timeout = e?.timeout ?? be, t.heartbeatIntervalMs = e?.heartbeatIntervalMs ?? Dt.HEARTBEAT_INTERVAL, this._disconnectOnEmptyChannelsAfterMs = e?.disconnectOnEmptyChannelsAfterMs ?? 2 * (e?.heartbeatIntervalMs ?? Dt.HEARTBEAT_INTERVAL), t.transport = e?.transport ?? he.getWebSocketConstructor(), t.params = e?.params, t.logger = e?.logger, t.heartbeatCallback = this._wrapHeartbeatCallback(e?.heartbeatCallback), t.sessionStorage = e?.sessionStorage ?? jt(), t.reconnectAfterMs = e?.reconnectAfterMs ?? ((e) => Ot[e - 1] || kt);
-		let n, r, i = e?.vsn ?? ye;
+		t.timeout = e?.timeout ?? Se, t.heartbeatIntervalMs = e?.heartbeatIntervalMs ?? Dt.HEARTBEAT_INTERVAL, this._disconnectOnEmptyChannelsAfterMs = e?.disconnectOnEmptyChannelsAfterMs ?? 2 * (e?.heartbeatIntervalMs ?? Dt.HEARTBEAT_INTERVAL), t.transport = e?.transport ?? _e.getWebSocketConstructor(), t.params = e?.params, t.logger = e?.logger, t.heartbeatCallback = this._wrapHeartbeatCallback(e?.heartbeatCallback), t.sessionStorage = e?.sessionStorage ?? jt(), t.reconnectAfterMs = e?.reconnectAfterMs ?? ((e) => Ot[e - 1] || kt);
+		let n, r, i = e?.vsn ?? xe;
 		switch (i) {
-			case _e:
+			case ye:
 				n = (e, t) => t(JSON.stringify(e)), r = (e, t) => t(JSON.parse(e));
 				break;
-			case ve:
+			case be:
 				n = this.serializer.encode.bind(this.serializer), r = this.serializer.decode.bind(this.serializer);
 				break;
 			default: throw Error(`Unsupported serializer version: ${i}`);
@@ -8045,7 +8045,7 @@ var Pa = class extends Gi {
 			headers: this.headers,
 			accessToken: this._getAccessToken.bind(this),
 			fetch: this.fetch
-		}, o.realtime)), this.accessToken && Promise.resolve(this.accessToken()).then((e) => this.realtime.setAuth(e)).catch((e) => console.warn("Failed to set initial Realtime auth token:", e)), this.rest = new me(new URL("rest/v1", r).href, {
+		}, o.realtime)), this.accessToken && Promise.resolve(this.accessToken()).then((e) => this.realtime.setAuth(e)).catch((e) => console.warn("Failed to set initial Realtime auth token:", e)), this.rest = new ge(new URL("rest/v1", r).href, {
 			headers: this.headers,
 			schema: o.db.schema,
 			fetch: pa(o.global.fetch),
@@ -8310,8 +8310,8 @@ function Ja({ D: e, cfg: t, sb: n, meId: r }) {
     ${!l && !o ? "<div class=\"card\" style=\"margin-bottom:14px\"><h3>איך פותחים משתמש ושולחים הזמנה</h3>\n      <ol class=\"small\" style=\"margin:0;padding-inline-start:18px\"><li>לחצו <b>🩸 פתיחת משתמש חדש: חולי סוכרת</b>, הזינו שם וכתובת דוא״ל, ולחצו <b>יצירה והפקת קישור</b>.</li>\n      <li>נפתח חשבון GlucoBuddy אישי עם מחיצה נפרדת, ומופיע <b>קישור הזמנה אישי</b>: שלחו אותו בדוא״ל או בוואטסאפ בלחיצה, או העתיקו.</li>\n      <li>המשתמש פותח את הקישור, בוחר סיסמה ונכנס. מאז הוא נכנס בכתובת האתר עם דוא״ל וסיסמה.</li>\n      <li>מעקב בטבלת המשתתפים: <span class=\"pill p-warn\">📨 הוזמן/ה · ממתין לכניסה ראשונה</span> ← <span class=\"pill p-ok\">✅ נכנס/ה</span>. קישור שפג או אבד: <b>📨 שליחת הזמנה</b> מפיק קישור חדש.</li></ol></div>" : ""}
     ${o ? `<div class="card" style="margin-bottom:14px;border-color:var(--navy)"><h3>📨 הזמנה אישית מוכנה — ${e.esc(o.name)}</h3>
       <div class="row"><input type="text" id="gb-linkbox" readonly value="${e.esc(o.url)}" style="flex:1;min-width:0" dir="ltr"><button class="btn" id="gb-copy">העתקה</button></div>
-      <div class="row" style="margin-top:8px">${o.email ? `<a class="btn" href="mailto:${encodeURIComponent(o.email)}?subject=%D7%94%D7%96%D7%9E%D7%A0%D7%94%20%D7%9C-GlucoBuddy%20AI&body=${encodeURIComponent(ne(o))}">✉️ שליחה בדוא״ל</a>` : ""}
-        <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(ne(o))}">💬 שליחה בוואטסאפ</a></div>
+      <div class="row" style="margin-top:8px">${o.email ? `<a class="btn" href="mailto:${encodeURIComponent(o.email)}?subject=%D7%94%D7%96%D7%9E%D7%A0%D7%94%20%D7%9C-GlucoBuddy%20AI&body=${encodeURIComponent(ie(o))}">✉️ שליחה בדוא״ל</a>` : ""}
+        <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(ie(o))}">💬 שליחה בוואטסאפ</a></div>
       <div class="small muted" style="margin-top:6px">הקישור חד-פעמי ובתוקף לזמן מוגבל. השליחה נעשית מהדוא״ל או מהוואטסאפ שלכם (המערכת לא שולחת בעצמה). בכניסה הראשונה המשתמש בוחר סיסמה. אם הקישור פג, לחצו שוב "📨 שליחת הזמנה" בטבלה.</div></div>` : ""}
     <div class="grid g2">
       <div class="card"><h3>➕ הוספת משתתף</h3>
@@ -8337,31 +8337,31 @@ function Ja({ D: e, cfg: t, sb: n, meId: r }) {
     </div>
     <div class="card" style="margin-top:14px">${y}</div>
     <div class="card" style="margin-top:14px"><h3>משפחות (${a.length})</h3><div style="overflow-x:auto"><table><tr><th>ילד</th><th>הורים</th><th>כניסת ילד</th><th>נתונים</th><th></th></tr>${b}</table></div>
-      <div class="small muted" style="margin-top:6px">כל משפחה מופרדת במסד הנתונים: הורה רואה רק את ילדיו, ילד רק את עצמו ורק מה שהותר לו, אנשי מקצוע רק מטופלים ששויכו במפורש. הבדיקה נעשית בשרת (RLS), גם בגישה ישירה ל-API.</div></div>`, w();
+      <div class="small muted" style="margin-top:6px">כל משפחה מופרדת במסד הנתונים: הורה רואה רק את ילדיו, ילד רק את עצמו ורק מה שהותר לו, אנשי מקצוע רק מטופלים ששויכו במפורש. הבדיקה נעשית בשרת (RLS), גם בגישה ישירה ל-API.</div></div>`, C();
 	}
 	function S() {
 		let e = G("n-label").value, t = G("n-extra");
 		t.innerHTML = e === "patient" ? "<div class=\"card\" style=\"background:var(--sky-l)\"><b>חשבון אישי של חולה סוכרת</b><div class=\"small\" style=\"margin-top:4px\">נוצרת מחיצה אישית ונפרדת עם הנתונים וההגדרות שלו. המשתתף הוא מנהל החשבון: יוכל להוסיף ילד / מטופל, להזמין הורה נוסף ואנשי מקצוע (רופא, דיאטנית, אחות), ולקבוע מה כל אחד רואה: מדידות סוכר, יומן אכילה, דפוסים, דוחות ופעילות גופנית.</div></div>\n        <label class=\"small\"><input type=\"checkbox\" id=\"n-seed\"> מלא 14 ימי נתוני ניסיון סינתטיים (לא מסומן = חשבון ריק, כמו לקוח חדש)</label>" : e === "parent" ? `<div class="row small"><label><input type="radio" name="n-mode" value="new" checked> משפחה חדשה (מחיצה נפרדת)</label><label><input type="radio" name="n-mode" value="join"> הצטרפות למשפחה קיימת</label></div>
-        <div id="n-new"><label>שם הילד במשפחה החדשה (נתוני ניסיון)<br><input type="text" id="n-child" style="width:100%" maxlength="80" placeholder="למשל: דני (ניסיון)"></label><label class="small"><input type="checkbox" id="n-seed" checked> מלא 14 ימי נתוני ניסיון סינתטיים</label></div>
+        <div id="n-new"><label>שם הילד במשפחה החדשה (לא חובה: ההורה יכול להוסיף בעצמו)<br><input type="text" id="n-child" style="width:100%" maxlength="80" placeholder="למשל: דני (ניסיון)"></label><label class="small"><input type="checkbox" id="n-seed" checked> מלא 14 ימי נתוני ניסיון סינתטיים</label></div>
         <div id="n-join" style="display:none"><label>משפחה (לפי שם הילד)<br><select id="n-kid">${_()}</select></label></div>` : e === "child" ? `<div class="row small"><label><input type="radio" name="n-mode" value="join" checked> ילד במשפחה קיימת</label><label><input type="radio" name="n-mode" value="new"> מחיצה אישית (ללא משפחה)</label></div>
         <div id="n-join"><label>הילד במשפחה<br><select id="n-kid">${_()}</select></label></div>
         <div id="n-new" style="display:none"><label class="small"><input type="checkbox" id="n-seed" checked> מלא 14 ימי נתוני ניסיון סינתטיים</label></div>` : `<label>מטופל ראשון (אפשר גם אחר כך)<br><select id="n-kid">${_()}</select></label>${v("ng")}`;
 	}
-	let C = () => document.querySelector("input[name=\"n-mode\"]:checked")?.value || "";
-	function ee() {
+	let ee = () => document.querySelector("input[name=\"n-mode\"]:checked")?.value || "";
+	function te() {
 		document.querySelectorAll("input[name=\"n-mode\"]").forEach((e) => e.onchange = () => {
-			let e = C();
+			let e = ee();
 			G("n-new") && (G("n-new").style.display = e === "new" ? "" : "none"), G("n-join") && (G("n-join").style.display = e === "join" ? "" : "none");
 		});
 	}
-	function w() {
-		S(), ee(), G("n-label").onchange = () => {
-			S(), ee();
+	function C() {
+		S(), te(), G("n-label").onchange = () => {
+			S(), te();
 		};
 		let t = G("gb-top-patient");
 		t && (t.onclick = () => G("gb-new-patient").onclick()), G("gb-new-patient").onclick = () => {
-			G("n-label").value = "patient", S(), ee(), G("n-name").focus(), G("gb-new").scrollIntoView({ block: "nearest" });
-		}, document.querySelectorAll("[data-manage]").forEach((e) => e.onclick = () => te(e.dataset.manage));
+			G("n-label").value = "patient", S(), te(), G("n-name").focus(), G("gb-new").scrollIntoView({ block: "nearest" });
+		}, document.querySelectorAll("[data-manage]").forEach((e) => e.onclick = () => ne(e.dataset.manage));
 		let n = G("gb-manage-close");
 		n && (n.onclick = () => {
 			d = "", x();
@@ -8385,7 +8385,7 @@ function Ja({ D: e, cfg: t, sb: n, meId: r }) {
 				label: n
 			};
 			i.email = i.contact;
-			let a = C(), c = "";
+			let a = ee(), c = "";
 			if (n === "patient" ? c = "מחיצה אישית (מנהל/ת החשבון)" : n === "parent" && a === "new" ? (i.new_child_name = (G("n-child")?.value || "").trim(), c = i.new_child_name ? `משפחה חדשה: ${i.new_child_name}` : "ללא ילד עדיין") : n === "child" && a === "new" ? (i.personal = !0, c = "מחיצה אישית") : (i.child_id = G("n-kid")?.value || null, c = i.child_id ? g(i.child_id) : "—", n !== "parent" && n !== "child" && (i.grants = y("ng"), i.days = Number(G("ng-days")?.value || 30), i.child_id && (c = `מטופל: ${c} (${i.grants.length} הרשאות, ${i.days} ימים)`))), (n === "parent" && a === "join" || n === "child" && a === "join") && !i.child_id) return s = !1, e.toast("בחרו משפחה");
 			try {
 				let t = await p(i);
@@ -8405,15 +8405,15 @@ function Ja({ D: e, cfg: t, sb: n, meId: r }) {
 					email: i.email,
 					label: Ra[n],
 					family: c
-				}) : (u = null, await T(t.user_id, r), o && String(i.contact).includes("@") && (o.email = String(i.contact).trim())), e.toast("המשתתף נוצר");
+				}) : (u = null, await re(t.user_id, r), o && String(i.contact).includes("@") && (o.email = String(i.contact).trim())), e.toast("המשתתף נוצר");
 			} catch (e) {
 				h(e);
 			}
-			s = !1, await E();
+			s = !1, await w();
 		}, document.querySelectorAll("[data-link]").forEach((e) => e.onclick = async () => {
 			let t = i.find((t) => t.user_id === e.dataset.link);
 			try {
-				await T(e.dataset.link, t?.display_name || ""), x();
+				await re(e.dataset.link, t?.display_name || ""), x();
 			} catch (e) {
 				h(e);
 			}
@@ -8432,7 +8432,7 @@ function Ja({ D: e, cfg: t, sb: n, meId: r }) {
 			} catch (e) {
 				h(e);
 			}
-			E();
+			w();
 		}), document.querySelectorAll("[data-st]").forEach((t) => t.onclick = async () => {
 			let [n, r] = t.dataset.st.split("|"), a = i.find((e) => e.user_id === n);
 			if (r !== "revoked" || confirm(`לבטל את הגישה של ${a?.display_name}? הגישה תיחסם מיד.`)) {
@@ -8444,7 +8444,7 @@ function Ja({ D: e, cfg: t, sb: n, meId: r }) {
 				} catch (e) {
 					h(e);
 				}
-				E();
+				w();
 			}
 		}), document.querySelectorAll("[data-revg]").forEach((t) => t.onclick = async () => {
 			let [n, r] = t.dataset.revg.split("|");
@@ -8457,7 +8457,7 @@ function Ja({ D: e, cfg: t, sb: n, meId: r }) {
 				} catch (e) {
 					h(e);
 				}
-				E();
+				w();
 			}
 		}), document.querySelectorAll("[data-seed]").forEach((t) => t.onclick = async () => {
 			t.setAttribute("disabled", "");
@@ -8469,7 +8469,7 @@ function Ja({ D: e, cfg: t, sb: n, meId: r }) {
 			} catch (e) {
 				h(e);
 			}
-			E();
+			w();
 		}), G("a-save").onclick = async () => {
 			let t = G("a-pro").value, n = G("a-kid").value;
 			if (!t || !n) return e.toast("בחרו איש מקצוע וילד");
@@ -8484,7 +8484,7 @@ function Ja({ D: e, cfg: t, sb: n, meId: r }) {
 			} catch (e) {
 				h(e);
 			}
-			E();
+			w();
 		};
 		let a = async (t) => {
 			let n = G("g-par").value, r = G("g-kid").value;
@@ -8498,11 +8498,11 @@ function Ja({ D: e, cfg: t, sb: n, meId: r }) {
 			} catch (e) {
 				h(e);
 			}
-			E();
+			w();
 		};
 		G("g-add").onclick = () => a(!0), G("g-del").onclick = () => a(!1);
 	}
-	async function te(t) {
+	async function ne(t) {
 		let n = i.find((e) => e.user_id === t);
 		if (!n) return;
 		let r = (e) => new Date(e).toLocaleDateString("he-IL"), o = [];
@@ -8528,7 +8528,7 @@ function Ja({ D: e, cfg: t, sb: n, meId: r }) {
       <div style="overflow-x:auto"><table><tr><th>רשומה</th><th>מנהלים / הורים</th><th>אנשי מקצוע והרשאות</th></tr>${o.join("")}</table></div>
       <div class="small muted" style="margin-top:6px">המשתתף מנהל את הצוות בעצמו, בלשונית "הרשאות ושיתוף" בחשבון שלו: הוספת ילד / מטופל, הזמנת הורה נוסף ואנשי מקצוע, ובחירת מה כל אחד רואה. ההזמנות שלו מוכנות ולא נשלחות כל עוד הכניסה חסומה.</div></div>`, x(), document.getElementById("gb-pm")?.scrollIntoView({ block: "start" });
 	}
-	async function T(e, t) {
+	async function re(e, t) {
 		let n = await p({
 			action: "link",
 			user_id: e
@@ -8539,10 +8539,10 @@ function Ja({ D: e, cfg: t, sb: n, meId: r }) {
 			url: `${location.origin}${location.pathname}?join=${encodeURIComponent(n.token_hash)}`
 		};
 	}
-	function ne(e) {
+	function ie(e) {
 		return `שלום ${e.name},\nהוזמנת להצטרף ל-GlucoBuddy AI (סביבת ניסיון).\nלכניסה ובחירת סיסמה: ${e.url}\nהקישור אישי, חד-פעמי ובתוקף לזמן מוגבל.`;
 	}
-	async function E() {
+	async function w() {
 		try {
 			[i, a] = await Promise.all([m("gb_admin_list_participants"), m("gb_admin_list_children")]), c = "";
 		} catch (e) {
@@ -8557,7 +8557,7 @@ function Ja({ D: e, cfg: t, sb: n, meId: r }) {
 	}
 	return {
 		view: b,
-		load: E
+		load: w
 	};
 }
 // live/team.ts
@@ -8750,7 +8750,7 @@ var eo = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
 						for (var r = 0; r < e; r += 1) t[n][r] = null;
 					}
 					return t;
-				}(m), b(0, 0), b(m - 7, 0), b(0, m - 7), C(), S(), w(e, t), r >= 7 && ee(e), h ??= ne(r, a, g), te(h, t);
+				}(m), b(0, 0), b(m - 7, 0), b(0, m - 7), ee(), S(), C(e, t), r >= 7 && te(e), h ??= ie(r, a, g), ne(h, t);
 			}, b = function(e, t) {
 				for (var n = -1; n <= 7; n += 1) if (!(e + n <= -1 || m <= e + n)) for (var r = -1; r <= 7; r += 1) t + r <= -1 || m <= t + r || (0 <= n && n <= 6 && (r == 0 || r == 6) || 0 <= r && r <= 6 && (n == 0 || n == 6) || 2 <= n && n <= 4 && 2 <= r && r <= 4 ? p[e + n][t + r] = !0 : p[e + n][t + r] = !1);
 			}, x = function() {
@@ -8763,12 +8763,12 @@ var eo = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
 			}, S = function() {
 				for (var e = 8; e < m - 8; e += 1) p[e][6] ?? (p[e][6] = e % 2 == 0);
 				for (var t = 8; t < m - 8; t += 1) p[6][t] ?? (p[6][t] = t % 2 == 0);
-			}, C = function() {
+			}, ee = function() {
 				for (var e = i.getPatternPosition(r), t = 0; t < e.length; t += 1) for (var n = 0; n < e.length; n += 1) {
 					var a = e[t], o = e[n];
 					if (p[a][o] == null) for (var s = -2; s <= 2; s += 1) for (var c = -2; c <= 2; c += 1) s == -2 || s == 2 || c == -2 || c == 2 || s == 0 && c == 0 ? p[a + s][o + c] = !0 : p[a + s][o + c] = !1;
 				}
-			}, ee = function(e) {
+			}, te = function(e) {
 				for (var t = i.getBCHTypeNumber(r), n = 0; n < 18; n += 1) {
 					var a = !e && (t >> n & 1) == 1;
 					p[Math.floor(n / 3)][n % 3 + m - 8 - 3] = a;
@@ -8777,7 +8777,7 @@ var eo = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
 					var a = !e && (t >> n & 1) == 1;
 					p[n % 3 + m - 8 - 3][Math.floor(n / 3)] = a;
 				}
-			}, w = function(e, t) {
+			}, C = function(e, t) {
 				for (var n = a << 3 | t, r = i.getBCHTypeInfo(n), o = 0; o < 15; o += 1) {
 					var s = !e && (r >> o & 1) == 1;
 					o < 6 ? p[o][8] = s : o < 8 ? p[o + 1][8] = s : p[m - 15 + o][8] = s;
@@ -8787,7 +8787,7 @@ var eo = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
 					o < 8 ? p[8][m - o - 1] = s : o < 9 ? p[8][15 - o - 1 + 1] = s : p[8][15 - o - 1] = s;
 				}
 				p[m - 8][8] = !e;
-			}, te = function(e, t) {
+			}, ne = function(e, t) {
 				for (var n = -1, r = m - 1, a = 7, o = 0, s = i.getMaskFunction(t), c = m - 1; c > 0; c -= 2) for (c == 6 && --c;;) {
 					for (var l = 0; l < 2; l += 1) if (p[r][c - l] == null) {
 						var u = !1;
@@ -8798,7 +8798,7 @@ var eo = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
 						break;
 					}
 				}
-			}, T = function(e, t) {
+			}, re = function(e, t) {
 				for (var n = 0, r = 0, a = 0, s = Array(t.length), c = Array(t.length), l = 0; l < t.length; l += 1) {
 					var u = t[l].dataCount, d = t[l].totalCount - u;
 					r = Math.max(r, u), a = Math.max(a, d), s[l] = Array(u);
@@ -8815,7 +8815,7 @@ var eo = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
 				for (var _ = Array(g), v = 0, f = 0; f < r; f += 1) for (var l = 0; l < t.length; l += 1) f < s[l].length && (_[v] = s[l][f], v += 1);
 				for (var f = 0; f < a; f += 1) for (var l = 0; l < t.length; l += 1) f < c[l].length && (_[v] = c[l][f], v += 1);
 				return _;
-			}, ne = function(e, t, n) {
+			}, ie = function(e, t, n) {
 				for (var r = s.getRSBlocks(e, t), a = c(), o = 0; o < n.length; o += 1) {
 					var l = n[o];
 					a.put(l.getMode(), 4), a.put(l.getLength(), i.getLengthInBits(l.getMode(), e)), l.write(a);
@@ -8824,7 +8824,7 @@ var eo = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
 				if (a.getLengthInBits() > u * 8) throw "code length overflow. (" + a.getLengthInBits() + ">" + u * 8 + ")";
 				for (a.getLengthInBits() + 4 <= u * 8 && a.put(0, 4); a.getLengthInBits() % 8 != 0;) a.putBit(!1);
 				for (; !(a.getLengthInBits() >= u * 8 || (a.put(236, 8), a.getLengthInBits() >= u * 8));) a.put(17, 8);
-				return T(a, r);
+				return re(a, r);
 			};
 			v.addData = function(e, t) {
 				t ||= "Byte";
@@ -8877,7 +8877,7 @@ var eo = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
 				var i = {};
 				typeof arguments[0] == "object" && (i = arguments[0], e = i.cellSize, t = i.margin, n = i.alt, r = i.title), e ||= 2, t = t === void 0 ? e * 4 : t, n = typeof n == "string" ? { text: n } : n || {}, n.text = n.text || null, n.id = n.text ? n.id || "qrcode-description" : null, r = typeof r == "string" ? { text: r } : r || {}, r.text = r.text || null, r.id = r.text ? r.id || "qrcode-title" : null;
 				var a = v.getModuleCount() * e + t * 2, o, s, c, l, u = "", d = "l" + e + ",0 0," + e + " -" + e + ",0 0,-" + e + "z ";
-				for (u += "<svg version=\"1.1\" xmlns=\"http://www.w3.org/2000/svg\"", u += i.scalable ? "" : " width=\"" + a + "px\" height=\"" + a + "px\"", u += " viewBox=\"0 0 " + a + " " + a + "\" ", u += " preserveAspectRatio=\"xMinYMin meet\"", u += r.text || n.text ? " role=\"img\" aria-labelledby=\"" + E([r.id, n.id].join(" ").trim()) + "\"" : "", u += ">", u += r.text ? "<title id=\"" + E(r.id) + "\">" + E(r.text) + "</title>" : "", u += n.text ? "<description id=\"" + E(n.id) + "\">" + E(n.text) + "</description>" : "", u += "<rect width=\"100%\" height=\"100%\" fill=\"white\" cx=\"0\" cy=\"0\"/>", u += "<path d=\"", c = 0; c < v.getModuleCount(); c += 1) for (l = c * e + t, o = 0; o < v.getModuleCount(); o += 1) v.isDark(c, o) && (s = o * e + t, u += "M" + s + "," + l + d);
+				for (u += "<svg version=\"1.1\" xmlns=\"http://www.w3.org/2000/svg\"", u += i.scalable ? "" : " width=\"" + a + "px\" height=\"" + a + "px\"", u += " viewBox=\"0 0 " + a + " " + a + "\" ", u += " preserveAspectRatio=\"xMinYMin meet\"", u += r.text || n.text ? " role=\"img\" aria-labelledby=\"" + w([r.id, n.id].join(" ").trim()) + "\"" : "", u += ">", u += r.text ? "<title id=\"" + w(r.id) + "\">" + w(r.text) + "</title>" : "", u += n.text ? "<description id=\"" + w(n.id) + "\">" + w(n.text) + "</description>" : "", u += "<rect width=\"100%\" height=\"100%\" fill=\"white\" cx=\"0\" cy=\"0\"/>", u += "<path d=\"", c = 0; c < v.getModuleCount(); c += 1) for (l = c * e + t, o = 0; o < v.getModuleCount(); o += 1) v.isDark(c, o) && (s = o * e + t, u += "M" + s + "," + l + d);
 				return u += "\" stroke=\"transparent\" fill=\"black\"/>", u += "</svg>", u;
 			}, v.createDataURL = function(e, t) {
 				e ||= 2, t = t === void 0 ? e * 4 : t;
@@ -8892,9 +8892,9 @@ var eo = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
 			}, v.createImgTag = function(e, t, n) {
 				e ||= 2, t = t === void 0 ? e * 4 : t;
 				var r = v.getModuleCount() * e + t * 2, i = "";
-				return i += "<img", i += " src=\"", i += v.createDataURL(e, t), i += "\"", i += " width=\"", i += r, i += "\"", i += " height=\"", i += r, i += "\"", n && (i += " alt=\"", i += E(n), i += "\""), i += "/>", i;
+				return i += "<img", i += " src=\"", i += v.createDataURL(e, t), i += "\"", i += " width=\"", i += r, i += "\"", i += " height=\"", i += r, i += "\"", n && (i += " alt=\"", i += w(n), i += "\""), i += "/>", i;
 			};
-			var E = function(e) {
+			var w = function(e) {
 				for (var t = "", n = 0; n < e.length; n += 1) {
 					var r = e.charAt(n);
 					switch (r) {
@@ -8914,7 +8914,7 @@ var eo = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
 					}
 				}
 				return t;
-			}, D = function(e) {
+			}, T = function(e) {
 				var t = 1;
 				e = e === void 0 ? t * 2 : e;
 				var n = v.getModuleCount() * t + e * 2, r = e, i = n - e, a, o, s, c, l, u = {
@@ -8935,7 +8935,7 @@ var eo = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
 				return n % 2 && e > 0 ? f.substring(0, f.length - n - 1) + Array(n + 1).join("▀") : f.substring(0, f.length - 1);
 			};
 			return v.createASCII = function(e, t) {
-				if (e ||= 1, e < 2) return D(t);
+				if (e ||= 1, e < 2) return T(t);
 				--e, t = t === void 0 ? e * 2 : t;
 				var n = v.getModuleCount() * e + t * 2, r = t, i = n - t, a, o, s, c, l = Array(e + 1).join("██"), u = Array(e + 1).join("  "), d = "", f = "";
 				for (a = 0; a < n; a += 1) {
@@ -10841,8 +10841,8 @@ function io({ D: e, sb: t, reboot: n }) {
 			margin: 8,
 			scalable: !0
 		});
-	}, u = {}, d = {}, f = "";
-	function p(e, t, n, r, i = "כניסה") {
+	}, u = {}, d = {}, f = "", p = "";
+	function m(e, t, n, r, i = "כניסה") {
 		let a = `שלום ${t},\n${i === "reset" ? "זה קישור לבחירת סיסמה חדשה" : "זו הכניסה האישית שלך"} ל-GlucoBuddy AI (סביבת ניסיון).\nפתחו את הקישור בטלפון ובחרו סיסמה: ${n}\nהקישור אישי, חד-פעמי ובתוקף לזמן מוגבל.`, s = r ? r.replace(/\D/g, "").replace(/^0/, "972") : "";
 		return `<div class="card" style="margin-top:8px;text-align:center"><div class="small" style="margin-bottom:6px"><b>📱 ${i === "reset" ? "קישור לבחירת סיסמה חדשה" : "קישור כניסה אישי"} ל${o(t)}: סריקה בטלפון, העתקה או וואטסאפ</b></div>
       <div style="width:200px;max-width:100%;margin:0 auto" data-qr>${l(n)}</div>
@@ -10850,8 +10850,8 @@ function io({ D: e, sb: t, reboot: n }) {
       <div class="row" style="margin-top:8px;justify-content:center"><a class="btn ghost" target="_blank" rel="noopener" href="${o(`https://wa.me/${s}?text=${encodeURIComponent(a)}`)}">💬 שליחה בוואטסאפ</a></div>
       <div class="small muted" style="margin-top:6px">הקישור חד-פעמי ובתוקף לזמן מוגבל, ואין בו סיסמה. הסיסמה נבחרת בטלפון של ${o(t)}.</div></div>`;
 	}
-	let m = (e) => e ? e.err ? "<span class=\"pill p-gray\">לא ידוע</span>" : e.has_login === !1 ? "<span class=\"pill p-gray\">אין עדיין כניסה</span>" : e.blocked ? "<span class=\"pill p-bad\">⛔ חסום</span>" : e.signed_in_at ? `<span class="pill p-ok">✅ פעיל · ${o(s(e.signed_in_at))}</span>` : "<span class=\"pill p-warn\">⏳ ממתין לכניסה ראשונה</span>" : "<span class=\"pill p-gray\">בודק…</span>", h = (e) => e?.username ? `<span class="small" dir="ltr">👤 ${o(e.username)}</span>` : e?.email ? `<span class="small" dir="ltr">✉️ ${o(e.email)}</span>` : "";
-	function g() {
+	let h = (e) => e ? e.err ? "<span class=\"pill p-gray\">לא ידוע</span>" : e.has_login === !1 ? "<span class=\"pill p-gray\">אין עדיין כניסה</span>" : e.blocked ? "<span class=\"pill p-bad\">⛔ חסום</span>" : e.signed_in_at ? `<span class="pill p-ok">✅ פעיל · ${o(s(e.signed_in_at))}</span>` : "<span class=\"pill p-warn\">⏳ ממתין לכניסה ראשונה</span>" : "<span class=\"pill p-gray\">בודק…</span>", g = (e) => e?.username ? `<span class="small" dir="ltr">👤 ${o(e.username)}</span>` : e?.email ? `<span class="small" dir="ltr">✉️ ${o(e.email)}</span>` : "";
+	function _() {
 		let t = Object.keys(e.CHILDREN).filter((t) => t !== e.state.gbOwnRecord).map((t) => ({
 			key: "c:" + t,
 			kind: "child",
@@ -10879,23 +10879,23 @@ function io({ D: e, sb: t, reboot: n }) {
 			pros: n
 		};
 	}
-	function _(e) {
-		let t = d[e.key], n = `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><b>${e.kind === "child" ? "🧒" : "🩺"} ${o(e.name)}</b>${e.kind === "pro" ? `<span class="small muted">${o(e.role)} · ${o(e.recs.join(", "))}</span>${e.revoked ? "<span class=\"pill p-bad\">הגישה בוטלה</span>" : ""}` : ""}${h(t)}${m(t)}</div>`, r = "";
+	function v(e) {
+		let t = d[e.key], n = `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><b>${e.kind === "child" ? "🧒" : "🩺"} ${o(e.name)}</b>${e.kind === "pro" ? `<span class="small muted">${o(e.role)} · ${o(e.recs.join(", "))}</span>${e.revoked ? "<span class=\"pill p-bad\">הגישה בוטלה</span>" : ""}` : ""}${g(t)}${h(t)}</div>`, r = "";
 		return t && !t.err && (r = e.kind === "child" && t.has_login === !1 ? `<button class="btn" type="button" data-act="create" data-k="${e.key}">🔑 יצירת כניסה אישית</button>` : e.kind === "child" || t.manageable ? `<button class="btn" type="button" data-act="link" data-k="${e.key}">📱 קישור / QR</button><button class="btn ghost" type="button" data-act="reset" data-k="${e.key}">🔁 איפוס סיסמה</button><button class="btn ${t.blocked ? "" : "danger"}" type="button" data-act="block" data-k="${e.key}">${t.blocked ? "ביטול החסימה" : "⛔ חסימת הכניסה"}</button>` : "<span class=\"small muted\">הכניסה של איש המקצוע מנוהלת על ידו (הוא משרת גם אחרים או נוסף על ידי מנהל המערכת).</span>", e.kind === "pro" && !e.revoked && (r += `<button class="btn ghost" type="button" data-act="perms" data-k="${e.key}">הרשאות ↓</button><button class="btn danger" type="button" data-act="revoke" data-k="${e.key}">ביטול הגישה</button>`)), `<div style="padding:10px 0;border-top:1px solid var(--line)" data-row="${e.key}">${n}<div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap">${r}</div><div data-area="${e.key}">${u[e.key] || ""}</div></div>`;
 	}
-	function v() {
+	function y() {
 		let e = a("gb-access");
 		if (!e) return;
-		let { kids: t, pros: n } = g();
+		let { kids: t, pros: n } = _();
 		e.innerHTML = `<h3 style="margin-top:0">🔑 גישה אישית: ילדים ואנשי מקצוע</h3>
       <div class="small muted">כאן יוצרים לכל ילד ולכל איש מקצוע כניסה משלו לטלפון: שם משתמש, קישור או QR לשליחה בוואטסאפ, סטטוס, איפוס סיסמה וחסימה. סיסמאות לא מוצגות ולא נשלחות בקישור.</div>
-      <div style="margin-top:10px"><b class="small">ילדים</b>${t.length ? t.map(_).join("") : "<div class=\"small muted\" style=\"padding:6px 0\">אין עדיין ילדים בחשבון. \"+ הוספת ילד / מטופל\" למטה.</div>"}</div>
-      <div style="margin-top:12px"><div class="row space"><b class="small">אנשי מקצוע</b><button class="btn ghost" type="button" id="gb-ac-invite">+ הזמנת איש מקצוע</button></div>${n.length ? n.map(_).join("") : "<div class=\"small muted\" style=\"padding:6px 0\">עדיין לא הוזמנו אנשי מקצוע.</div>"}<div id="gb-ac-pro-form">${u.pf || ""}</div></div>
-      <div class="small muted" style="margin-top:10px">כל ילד רואה רק את עצמו ורק מה שהגדרתם. כל איש מקצוע רואה רק את מה שאישרתם בטבלת ההרשאות, ורק עד תאריך התפוגה.</div>`, ae();
+      <div style="margin-top:10px"><div class="row space"><b class="small">ילדים</b><button class="btn ghost" type="button" id="gb-ac-child">+ הוספת ילד</button></div>${t.length ? t.map(v).join("") : "<div class=\"small muted\" style=\"padding:6px 0\">אין עדיין ילדים בחשבון. \"+ הוספת ילד\" כאן למעלה.</div>"}</div>
+      <div style="margin-top:12px"><div class="row space"><b class="small">אנשי מקצוע</b><button class="btn ghost" type="button" id="gb-ac-invite">+ הזמנת איש מקצוע</button></div>${n.length ? n.map(v).join("") : "<div class=\"small muted\" style=\"padding:6px 0\">עדיין לא הוזמנו אנשי מקצוע.</div>"}<div id="gb-ac-pro-form">${u.pf || ""}</div></div>
+      <div class="small muted" style="margin-top:10px">כל ילד רואה רק את עצמו ורק מה שהגדרתם. כל איש מקצוע רואה רק את מה שאישרתם בטבלת ההרשאות, ורק עד תאריך התפוגה.</div>`, le();
 	}
-	async function y() {
-		let { kids: e, pros: t } = g();
-		await Promise.all([...e.map(async (e) => {
+	async function b() {
+		let { kids: e, pros: t } = _();
+		if (await Promise.all([...e.map(async (e) => {
 			try {
 				d[e.key] = await r({
 					action: "owner_child_status",
@@ -10917,9 +10917,32 @@ function io({ D: e, sb: t, reboot: n }) {
 			} catch {
 				d[e.key] = { err: !0 };
 			}
-		})]), v();
+		})]), y(), p) {
+			let e = te(p);
+			p = "", e && d[e.key]?.has_login === !1 && (C(e.key, T(e)), ae(e), document.querySelector(`[data-row="${e.key}"]`)?.scrollIntoView({ block: "center" }));
+		}
 	}
-	function b() {
+	function x(r, i) {
+		r.innerHTML = `<div style="max-width:560px;margin:32px auto;padding:0 16px"><div class="card"><h2 style="margin-top:0">שלום ${o(i)}, ברוכים הבאים</h2>
+      <p>עדיין אין ילדים בחשבון. מוסיפים ילד, ואז יוצרים לו כניסה אישית: שם משתמש וקישור או QR לטלפון.</p>
+      <form id="gb-first" class="grid" style="gap:8px"><label>שם הילד/ה<br><input type="text" id="fc-name" style="width:100%" maxlength="80" required></label>
+      <div class="row"><button class="btn" type="submit">➕ הוסף ילד</button><span class="small" id="fc-msg"></span></div></form>
+      <div class="small muted" style="margin-top:10px">אחרי הוספת הילד אפשר להזמין גם רופא/ה, דיאטנית ואנשי מקצוע, ולקבוע מה כל אחד רואה.</div></div></div>`;
+		let s = !1;
+		a("gb-first").onsubmit = async (r) => {
+			r.preventDefault();
+			let i = String(a("fc-name").value || "").trim();
+			if (s || !i) return;
+			s = !0, a("fc-msg").textContent = "מוסיף…";
+			let o = await t().rpc("gb_create_child_in", {
+				p_name: i,
+				p_consent_version: "staging-synthetic-only",
+				p_root: e.state.gbAccountRoot || null
+			});
+			o.error ? (s = !1, a("fc-msg").textContent = "", e.toast("לא נשמר: " + o.error.message)) : (e.state.parentChild = o.data, e.state.adultTab.parent = "perms", p = "c:" + o.data, e.toast("נוסף לחשבון"), n());
+		};
+	}
+	function S() {
 		let t = document.getElementById("main");
 		if (!t || document.getElementById("gb-access")) return;
 		let n = t.querySelector("h2");
@@ -10927,24 +10950,24 @@ function io({ D: e, sb: t, reboot: n }) {
 		n.insertAdjacentHTML("afterend", "<div class=\"card\" id=\"gb-access\" style=\"margin-bottom:14px\"></div>");
 		let r = document.getElementById("invite");
 		r && (r.onclick = () => {
-			a("gb-access")?.scrollIntoView({ block: "start" }), ie();
+			a("gb-access")?.scrollIntoView({ block: "start" }), ce();
 		});
 		let i = Object.keys(e.CHILDREN).join(",") + "|" + Object.keys(e.state.grants || {}).join(",");
-		v(), f !== i && (f = i, d = {}, v(), y());
+		y(), f !== i && (f = i, d = {}, y(), b());
 	}
-	let x = () => {
-		d = {}, v(), y();
+	let ee = () => {
+		d = {}, y(), b();
 	};
-	function S(e) {
-		let { kids: t, pros: n } = g();
+	function te(e) {
+		let { kids: t, pros: n } = _();
 		return [...t, ...n].find((t) => t.key === e);
 	}
 	function C(e, t) {
 		u[e] = t;
 		let n = document.querySelector(`[data-area="${e}"]`);
-		n && (n.innerHTML = t, ee(n));
+		n && (n.innerHTML = t, ne(n));
 	}
-	function ee(t) {
+	function ne(t) {
 		t.querySelectorAll("[data-copy]").forEach((n) => n.onclick = async () => {
 			let r = t.querySelector(`[data-link="${n.dataset.copy}"]`);
 			r.select();
@@ -10955,15 +10978,15 @@ function io({ D: e, sb: t, reboot: n }) {
 			}
 		});
 	}
-	let w = (e, t = "סיסמה ראשונית") => `<div id="${e}" style="display:none" class="grid"><label>${t} (10 תווים לפחות, אותיות וספרות)<br><input type="password" data-pw1 style="width:100%" autocomplete="new-password" minlength="10"></label>
+	let re = (e, t = "סיסמה ראשונית") => `<div id="${e}" style="display:none" class="grid"><label>${t} (10 תווים לפחות, אותיות וספרות)<br><input type="password" data-pw1 style="width:100%" autocomplete="new-password" minlength="10"></label>
     <label>אימות סיסמה<br><input type="password" data-pw2 style="width:100%" autocomplete="new-password" minlength="10"></label>
     <div class="small muted">הסיסמה נשלחת רק לשרת ההתחברות, נשמרת שם מוצפנת, ולא מוצגת או נשמרת כאן. מסרו אותה בעל-פה או בערוץ נפרד.</div></div>`;
-	function te(e) {
+	function ie(e) {
 		let t = e.querySelector("[data-pw1]")?.value || "", n = e.querySelector("[data-pw2]")?.value || "";
 		return e.querySelectorAll("[data-pw1],[data-pw2]").forEach((e) => e.value = ""), t.length < 10 || !/\d/.test(t) || !/[A-Za-z֐-׿]/.test(t) ? { err: to.weak_password } : t === n ? { pw: t } : { err: "הסיסמאות אינן זהות" };
 	}
-	let T = (e, t) => e.querySelector(`input[name="${t}"]:checked`)?.value;
-	function ne(e) {
+	let w = (e, t) => e.querySelector(`input[name="${t}"]:checked`)?.value;
+	function T(e) {
 		return `<form data-f="child" class="grid" style="gap:8px;margin-top:8px">
       <label>שם משתמש לכניסה<br><input type="text" data-user style="width:100%" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="למשל: dani.cohen"></label>
       <div class="small muted">אותיות באנגלית, ספרות, נקודה או מקף. לא צריך דוא״ל.</div>
@@ -10971,14 +10994,14 @@ function io({ D: e, sb: t, reboot: n }) {
       <div class="small"><b>איך ${o(e.name)} יפתח/תפתח את החשבון?</b></div>
       <label class="small"><input type="radio" name="m-${e.key}" value="invite" checked> קישור אישי / QR: בוחרים סיסמה בטלפון (מומלץ)</label>
       <label class="small"><input type="radio" name="m-${e.key}" value="password"> סיסמה ראשונית שאני קובע</label>
-      ${w("pw-" + e.key)}
+      ${re("pw-" + e.key)}
       <div class="row"><button class="btn" type="submit">יצירה</button><button class="btn ghost" type="button" data-cancel>ביטול</button><span class="small" data-msg></span></div></form>`;
 	}
-	function E(t) {
+	function ae(t) {
 		let n = document.querySelector(`[data-area="${t.key}"] form`);
 		if (!n) return;
 		n.querySelectorAll(`input[name="m-${t.key}"]`).forEach((e) => e.onchange = () => {
-			a("pw-" + t.key).style.display = T(n, "m-" + t.key) === "password" ? "" : "none";
+			a("pw-" + t.key).style.display = w(n, "m-" + t.key) === "password" ? "" : "none";
 		}), n.querySelector("[data-cancel]").onclick = () => C(t.key, "");
 		let s = !1;
 		n.onsubmit = async (a) => {
@@ -10995,8 +11018,8 @@ function io({ D: e, sb: t, reboot: n }) {
 				username: u,
 				...d ? { phone: d } : {}
 			};
-			if (T(n, "m-" + t.key) === "password") {
-				let e = te(n);
+			if (w(n, "m-" + t.key) === "password") {
+				let e = ie(n);
 				if (e.err) {
 					l.innerHTML = `<span class="pill p-bad">${e.err}</span>`;
 					return;
@@ -11006,24 +11029,24 @@ function io({ D: e, sb: t, reboot: n }) {
 			s = !0, l.textContent = "יוצר…";
 			try {
 				let n = await r(f);
-				delete f.password, C(t.key, n.mode === "password" ? `<div class="card" style="margin-top:8px"><b>✅ הכניסה נוצרה.</b> <span class="small">${o(t.name)} נכנס/ת עם שם המשתמש <b dir="ltr">${o(u)}</b> והסיסמה שקבעתם (מסרו אותה בערוץ נפרד). אפשר להחליף אותה ב"החשבון שלי".</span></div>` : n.token_hash ? p(t.key, t.name, c(n.token_hash), d || null) : "<div class=\"small\">הכניסה נוצרה. \"קישור / QR\" יפיק קישור.</div>"), e.toast("הכניסה האישית נוצרה"), x();
+				delete f.password, C(t.key, n.mode === "password" ? `<div class="card" style="margin-top:8px"><b>✅ הכניסה נוצרה.</b> <span class="small">${o(t.name)} נכנס/ת עם שם המשתמש <b dir="ltr">${o(u)}</b> והסיסמה שקבעתם (מסרו אותה בערוץ נפרד). אפשר להחליף אותה ב"החשבון שלי".</span></div>` : n.token_hash ? m(t.key, t.name, c(n.token_hash), d || null) : "<div class=\"small\">הכניסה נוצרה. \"קישור / QR\" יפיק קישור.</div>"), e.toast("הכניסה האישית נוצרה"), ee();
 			} catch (e) {
 				s = !1, l.textContent = "", delete f.password, i(e);
 			}
 		};
 	}
-	function D(e) {
+	function oe(e) {
 		return `<form data-f="reset" class="grid" style="gap:8px;margin-top:8px"><div class="small"><b>איפוס סיסמה ל${o(e.name)}</b></div>
       <label class="small"><input type="radio" name="r-${e.key}" value="link" checked> קישור חד-פעמי לבחירת סיסמה חדשה בטלפון (מומלץ)</label>
       <label class="small"><input type="radio" name="r-${e.key}" value="password"> סיסמה זמנית חדשה שאני קובע</label>
-      ${w("rpw-" + e.key, "סיסמה זמנית")}
+      ${re("rpw-" + e.key, "סיסמה זמנית")}
       <div class="row"><button class="btn" type="submit">איפוס</button><button class="btn ghost" type="button" data-cancel>ביטול</button><span class="small" data-msg></span></div></form>`;
 	}
-	function re(t) {
+	function se(t) {
 		let n = document.querySelector(`[data-area="${t.key}"] form`);
 		if (!n) return;
 		n.querySelectorAll(`input[name="r-${t.key}"]`).forEach((e) => e.onchange = () => {
-			a("rpw-" + t.key).style.display = T(n, "r-" + t.key) === "password" ? "" : "none";
+			a("rpw-" + t.key).style.display = w(n, "r-" + t.key) === "password" ? "" : "none";
 		}), n.querySelector("[data-cancel]").onclick = () => C(t.key, "");
 		let s = !1;
 		n.onsubmit = async (a) => {
@@ -11036,8 +11059,8 @@ function io({ D: e, sb: t, reboot: n }) {
 				child_id: t.cid,
 				user_id: t.uid
 			};
-			if (T(n, "r-" + t.key) === "password") {
-				let e = te(n);
+			if (w(n, "r-" + t.key) === "password") {
+				let e = ie(n);
 				if (e.err) {
 					l.innerHTML = `<span class="pill p-bad">${e.err}</span>`;
 					return;
@@ -11047,13 +11070,13 @@ function io({ D: e, sb: t, reboot: n }) {
 			s = !0, l.textContent = "מאפס…";
 			try {
 				let n = await r(u);
-				delete u.password, C(t.key, n.mode === "password" ? `<div class="card" style="margin-top:8px"><b>✅ הסיסמה הוחלפה.</b> <span class="small">מסרו ל${o(t.name)} את הסיסמה הזמנית בערוץ נפרד. היא לא נשמרה כאן.</span></div>` : p(t.key, t.name, c(n.token_hash), d[t.key]?.phone || null, "reset")), e.toast(n.mode === "password" ? "הסיסמה הוחלפה" : "נוצר קישור לבחירת סיסמה חדשה");
+				delete u.password, C(t.key, n.mode === "password" ? `<div class="card" style="margin-top:8px"><b>✅ הסיסמה הוחלפה.</b> <span class="small">מסרו ל${o(t.name)} את הסיסמה הזמנית בערוץ נפרד. היא לא נשמרה כאן.</span></div>` : m(t.key, t.name, c(n.token_hash), d[t.key]?.phone || null, "reset")), e.toast(n.mode === "password" ? "הסיסמה הוחלפה" : "נוצר קישור לבחירת סיסמה חדשה");
 			} catch (e) {
 				s = !1, l.textContent = "", delete u.password, i(e);
 			}
 		};
 	}
-	function ie() {
+	function ce() {
 		let t = a("gb-ac-pro-form");
 		if (!t) return;
 		let s = Object.keys(e.CHILDREN);
@@ -11070,20 +11093,20 @@ function io({ D: e, sb: t, reboot: n }) {
       <div class="small"><b>איך הוא ייכנס?</b></div>
       <label class="small"><input type="radio" name="pf-mode" value="invite" checked> קישור אישי / QR: בוחר סיסמה בעצמו (מומלץ)</label>
       <label class="small"><input type="radio" name="pf-mode" value="password"> סיסמה ראשונית שאני קובע</label>
-      ${w("pf-pw")}
+      ${re("pf-pw")}
       <div class="row"><button class="btn" type="submit">הזמנה</button><button class="btn ghost" type="button" id="pf-cancel">ביטול</button><span class="small" id="pf-msg"></span></div>
       <div class="small muted">אם איש המקצוע כבר רשום במערכת בדוא״ל הזה, ההזמנה תיעצר: פנו למנהל המערכת לשיוך.</div></form>`;
 		let l = a("gb-ac-pf"), d = () => {
 			a("pf-areas").style.display = a("pf-role").value === "parent" ? "none" : "";
 		};
 		a("pf-role").onchange = d, d(), l.querySelectorAll("input[name=\"pf-mode\"]").forEach((e) => e.onchange = () => {
-			a("pf-pw").style.display = T(l, "pf-mode") === "password" ? "" : "none";
+			a("pf-pw").style.display = w(l, "pf-mode") === "password" ? "" : "none";
 		}), a("pf-cancel").onclick = () => {
 			t.innerHTML = "";
 		};
-		let m = !1;
+		let p = !1;
 		l.onsubmit = async (s) => {
-			if (s.preventDefault(), m) return;
+			if (s.preventDefault(), p) return;
 			let d = a("pf-msg"), h = a("pf-name").value.trim(), g = String(a("pf-user").value || "").trim().toLowerCase(), _ = String(a("pf-email").value || "").trim(), v = String(a("pf-phone").value || "").trim();
 			if (!g && !_) {
 				d.innerHTML = `<span class="pill p-bad">${to.username_or_email_required}</span>`;
@@ -11100,31 +11123,36 @@ function io({ D: e, sb: t, reboot: n }) {
 				grants: [...l.querySelectorAll("[data-pa]:checked")].map((e) => e.dataset.pa),
 				days: Number(a("pf-days").value || 30)
 			};
-			if (T(l, "pf-mode") === "password") {
-				let e = te(l);
+			if (w(l, "pf-mode") === "password") {
+				let e = ie(l);
 				if (e.err) {
 					d.innerHTML = `<span class="pill p-bad">${e.err}</span>`;
 					return;
 				}
 				b.password = e.pw;
 			}
-			m = !0, d.textContent = "מזמין…";
+			p = !0, d.textContent = "מזמין…";
 			try {
 				let i = await r(b);
-				delete b.password, u.pf = i.mode === "password" ? `<div class="card" style="margin-top:8px"><b>✅ ${o(h)} הוזמן/ה.</b> <span class="small">כניסה עם ${g && !_ ? `שם המשתמש <b dir="ltr">${o(g)}</b>` : `הדוא״ל <b dir="ltr">${o(_)}</b>`} והסיסמה שקבעתם (מסרו בערוץ נפרד).</span></div>` : i.token_hash ? p("pf", h, c(i.token_hash), v || null) : "<div class=\"card small\" style=\"margin-top:8px\">ההזמנה הוכנה.</div>", t.innerHTML = u.pf, ee(t), e.toast("ההזמנה נוצרה"), f = "", n();
+				delete b.password, u.pf = i.mode === "password" ? `<div class="card" style="margin-top:8px"><b>✅ ${o(h)} הוזמן/ה.</b> <span class="small">כניסה עם ${g && !_ ? `שם המשתמש <b dir="ltr">${o(g)}</b>` : `הדוא״ל <b dir="ltr">${o(_)}</b>`} והסיסמה שקבעתם (מסרו בערוץ נפרד).</span></div>` : i.token_hash ? m("pf", h, c(i.token_hash), v || null) : "<div class=\"card small\" style=\"margin-top:8px\">ההזמנה הוכנה.</div>", t.innerHTML = u.pf, ne(t), e.toast("ההזמנה נוצרה"), f = "", n();
 			} catch (e) {
-				m = !1, d.textContent = "", delete b.password, i(e);
+				p = !1, d.textContent = "", delete b.password, i(e);
 			}
 		};
 	}
-	function ae() {
+	function le() {
 		let o = a("gb-ac-invite");
-		o && (o.onclick = ie), document.querySelectorAll("#gb-access [data-act]").forEach((a) => a.onclick = async () => {
-			let o = S(a.dataset.k);
+		o && (o.onclick = ce);
+		let s = a("gb-ac-child");
+		s && (s.onclick = () => {
+			let e = a("gb-addchild");
+			e && (e.onclick(), a("gb-child-card")?.scrollIntoView({ block: "center" }), a("oc-name")?.focus());
+		}), document.querySelectorAll("#gb-access [data-act]").forEach((a) => a.onclick = async () => {
+			let o = te(a.dataset.k);
 			if (!o) return;
 			let s = a.dataset.act;
-			if (s === "create") C(o.key, ne(o)), E(o);
-			else if (s === "reset") C(o.key, D(o)), re(o);
+			if (s === "create") C(o.key, T(o)), ae(o);
+			else if (s === "reset") C(o.key, oe(o)), se(o);
 			else if (s === "perms") document.querySelector("#main table")?.scrollIntoView({ block: "center" });
 			else try {
 				if (s === "link") {
@@ -11136,7 +11164,7 @@ function io({ D: e, sb: t, reboot: n }) {
 						child_id: o.cid,
 						user_id: o.uid
 					});
-					C(o.key, p(o.key, o.name, c(e.token_hash), d[o.key]?.phone || null));
+					C(o.key, m(o.key, o.name, c(e.token_hash), d[o.key]?.phone || null));
 				} else if (s === "block") {
 					let t = !d[o.key]?.blocked;
 					if (t && !window.confirm(`לחסום את הכניסה של ${o.name}? הנתונים נשארים, ואפשר לבטל את החסימה בכל רגע.`)) return;
@@ -11149,7 +11177,7 @@ function io({ D: e, sb: t, reboot: n }) {
 						child_id: o.cid,
 						user_id: o.uid,
 						blocked: t
-					}), e.toast(t ? "הכניסה נחסמה" : "החסימה בוטלה"), x();
+					}), e.toast(t ? "הכניסה נחסמה" : "החסימה בוטלה"), ee();
 				} else if (s === "revoke") {
 					if (!window.confirm(`לבטל את הגישה של ${o.name} לכל הרשומות שלכם? אפשר להזמין שוב בכל רגע.`)) return;
 					let r = Object.values(e.state.grants).filter((e) => (e.uid || "") === o.uid && !e.revoked).map((e) => e.childId);
@@ -11165,11 +11193,12 @@ function io({ D: e, sb: t, reboot: n }) {
 			} catch (e) {
 				i(e);
 			}
-		}), document.querySelectorAll("#gb-access [data-area]").forEach((e) => ee(e));
+		}), document.querySelectorAll("#gb-access [data-area]").forEach((e) => ne(e));
 	}
 	return {
-		decorate: b,
-		openProForm: ie
+		decorate: S,
+		openProForm: ce,
+		firstChild: x
 	};
 }
 // live/support.ts
@@ -11687,7 +11716,7 @@ async function $() {
 	No = Object.fromEntries(d.filter((e) => e.user_id).map((e) => [e.id, e.user_id]));
 	let x = /* @__PURE__ */ new Date(_.getTime() - 864e5);
 	x.setHours(0, 0, 0, 0), Uo = _;
-	let [S, C, ee, w] = b.length ? await Promise.all([
+	let [S, ee, te, C] = b.length ? await Promise.all([
 		X.from("gb_events").select("id,child_id,type,occurred_at,payload,status,on_behalf,reported_by").in("child_id", b).gte("occurred_at", x.toISOString()).order("occurred_at"),
 		X.from("care_team_permissions").select("child_id,user_id,domain,action,expires_at,revoked_at").in("child_id", b),
 		X.from("gb_insulin_entries").select("child_id,units_delivered,kind,delivered_at").in("child_id", b).gte("delivered_at", _.toISOString()).order("delivered_at"),
@@ -11697,12 +11726,12 @@ async function $() {
 		{ data: [] },
 		{ data: [] },
 		{ data: [] }
-	], te = (S.data || []).filter((e) => e.status !== "rejected" && !e.payload?.cancelled), T = te.filter((e) => new Date(e.occurred_at) >= _);
-	J.state.events = T.map(Ro), J.state.gbYesterday = te.filter((e) => new Date(e.occurred_at) < _).map(Ro), await qo([...J.state.events, ...J.state.gbYesterday]), Go = {
+	], ne = (S.data || []).filter((e) => e.status !== "rejected" && !e.payload?.cancelled), re = ne.filter((e) => new Date(e.occurred_at) >= _);
+	J.state.events = re.map(Ro), J.state.gbYesterday = ne.filter((e) => new Date(e.occurred_at) < _).map(Ro), await qo([...J.state.events, ...J.state.gbYesterday]), Go = {
 		[Q]: a.data.display_name,
 		...Object.fromEntries(d.filter((e) => e.user_id).map((e) => [e.user_id, e.display_name]))
 	}, J.state.grants = {};
-	for (let e of C.data || []) {
+	for (let e of ee.data || []) {
 		let t = J.state.grants[e.user_id] ||= {
 			childId: e.child_id,
 			label: "איש מקצוע",
@@ -11716,7 +11745,7 @@ async function $() {
 		showSugar: !!e.show_sugar,
 		childCanEdit: !!e.child_can_edit
 	}])), J.state.insulinBy = {};
-	for (let e of ee.data || []) {
+	for (let e of te.data || []) {
 		let t = new Date(e.delivered_at);
 		(J.state.insulinBy[e.child_id] ||= []).push({
 			t: `${To(t.getHours())}:${To(t.getMinutes())}`,
@@ -11725,7 +11754,7 @@ async function $() {
 		});
 	}
 	J.state.notes = [];
-	let ne = {
+	let ie = {
 		support_session_started: "מנהל המערכת פתח צפייה לצורך תמיכה (קריאה בלבד)",
 		support_viewed: "צפייה במסך במצב תמיכה",
 		support_session_ended: "צפיית התמיכה הסתיימה",
@@ -11733,59 +11762,59 @@ async function $() {
 		support_consent_revoked: "בוטלה גישת תמיכה",
 		additional_account_accepted: "נפתח חשבון נוסף (באישורך)"
 	};
-	J.state.audit = (w.data || []).map((e) => ({
+	J.state.audit = (C.data || []).map((e) => ({
 		at: new Date(e.at).toLocaleString("he-IL"),
 		actor: e.actor_id === Q ? a.data.display_name : /^support_(session|viewed)/.test(e.what) ? "מנהל המערכת (תמיכה)" : "—",
 		role: "",
 		child: J.CHILDREN[e.child_id]?.name || "—",
-		action: ne[e.what] || e.what,
+		action: ie[e.what] || e.what,
 		result: "הותר"
 	}));
-	let E = d[0]?.id, D = (e) => {
+	let w = d[0]?.id, T = (e) => {
 		let t = new Date(e);
 		return `${To(t.getHours())}:${To(t.getMinutes())}`;
-	}, re = (e, t) => te.filter((n) => n.child_id === e && t(n)).pop();
+	}, ae = (e, t) => ne.filter((n) => n.child_id === e && t(n)).pop();
 	J.state.sport = Object.fromEntries(b.map((e) => {
-		let t = re(e, (e) => e.type === "activity" && /^(התחיל|סיים) ספורט/.test(e.payload?.text || ""));
+		let t = ae(e, (e) => e.type === "activity" && /^(התחיל|סיים) ספורט/.test(e.payload?.text || ""));
 		return [e, t && /^התחיל ספורט/.test(t.payload.text) ? {
 			active: !0,
-			since: D(t.occurred_at)
+			since: T(t.occurred_at)
 		} : {
 			active: !1,
 			since: null
 		}];
 	})), J.state.sleep = Object.fromEntries(b.map((e) => {
-		let t = re(e, (e) => e.type === "sleep_start" || e.type === "sleep_end");
+		let t = ae(e, (e) => e.type === "sleep_start" || e.type === "sleep_end");
 		return [e, t?.type === "sleep_start" ? {
 			active: !0,
-			since: D(t.occurred_at)
+			since: T(t.occurred_at)
 		} : {
 			active: !1,
 			since: null
 		}];
-	})), E && (J.state.childSettings.showSugar = !!d[0].show_sugar, J.state.childSettings.childCanEdit = !!d[0].child_can_edit);
-	let ie = J.PARENT_TABS, ae = ie.findIndex((e) => e.k === "participants"), oe = !Z && Oo && c.key === "parent";
-	!oe && ae >= 0 ? ie.splice(ae, 1) : oe && ae < 0 && ie.push({
+	})), w && (J.state.childSettings.showSugar = !!d[0].show_sugar, J.state.childSettings.childCanEdit = !!d[0].child_can_edit);
+	let oe = J.PARENT_TABS, se = oe.findIndex((e) => e.k === "participants"), ce = !Z && Oo && c.key === "parent";
+	!ce && se >= 0 ? oe.splice(se, 1) : ce && se < 0 && oe.push({
 		k: "participants",
 		n: "ניהול משתתפים",
 		ic: "👥"
-	}), !oe && J.state.adultTab.parent === "participants" && (J.state.adultTab.parent = "overview"), Ao = C.data || [], ko = c.key === "parent" || c.key === "child" ? [] : [...new Set(Ao.filter((e) => e.user_id === Q && !e.revoked_at && new Date(e.expires_at) > f).map((e) => e.child_id))], ko.length > 1 && jo(ko.includes(J.state.gbPatient) ? J.state.gbPatient : ko[0], Ao);
-	let se = d.find((e) => e.user_id === Q)?.id;
-	if (J.state.gbOwnRecord = se || null, J.USERS[c.key] = {
+	}), !ce && J.state.adultTab.parent === "participants" && (J.state.adultTab.parent = "overview"), Ao = ee.data || [], ko = c.key === "parent" || c.key === "child" ? [] : [...new Set(Ao.filter((e) => e.user_id === Q && !e.revoked_at && new Date(e.expires_at) > f).map((e) => e.child_id))], ko.length > 1 && jo(ko.includes(J.state.gbPatient) ? J.state.gbPatient : ko[0], Ao);
+	let le = d.find((e) => e.user_id === Q)?.id;
+	if (J.state.gbOwnRecord = le || null, J.USERS[c.key] = {
 		id: Q,
 		name: Z ? Z.name : a.data.display_name,
 		title: Z ? "צפייה כמנהל־על · קריאה בלבד" : i.data?.label === "patient" ? "חולי סוכרת · מנהל/ת החשבון" : c.title,
 		role: c.key === "diet" ? "dietitian" : c.key,
 		icon: c.icon,
 		children: b,
-		childId: se || E
-	}, J.state.current = c.key, J.state.parentChild = b.includes(J.state.parentChild) ? J.state.parentChild : E, Vo = "", c.key !== "parent" && c.key !== "child" && !J.state.grants[Q] && (J.state.grants[Q] = {
-		childId: E,
+		childId: le || w
+	}, J.state.current = c.key, J.state.parentChild = b.includes(J.state.parentChild) ? J.state.parentChild : w, Vo = "", c.key !== "parent" && c.key !== "child" && !J.state.grants[Q] && (J.state.grants[Q] = {
+		childId: w,
 		label: a.data.display_name,
 		expires: "1970-01-01",
 		revoked: !0,
 		perms: {}
-	}), !E) return Po("אין עדיין ילדים", "לא נמצאו ילדים המשויכים למשתמש שלך.");
+	}), !w) return c.key !== "parent" || Z ? Po("אין עדיין ילדים", "לא נמצאו ילדים המשויכים למשתמש שלך.") : (K.renderSwitcher(), document.title = "GlucoBuddy AI", hs.firstChild(document.getElementById("app"), a.data.display_name));
 	J.render();
 }
 var Bo = {
